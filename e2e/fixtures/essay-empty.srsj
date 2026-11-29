@@ -3,7 +3,7 @@
   "manifest": {
     "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
     "createdAt": "2026-10-02T22:01:12.761374019+00:00",
-    "dataModelRevision": 11,
+    "dataModelRevision": 12,
     "namespace": "com.mudemocracy.essay",
     "repositoryId": "1a325932-2e05-4638-a846-3c676af90e0c",
     "rootContainerId": "1a325932-2e05-4638-a846-3c676af90e0c",

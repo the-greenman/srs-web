@@ -3,7 +3,7 @@
   "manifest": {
     "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
     "createdAt": "2026-10-28T22:44:03.882928149+00:00",
-    "dataModelRevision": 11,
+    "dataModelRevision": 12,
     "namespace": "com.semanticops.programme",
     "packageRefs": [
       {

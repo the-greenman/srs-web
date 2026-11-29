@@ -3,7 +3,7 @@
   "manifest": {
     "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
     "createdAt": "2026-10-02T22:18:37.653412796+00:00",
-    "dataModelRevision": 11,
+    "dataModelRevision": 12,
     "namespace": "com.limoma",
     "repositoryId": "8ae058dc-b52d-4e52-8e7e-969018532a04",
     "rootContainerId": "4e4c9501-2709-4220-bb47-486f6f78a937",
@@ -869,26 +869,34 @@
           "id": "f439ed11-6ad7-466a-9544-c6f68946e7d1",
           "isInitial": true,
           "key": "draft",
-          "label": "Draft"
+          "label": "Draft",
+          "namespace": "governance",
+          "version": 1
         },
         {
           "description": "Put to the group for agreement.",
           "id": "5c995a40-247d-4438-8799-768caefed24f",
           "key": "proposed",
-          "label": "Proposed"
+          "label": "Proposed",
+          "namespace": "governance",
+          "version": 1
         },
         {
           "description": "Agreed by the group and in force.",
           "id": "cbb5354a-e9ea-419a-9496-c741c80ebdcb",
           "key": "ratified",
-          "label": "Ratified"
+          "label": "Ratified",
+          "namespace": "governance",
+          "version": 1
         },
         {
           "description": "Obligation discharged or matter concluded; no successor.",
           "id": "30e0cae8-e363-4084-b244-d261e0fe4661",
           "isFinal": true,
           "key": "closed",
-          "label": "Closed"
+          "label": "Closed",
+          "namespace": "governance",
+          "version": 1
         },
         {
           "description": "Replaced by a successor record.",
@@ -896,18 +904,22 @@
           "isFinal": true,
           "key": "superseded",
           "label": "Superseded",
+          "namespace": "governance",
           "requiresRelation": {
             "relationType": [
               "supersedes"
             ]
-          }
+          },
+          "version": 1
         },
         {
           "description": "Proposed or ratified record withdrawn without a successor.",
           "id": "f21e3ef6-1ce2-4064-b4aa-e03840fe5fb8",
           "isFinal": true,
           "key": "abandoned",
-          "label": "Abandoned"
+          "label": "Abandoned",
+          "namespace": "governance",
+          "version": 1
         }
       ],
       "transitions": [
@@ -980,7 +992,7 @@
         "compositions/articles-and-roles-78b11038.json"
       ],
       "createdAt": "2026-01-01T00:00:00Z",
-      "dataModelRevision": 11,
+      "dataModelRevision": 12,
       "description": "",
       "fields": [
         "fields/alternativesconsidered-636ce948.json",

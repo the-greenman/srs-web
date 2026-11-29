@@ -11,7 +11,7 @@
     "navigationHints": "The root container has no sections; areas are the other containers, found by their name (container list, not navigation): essay, essay-home (front page), site, merge-from-file. Each is the help dialog's order for that editor. Features are com.semanticops.help/ui-feature; feature_id is a stable slug (area.name), placement ui means on screen, concept means an idea only; there are no lifecycle states or relations. shell.* records are shared and members of several containers. New features go in the editor's container and need a matching data-feature in the app; tests/help-contract.test.ts fails otherwise. Words are data: edit through record_update or the CLI, never the JSON files."
   },
   "createdAt": "2026-10-29T14:10:00.983640150+00:00",
-  "dataModelRevision": 11,
+  "dataModelRevision": 12,
   "description": "The help each srs-web editor shows a person and teaches an agent: one record per feature, one container per editor (srs-web#639, decision 9441693e).",
   "namespace": "com.semanticops.help",
   "repositoryId": "c184d887-2fa2-4cbe-8528-cc5ac78a6766",
