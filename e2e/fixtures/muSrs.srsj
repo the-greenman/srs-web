@@ -3,7 +3,7 @@
   "manifest": {
     "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
     "createdAt": "2026-10-02T22:18:37.783080561+00:00",
-    "dataModelRevision": 11,
+    "dataModelRevision": 12,
     "declaredExtensions": [
       "ext:type-inheritance"
     ],
@@ -891,7 +891,7 @@
         "compositions/guide-body-view-2aba4d85.json"
       ],
       "createdAt": "2026-01-01T00:00:00Z",
-      "dataModelRevision": 11,
+      "dataModelRevision": 12,
       "description": "",
       "fields": [
         "fields/slug-2e3be0f8.json",

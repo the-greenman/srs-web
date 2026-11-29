@@ -145,7 +145,12 @@ test.describe("Open a folder from this device", () => {
     page,
   }) => {
     await page.getByTestId("source-local-folder-input").setInputFiles(REV9_DIR);
-    await acceptMigration(page, "rfc052-root-container", "rfc051-container-entries");
+    await acceptMigration(
+      page,
+      "rfc052-root-container",
+      "rfc051-container-entries",
+      "rfc006-lifecycle-state-identity"
+    );
     await expect(page.getByTestId("generic-srs-shell")).toBeVisible({ timeout: 15000 });
     // Read-only (no Save): migrated in memory, never dirty.
     await expect(page.getByTestId("document-dirty-status")).toHaveCount(0);
@@ -247,14 +252,19 @@ test.describe("Save a folder back to disk (File System Access)", () => {
   });
 });
 
-test("a writable revision-9 folder is migrated unsaved, and Save writes the revision-11 root (srs-web#583, #584)", async ({
+test("a writable revision-9 folder is migrated unsaved, and Save writes the revision-12 root (srs-web#583, #584)", async ({
   page,
 }) => {
   await installFakeDirectoryPicker(page, REV9_TREE);
   await page.goto("/");
   await expect(page.getByTestId("generic-file-picker")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("source-local-folder").click();
-  await acceptMigration(page, "rfc052-root-container", "rfc051-container-entries");
+  await acceptMigration(
+    page,
+    "rfc052-root-container",
+    "rfc051-container-entries",
+    "rfc006-lifecycle-state-identity"
+  );
   await expect(page.getByTestId("generic-srs-shell")).toBeVisible({ timeout: 15000 });
   await expect(page.getByText(/Unsaved/i).first()).toBeVisible();
 
@@ -265,7 +275,7 @@ test("a writable revision-9 folder is migrated unsaved, and Save writes the revi
     return Object.fromEntries([...d].map(([p, b]) => [p, new TextDecoder().decode(b)]));
   });
   const manifest = JSON.parse(disk["manifest.json"]);
-  expect(manifest.dataModelRevision).toBe(11);
+  expect(manifest.dataModelRevision).toBe(12);
   expect(manifest).not.toHaveProperty("container");
   // RFC-051: the root container is a directory — a head without members, plus one entry per member.
   const root = manifest.rootContainerId;

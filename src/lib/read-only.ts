@@ -9,6 +9,8 @@ import { listContainers, listRecords } from "./srs-client.js";
 /** Every `SrsRepository` method that changes the repository. */
 export const MUTATING_METHODS: ReadonlySet<string> = new Set([
   "accept_migration", // enables writes on an in-memory migrated document
+  "set_ai_guidance", // replaces manifest.aiGuidance (srs-rust#1668)
+  "update_attachment", // rewrites an attachment sidecar
   "add_attachment",
   "add_container_member",
   "add_container_member_relative",
@@ -57,6 +59,7 @@ export const MUTATING_METHODS: ReadonlySet<string> = new Set([
 
 /** Methods that do not change repository data (reads, exports, session/actor plumbing, `free`). */
 export const NON_MUTATING_METHODS: ReadonlySet<string> = new Set([
+  "ai_guidance", // manifest.aiGuidance; a read (srs-rust#1668)
   "get_type_subtypes", // a Type's subtypes; a read (srs-rust#1147)
   "schema_sql", // derived relational projection, never a store (srs-rust#1603)
   "merge_preview", // plans a merge from another copy; writes nothing (srs-rust#1580)

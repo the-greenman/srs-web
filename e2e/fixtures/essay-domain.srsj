@@ -1,4 +1,15 @@
 {
+  "srsj": "2",
+  "manifest": {
+    "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
+    "createdAt": "2026-10-24T20:25:15.742999172+00:00",
+    "dataModelRevision": 12,
+    "namespace": "com.mudemocracy.essay",
+    "repositoryId": "9934182a-419d-45ca-8e48-ca2abd2ddd17",
+    "rootContainerId": "9934182a-419d-45ca-8e48-ca2abd2ddd17",
+    "srsVersion": "2.0-draft",
+    "title": "Essay fixture"
+  },
   "data": {
     "containers/126122f9-3cb5-4ea2-a376-a2c549b15df2/container.json": {
       "anchorInstanceId": "336adea2-e3fe-4d7b-9155-3efa73e37517",
@@ -1445,16 +1456,5 @@
       "sourceInstanceId": "dc56de57-4146-4070-87f3-c1c5e673d7dd",
       "targetInstanceId": "f42ef949-2225-49a0-8108-356770571bae"
     }
-  },
-  "manifest": {
-    "$schema": "https://srs.semanticops.com/schema/2.0/manifest.json",
-    "createdAt": "2026-10-24T20:25:15.742999172+00:00",
-    "dataModelRevision": 11,
-    "namespace": "com.mudemocracy.essay",
-    "repositoryId": "9934182a-419d-45ca-8e48-ca2abd2ddd17",
-    "rootContainerId": "9934182a-419d-45ca-8e48-ca2abd2ddd17",
-    "srsVersion": "2.0-draft",
-    "title": "Essay fixture"
-  },
-  "srsj": "2"
+  }
 }

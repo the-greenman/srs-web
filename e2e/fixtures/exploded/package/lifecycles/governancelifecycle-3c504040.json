@@ -6,6 +6,8 @@
   "states": [
     {
       "id": "f439ed11-6ad7-466a-9544-c6f68946e7d1",
+      "version": 1,
+      "namespace": "governance",
       "key": "draft",
       "label": "Draft",
       "description": "Being written; not yet put to the group.",
@@ -13,18 +15,24 @@
     },
     {
       "id": "5c995a40-247d-4438-8799-768caefed24f",
+      "version": 1,
+      "namespace": "governance",
       "key": "proposed",
       "label": "Proposed",
       "description": "Put to the group for agreement."
     },
     {
       "id": "cbb5354a-e9ea-419a-9496-c741c80ebdcb",
+      "version": 1,
+      "namespace": "governance",
       "key": "ratified",
       "label": "Ratified",
       "description": "Agreed by the group and in force."
     },
     {
       "id": "30e0cae8-e363-4084-b244-d261e0fe4661",
+      "version": 1,
+      "namespace": "governance",
       "key": "closed",
       "label": "Closed",
       "description": "Obligation discharged or matter concluded; no successor.",
@@ -32,6 +40,8 @@
     },
     {
       "id": "ec97cea2-9d19-4940-b101-75282f37fa50",
+      "version": 1,
+      "namespace": "governance",
       "key": "superseded",
       "label": "Superseded",
       "description": "Replaced by a successor record.",
@@ -44,6 +54,8 @@
     },
     {
       "id": "f21e3ef6-1ce2-4064-b4aa-e03840fe5fb8",
+      "version": 1,
+      "namespace": "governance",
       "key": "abandoned",
       "label": "Abandoned",
       "description": "Proposed or ratified record withdrawn without a successor.",
