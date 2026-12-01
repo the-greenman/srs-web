@@ -57,8 +57,9 @@
   import { DocumentMutationTracker } from "$lib/document-mutations.js";
   import { DocumentChangesState, setDocumentChanges } from "$lib/document-changes.svelte.js";
 
+  import { addressFor } from "$lib/editors/open-in.js";
   import { EDITORS, availableEditors, creatableEditors, installEditor as installEditorPackages, isBuiltInView, usableEditor, type EditorDefinition } from "$lib/editors/registry.js";
-  import { type Address, parseAddress, replaceAddress } from "$lib/address.js";
+  import { type Address, parseAddress, pushAddress, replaceAddress } from "$lib/address.js";
   import LensShell from "$lib/lens/LensShell.svelte";
   import ReadShell from "$lib/read/ReadShell.svelte";
   import { opensOnRead } from "$lib/read/read-model.js";
@@ -174,6 +175,15 @@
     return repo ? availableEditors(repo, listTypes(repo)).filter((o) => !readOnlyHost || (readOnlyHost !== MIGRATION_DECLINED && o.editor.readOnly && !o.unmet)) : [];
   });
   const activeEditor = $derived(usableEditor(offeredEditors, editorMode));
+  /** Read and Lenses open a registered editor, on one record when it takes an address (ADR-023, srs-web#691). */
+  function openEditorOn(id: string, instanceId?: string): void {
+    const editor = usableEditor(offeredEditors, id);
+    if (!editor) return;
+    const to = instanceId ? addressFor(editor, instanceId) : undefined;
+    pushAddress(to ?? {});
+    readAddress();
+    editorMode = id;
+  }
   // An editor that stops being usable drops back to the generic shell for good, so a later
   // package install never flips the user back into it unasked.
   $effect(() => {
@@ -1535,6 +1545,8 @@
     documentRevision={documentRevision}
     onDocumentMutation={syncDocument}
     onOpenAgents={openDock}
+    offeredEditors={offeredEditors}
+    onOpenEditor={openEditorOn}
     onOpenPackages={canUpgrade ? () => (packagesOpen = true) : undefined}
     onOpenMerge={canUpgrade ? () => mergeInput?.click() : undefined}
     onOpenExplorer={() => {
@@ -1574,6 +1586,8 @@
     documentDirty={documentDirty}
     documentRevision={documentRevision}
     onOpenAgents={openDock}
+    offeredEditors={offeredEditors}
+    onOpenEditor={openEditorOn}
     onOpenPackages={canUpgrade ? () => (packagesOpen = true) : undefined}
     onOpenMerge={canUpgrade ? () => mergeInput?.click() : undefined}
     onOpenExplorer={() => {

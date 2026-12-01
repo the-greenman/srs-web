@@ -64,3 +64,11 @@
   color: var(--color-muted);
   font-weight: 400;
 }
+/* The editors shaped to the record in view (srs-web#691): one button each, above the page. */
+.read-open-in,
+.lens-open-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-sm);
+}

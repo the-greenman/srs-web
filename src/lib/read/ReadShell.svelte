@@ -20,7 +20,8 @@
   import UnsavedStatus from "$lib/components/UnsavedStatus.svelte";
   import type { ToolbarAction } from "$lib/components/menu-action.js";
   import { BASE_GROUPS } from "$lib/components/shell-actions.js";
-  import type { EditorShellProps } from "$lib/editors/registry.js";
+  import { editorsFor, usableEditors } from "$lib/editors/open-in.js";
+  import type { EditorShellProps, OfferedEditor } from "$lib/editors/registry.js";
   import { lensActions } from "$lib/lens/toolbar-actions.js";
   import {
     type ReadItem,
@@ -54,7 +55,13 @@
     onSaveCopy,
     address,
     addressState,
+    offeredEditors = [],
+    onOpenEditor,
   }: EditorShellProps & {
+    /** The editors App offers; the usable ones are listed in Go and suit a record of their entry type (srs-web#691). */
+    offeredEditors?: OfferedEditor[];
+    /** Open an editor, on one record when `instanceId` is given and the editor takes an address. */
+    onOpenEditor?: (id: string, instanceId?: string) => void;
     /** Opened from a link (ADR-021). */
     readOnly?: boolean;
     /** Document > Save a copy…; given only while `readOnly`. */
@@ -95,6 +102,10 @@
     }
   });
   const title = $derived(loaded.page?.title || documentTitle);
+  /** The editors shaped to the record in view: one button each (srs-web#691). */
+  const pageEditors = $derived(
+    onOpenEditor && loaded.page?.id ? editorsFor(offeredEditors, loaded.page.record?.record?.typeId) : []
+  );
 
   const href = (i: ReadItem) => {
     const t = openTarget(loaded.page!, i);
@@ -146,6 +157,8 @@
         onopenpackages: readOnly ? undefined : onOpenPackages,
         onopenmerge: readOnly ? undefined : onOpenMerge,
         onopenexplorer: openExplorer,
+        editors: usableEditors(offeredEditors),
+        onopeneditor: onOpenEditor ? (id) => onOpenEditor(id) : undefined,
       },
       { shell, saving, dirty: documentDirty }
     ),
@@ -171,6 +184,13 @@
         </nav>
       {/if}
       {#if loaded.page}
+        {#if pageEditors.length > 0}
+          <div class="read-open-in">
+            {#each pageEditors as e (e.id)}
+              <Button size="sm" data-testid="read-open-in-{e.id}" onclick={() => onOpenEditor?.(e.id, loaded.page?.id ?? undefined)}>Open in {e.label}</Button>
+            {/each}
+          </div>
+        {/if}
         <ReadPage page={loaded.page} {href} onOpen={open} />
       {:else if loaded.error}
         <Notice kind="error">This page cannot be read: {loaded.error}</Notice>

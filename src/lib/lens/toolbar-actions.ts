@@ -29,6 +29,9 @@ export interface LensHandlers {
   /** Absent while read-only. */
   onopenmerge?: () => void;
   onopenexplorer: () => void;
+  /** Every usable editor, listed in Go beside Explorer (srs-web#691). */
+  editors?: { id: string; label: string }[];
+  onopeneditor?: (id: string) => void;
 }
 
 export function lensActions(
@@ -58,6 +61,19 @@ export function lensActions(
       run: h.onopenexplorer,
       enabled: true,
     },
+    ...(h.onopeneditor
+      ? (h.editors ?? []).map(
+          (e): ToolbarAction => ({
+            id: `editor-${e.id}`,
+            group: "go",
+            kind: "action",
+            label: `${e.label} editor`,
+            run: () => h.onopeneditor?.(e.id),
+            enabled: true,
+            testid: `go-editor-${e.id}`,
+          })
+        )
+      : []),
     !!h.onopenagents && agentsAction(h.onopenagents),
     openAnotherAction(h.onopenanother),
   ];
