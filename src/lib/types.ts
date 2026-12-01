@@ -30,6 +30,8 @@ export interface Diagnostic {
   message: string;
   /** Where the finding applies, e.g. "field: governance/context". */
   where?: string;
+  /** The engine's stable diagnostic code, when it supplies one (srs-rust#1264). Never derived from the message. */
+  code?: string;
 }
 
 /** One level in a Breadcrumb trail. */

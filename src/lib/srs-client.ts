@@ -288,6 +288,8 @@ export interface Diagnostic {
   severity: "error" | "warning" | "info";
   message: string;
   instanceId?: string;
+  /** The engine's stable code (srs-rust#1264), present when the engine supplies one. */
+  code?: string;
 }
 
 /**

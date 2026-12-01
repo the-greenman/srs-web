@@ -1,8 +1,8 @@
 /**
  * The one notice store (#441). Toasts are transient EVENTS ("Link copied", a save result), pinned
  * notices are persistent document-level STATE (the catalog diagnostics). Presentation only (ADR-001):
- * diagnostics are grouped on the exact message the engine gave; no code is parsed out of message text
- * (structured diagnostics: srs-rust#1264, and `groupDiagnostics` is the one function that will change).
+ * diagnostics are grouped on the engine's `code` when it supplies one, else on the exact message; no code
+ * is ever parsed out of message text (structured diagnostics: srs-rust#1264, srs-web#632).
  * Module-level and shell-free: App and the shells call `notify` / `pinNotice`; `Main` renders them.
  */
 import { untrack } from "svelte";
@@ -139,6 +139,8 @@ export interface DiagnosticGroup {
   key: string;
   severity: DiagnosticSeverity;
   message: string;
+  /** The engine's code, when the group was keyed on one. */
+  code?: string;
   count: number;
   where: string[];
 }
@@ -152,28 +154,36 @@ export interface DiagnosticGroup {
  * never reported (srs#907).
  */
 export function toUiDiagnostic(
-  d: EngineDiagnostic | Diagnostic | { severity: string; message: string } | string
+  d: EngineDiagnostic | Diagnostic | { severity: string; message: string; code?: string } | string
 ): Diagnostic {
   if (typeof d === "string") return { severity: "info", message: d };
   const sev = d.severity as string;
   const severity: DiagnosticSeverity = sev === "error" ? "error" : sev === "info" ? "info" : "warn";
   const where = (d as Diagnostic).where;
-  return where ? { severity, message: d.message, where } : { severity, message: d.message };
+  const code = (d as { code?: unknown }).code;
+  const out: Diagnostic = { severity, message: d.message };
+  if (where) out.where = where;
+  if (typeof code === "string" && code.trim() !== "") out.code = code.trim();
+  return out;
 }
 
 export const diagnosticsFromStrings = (items: string[]): Diagnostic[] => items.map(toUiDiagnostic);
 
 const SEVERITY_ORDER: Record<DiagnosticSeverity, number> = { error: 0, warn: 1, info: 2 };
 
-/** Group on the exact (trimmed) message and severity; errors first, then warnings, then info, then first appearance. */
+/**
+ * Group on severity and the engine's `code` when one is present, else on the exact (trimmed) message
+ * (a code-less group keeps its pre-code key, so existing dismissals survive); the group shows the first
+ * message seen. errors first, then warnings, then info, then first appearance. */
 export function groupDiagnostics(items: Diagnostic[]): DiagnosticGroup[] {
   const groups = new Map<string, DiagnosticGroup>();
   for (const d of items) {
     const message = d.message.trim();
-    const key = `${d.severity}\u0000${message}`;
+    const key = d.code ? `${d.severity}\u0000code\u0000${d.code}` : `${d.severity}\u0000${message}`;
     let g = groups.get(key);
     if (!g) {
       g = { key, severity: d.severity, message, count: 0, where: [] };
+      if (d.code) g.code = d.code;
       groups.set(key, g);
     }
     g.count++;

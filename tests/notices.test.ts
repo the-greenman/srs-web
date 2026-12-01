@@ -155,6 +155,32 @@ describe("groupDiagnostics (captured engine strings)", () => {
     ]);
   });
 
+  it("groups diagnostics with one code into one group, whatever their messages", () => {
+    const g = groupDiagnostics([
+      toUiDiagnostic({ severity: "warning", message: "[R23] heading a", code: "R23" } as never),
+      toUiDiagnostic({ severity: "warning", message: "[R23] heading b", code: "R23" } as never),
+      toUiDiagnostic({ severity: "warning", message: "[R23] heading c", code: "R24" } as never),
+    ]);
+    expect(g.map((x) => [x.code, x.count])).toEqual([["R23", 2], ["R24", 1]]);
+    expect(g[0].message).toBe("[R23] heading a");
+  });
+
+  it("falls back to message grouping with no code and keeps the old key", () => {
+    const g = groupDiagnostics([
+      { severity: "warn", message: "a" },
+      { severity: "warn", message: "a" },
+      { severity: "warn", message: "b" },
+    ]);
+    expect(g.map((x) => x.count)).toEqual([2, 1]);
+    expect(g[0].code).toBeUndefined();
+    expect(g[0].key).toBe("warn\u0000a");
+    expect(diagnosticsHash(g)).toBe("warn\u0000a\u00002\u0001warn\u0000b\u00001");
+  });
+
+  it("does not derive a code from message text", () => {
+    expect(toUiDiagnostic("[R23] clamped").code).toBeUndefined();
+  });
+
   it("the hash changes when the diagnostics change", () => {
     const a = diagnosticsHash(groupDiagnostics(diagnosticsFromStrings([R23])));
     const b = diagnosticsHash(groupDiagnostics(diagnosticsFromStrings([R23, R23])));
