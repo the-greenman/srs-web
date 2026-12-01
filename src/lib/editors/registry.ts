@@ -1,3 +1,4 @@
+import type { Address } from "$lib/address.js";
 import type { AgentPanelCtx, AgentStatus } from "$lib/agent-activity.js";
 import EssayShell from "$lib/essay/EssayShell.svelte";
 import { newEssay } from "$lib/essay/essay-document.js";
@@ -94,6 +95,11 @@ export interface EditorDefinition {
    */
   seed?: (title: string) => SrsRepository;
   component: Component<EditorShellProps>;
+  /**
+   * The hash address that opens this editor on one record of its entry type (ADR-023), when the
+   * editor takes one. Absent = the editor opens on its own default (srs-web#691).
+   */
+  addressOf?: (instanceId: string) => Address;
   /** The shell renders `agentPanel` in its own layout, so App hides the floating agent dock. */
   hostsAgentPanel?: boolean;
   /** The shell renders a read-only document (`readOnlyReason`), so it is offered on a read-only link (#699). */
@@ -146,6 +152,7 @@ export const EDITORS: EditorDefinition[] = [
       newEssay(repo, "Untitled essay");
     },
     component: EssayShell,
+    addressOf: (essayId) => ({ essayId }),
   },
   {
     id: "site",

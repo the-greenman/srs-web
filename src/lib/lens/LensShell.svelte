@@ -62,7 +62,8 @@
   import RelationGraph from "$lib/generic/RelationGraph.svelte";
   import { focusLayout } from "$lib/generic/map-layout.js";
   import { BASE_GROUPS } from "$lib/components/shell-actions.js";
-  import type { EditorShellProps } from "$lib/editors/registry.js";
+  import { editorsFor, usableEditors } from "$lib/editors/open-in.js";
+  import type { EditorShellProps, OfferedEditor } from "$lib/editors/registry.js";
   import { ShellState } from "$lib/shell-context.svelte.js";
   import {
     type UpdateRecordInput,
@@ -133,7 +134,13 @@
     onSaveCopy,
     address,
     addressState,
+    offeredEditors = [],
+    onOpenEditor,
   }: EditorShellProps & {
+    /** The editors App offers; the usable ones are listed in Go and suit a record of their entry type (srs-web#691). */
+    offeredEditors?: OfferedEditor[];
+    /** Open an editor, on one record when `instanceId` is given and the editor takes an address. */
+    onOpenEditor?: (id: string, instanceId?: string) => void;
     /** Opened from a link (ADR-021): no Edit. */
     readOnly?: boolean;
     /** Document > Save a copy…; given only while `readOnly`. */
@@ -570,6 +577,10 @@
       return { kind: "read", block: loadRead(repo, id, picked) };
     }
   });
+  /** The editors shaped to the focused record (srs-web#691). */
+  const focusEditors = $derived(
+    onOpenEditor && selectedId ? editorsFor(offeredEditors, tryRecord(repo, selectedId)?.typeId) : []
+  );
   const canEdit = $derived(!readOnly && !!selectedId && mode !== "published" && !!tryRecord(repo, selectedId));
 
   function save(input: UpdateRecordInput): void {
@@ -672,6 +683,8 @@
         onopenpackages: readOnly ? undefined : onOpenPackages,
         onopenmerge: readOnly ? undefined : onOpenMerge,
         onopenexplorer: openExplorer,
+        editors: usableEditors(offeredEditors),
+        onopeneditor: onOpenEditor ? (id) => onOpenEditor(id) : undefined,
       },
       { shell, saving, dirty: documentDirty }
     )
@@ -712,6 +725,13 @@
       <Button size="sm" data-testid="lens-back" onclick={() => back(1)}>Back</Button>
       <Breadcrumb items={crumbs} />
     </nav>
+  {/if}
+  {#if focusEditors.length > 0 && selectedId}
+    <div class="lens-open-in">
+      {#each focusEditors as e (e.id)}
+        <Button size="sm" data-testid="lens-open-in-{e.id}" onclick={() => onOpenEditor?.(e.id, selectedId ?? undefined)}>Open in {e.label}</Button>
+      {/each}
+    </div>
   {/if}
   <Focus
     data={focus}
