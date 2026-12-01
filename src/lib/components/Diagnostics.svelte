@@ -83,6 +83,7 @@
           {g.message}
           {#if g.count > 1}<span class="diag__count" data-part="count">x{g.count}</span>{/if}
         </div>
+        {#if g.code}<div class="diag__where" data-part="code">{g.code}</div>{/if}
         {#if g.where.length}<div class="diag__where">{g.where.join(', ')}</div>{/if}
       </div>
     </div>

@@ -685,7 +685,7 @@
    * in the tree was not catalogued as-authored". Presentation only — the core
    * decides what is a diagnostic; we only decide that the user sees it.
    */
-  function collectCatalogDiagnostics(r: SrsRepository): { severity: string; message: string }[] {
+  function collectCatalogDiagnostics(r: SrsRepository): { severity: string; message: string; code?: string }[] {
     try {
       const report = r.validate();
       // Errors only: these are the objects the catalog refused ([R8]/[R13]
