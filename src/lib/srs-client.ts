@@ -23,6 +23,8 @@ import GOVERNANCE_SEED_SRSJ from "./srs_bindings/governance-seed.srsj?raw";
 /** The engine write guard (srs-rust#1165) as a plain value; the engine enforces it. */
 export interface AgentWriteGuard {
   containerIds: string[];
+  /** Add-only (srs-rust#1324): members may be added and stay writable; remove, move and replace are refused. */
+  addOnlyContainerIds?: string[];
   instanceIds: string[];
   fillOnlyFields: string[];
 }

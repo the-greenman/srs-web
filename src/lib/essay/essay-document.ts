@@ -11,6 +11,7 @@ import {
 } from "$lib/comments.js";
 import type { Comment, Verdict } from "$lib/comments.js";
 import type { AttachFile } from "$lib/components/attach-check.js";
+import { type AgentPolicy, documentWriteGuard } from "$lib/document-kinds.js";
 import {
   type Target,
   areaId,
@@ -191,6 +192,12 @@ export interface EssayModel {
   sharedIn: Record<string, EssaySummary[]>;
 }
 
+/** The essay's agent policy (decision 82fbca88), until the essay package declares it on its kind (ADR-033). */
+export const ESSAY_POLICY: AgentPolicy = {
+  agentsWrite: false,
+  fillOnlyFields: ["paragraph_title"],
+};
+
 /**
  * Owner ruling (muDemocracy.org#226): agents never write the essay text — they comment via
  * new records and relations. Labels are metadata: fillable only while empty. The comments and
@@ -199,15 +206,16 @@ export interface EssayModel {
  * or container_member_add); every other container stays protected.
  */
 export function essayWriteGuard(m: EssayModel): AgentWriteGuard {
-  return {
-    containerIds: [
-      m.containerId,
-      ...(m.draftContainerId ? [m.draftContainerId] : []),
-      ...(m.binContainerId ? [m.binContainerId] : []),
-    ],
-    instanceIds: [m.essayId, ...(m.stateId ? [m.stateId] : [])],
-    fillOnlyFields: ["paragraph_title"],
-  };
+  return documentWriteGuard(
+    {
+      anchorId: m.essayId,
+      containerId: m.containerId,
+      stateId: m.stateId,
+      draftContainerId: m.draftContainerId,
+      binContainerId: m.binContainerId,
+    },
+    ESSAY_POLICY
+  );
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");

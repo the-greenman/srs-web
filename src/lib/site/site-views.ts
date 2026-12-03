@@ -4,28 +4,10 @@
  * A View's field views say the order and whether a field is on the site (`visible`, `displayHint`:
  * brief, setting or key). Generic: no site is named here.
  */
-import {
-  type SrsRepository,
-  getComposition,
-  getView,
-  listDocumentViews,
-  listFields,
-} from "$lib/srs-client.js";
+import { type BlockView, readDispatch } from "$lib/document-kinds.js";
+import { type SrsRepository, getComposition, listDocumentViews } from "$lib/srs-client.js";
 
-export interface FieldSlot {
-  fieldId: string;
-  name: string;
-  order: number;
-  visible: boolean;
-  hint?: string;
-}
-
-export interface BlockView {
-  viewId: string;
-  viewName: string;
-  types: string[];
-  fields: FieldSlot[];
-}
+export type { BlockView, FieldSlot } from "$lib/document-kinds.js";
 
 export interface Site {
   compositionId: string;
@@ -44,35 +26,7 @@ export function findSite(repo: SrsRepository): Site | null {
     if (!c?.tags?.includes(SITE_TAG)) continue;
     const pageTypeId = c.rootTypeRefs?.[0]?.typeId;
     if (!pageTypeId) continue;
-    const names = new Map(listFields(repo).map((f) => [f.id, f.name]));
-    const views = new Map<string, BlockView>();
-    const dispatch = new Map<string, BlockView>();
-    for (const section of c.sections) {
-      for (const [typeKey, viewId] of Object.entries(section.typeDispatch ?? {})) {
-        let view = views.get(viewId);
-        if (!view) {
-          const v = getView(repo, viewId);
-          if (!v) continue;
-          view = {
-            viewId,
-            viewName: `${v.namespace}/${v.name}`,
-            types: [],
-            fields: [...v.fieldViews]
-              .sort((a, b) => a.order - b.order)
-              .map((f) => ({
-                fieldId: f.fieldId,
-                name: names.get(f.fieldId) ?? f.fieldId,
-                order: f.order,
-                visible: f.visible !== false,
-                hint: f.displayHint,
-              })),
-          };
-          views.set(viewId, view);
-        }
-        view.types.push(typeKey);
-        dispatch.set(typeKey, view);
-      }
-    }
+    const dispatch = readDispatch(repo, c);
     return { compositionId: c.id, pageTypeId, dispatch };
   }
   return null;
