@@ -104,12 +104,26 @@ describe.skipIf(!haveBindings)("document kinds on the real engine", () => {
       )
     );
     const edit = tool("record_update", { instanceId: p, fieldValues: { body: "Agent text." } });
-    expect(edit.result?.isError, JSON.stringify(edit)).not.toBe(true);
-    const title = tool("record_update", {
-      instanceId: m.essayId,
-      fieldValues: { title: "Agent title" },
+    expect(edit.result, JSON.stringify(edit)).toBeDefined();
+    expect(edit.result.isError, JSON.stringify(edit)).toBeFalsy();
+    expect(doc.loadEssay(repo, essayId).paragraphs[p].body).toBe("Agent text.");
+
+    const added = tool("record_create", {
+      type: "com.mudemocracy.essay/paragraph",
+      containerId: m.containerId,
+      fieldValues: { body: "An agent's new paragraph." },
     });
-    expect(title.result.isError, JSON.stringify(title)).toBe(true);
+    expect(added.result, JSON.stringify(added)).toBeDefined();
+    expect(added.result.isError, JSON.stringify(added)).toBeFalsy();
+
+    for (const [name, args] of [
+      ["record_update", { instanceId: m.essayId, fieldValues: { title: "Agent title" } }],
+      ["container_member_remove", { containerId: m.containerId, instanceId: m.essayId }],
+      ["container_member_remove", { containerId: m.containerId, instanceId: p }],
+    ] as const) {
+      const r = tool(name, args);
+      expect(r.result?.isError ?? !!r.error, `${name} ${JSON.stringify(r)}`).toBe(true);
+    }
   });
 
   it("finds no kind when no Composition is tagged document", async () => {

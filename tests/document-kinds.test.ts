@@ -18,6 +18,11 @@ describe("document kinds: agent policy", () => {
       fillOnlyFields: ["beat_title"],
     });
   });
+  it("ignores malformed fill-only tags and trims names", () => {
+    expect(kindPolicy(["fill-only:", "fill-only: beat_title "]).fillOnlyFields).toEqual([
+      "beat_title",
+    ]);
+  });
   it("is the essay rule when tagged like the essay (decision 82fbca88)", () => {
     expect(kindPolicy(["document", "fill-only:paragraph_title"])).toEqual(ESSAY_POLICY);
   });
@@ -29,8 +34,15 @@ describe("document kinds: agent policy", () => {
     });
     expect(documentWriteGuard(ids, { agentsWrite: true, fillOnlyFields: [] })).toEqual({
       containerIds: [],
+      addOnlyContainerIds: ["c", "d", "b"],
       instanceIds: ["a", "s"],
       fillOnlyFields: [],
+    });
+  });
+  it("always lists the anchor and container, so an unresolved id fails closed in the engine", () => {
+    expect(documentWriteGuard({ anchorId: "", containerId: "" }, ESSAY_POLICY)).toMatchObject({
+      containerIds: [""],
+      instanceIds: [""],
     });
   });
   it("leaves out areas a document does not have yet", () => {

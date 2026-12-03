@@ -39,6 +39,7 @@ export function readDispatch(repo: SrsRepository, c: DocumentView): Map<string, 
   const dispatch = new Map<string, BlockView>();
   for (const section of c.sections) {
     for (const [typeKey, viewId] of Object.entries(section.typeDispatch ?? {})) {
+      if (dispatch.has(typeKey)) continue; // the first section that dispatches a type decides its View
       let view = views.get(viewId);
       if (!view) {
         const v = getView(repo, viewId);
@@ -93,7 +94,10 @@ export interface DocumentKind {
 /** Every Composition tagged `document` with an anchor type; a repository has few Compositions. */
 export function findDocumentKinds(repo: SrsRepository): DocumentKind[] {
   const kinds: DocumentKind[] = [];
+  const seen = new Set<string>(); // one summary per installed version; the engine resolves one per id
   for (const summary of listDocumentViews(repo)) {
+    if (seen.has(summary.id)) continue;
+    seen.add(summary.id);
     const c = getComposition(repo, summary.id); // summaries carry no tags
     if (!c?.tags?.includes(DOCUMENT_TAG)) continue;
     const anchorTypeId = c.rootTypeRefs?.[0]?.typeId;
@@ -115,7 +119,8 @@ export function kindPolicy(tags: string[]): AgentPolicy {
     agentsWrite: tags.includes(AGENTS_WRITE_TAG),
     fillOnlyFields: tags
       .filter((t) => t.startsWith(FILL_ONLY_PREFIX))
-      .map((t) => t.slice(FILL_ONLY_PREFIX.length)),
+      .map((t) => t.slice(FILL_ONLY_PREFIX.length).trim())
+      .filter((name) => name !== ""),
   };
 }
 
@@ -130,17 +135,25 @@ export interface DocumentIds {
 
 /**
  * The agent write guard for one document. Without `agentsWrite`, the document, its draft and its Bin
- * are locked (agents comment via records and relations, never write the text); with it, only the
- * anchor and the editor state are. The comments and references containers are never guarded: agents
- * file into them.
+ * are locked (agents comment via records and relations, never write the text). With it, they are
+ * add-only: agents add members and write them, but only the writer removes, moves or replaces, so the
+ * anchor and editor state stay in place; the anchor and state records themselves stay locked.
+ * Fill-only fields apply to locked records only (the engine's rule), so under `agentsWrite` they guard
+ * the anchor and state, not members. The comments and references containers are never guarded.
+ * The anchor and container ids are always listed: an empty one makes the engine refuse (fail closed).
  */
 export function documentWriteGuard(ids: DocumentIds, policy: AgentPolicy): AgentWriteGuard {
-  const present = (xs: (string | null | undefined)[]) => xs.filter((x): x is string => !!x);
-  return {
-    containerIds: policy.agentsWrite
-      ? []
-      : present([ids.containerId, ids.draftContainerId, ids.binContainerId]),
-    instanceIds: present([ids.anchorId, ids.stateId]),
-    fillOnlyFields: policy.fillOnlyFields,
-  };
+  const areas = [
+    ids.containerId,
+    ...[ids.draftContainerId, ids.binContainerId].filter((x): x is string => !!x),
+  ];
+  const instanceIds = [ids.anchorId, ...(ids.stateId ? [ids.stateId] : [])];
+  return policy.agentsWrite
+    ? {
+        containerIds: [],
+        addOnlyContainerIds: areas,
+        instanceIds,
+        fillOnlyFields: policy.fillOnlyFields,
+      }
+    : { containerIds: areas, instanceIds, fillOnlyFields: policy.fillOnlyFields };
 }

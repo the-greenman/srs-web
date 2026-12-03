@@ -20,8 +20,8 @@ The essay editor's outline, drafts, Bin, comments and copy are wanted for other 
    - `src/lib/document-kinds.ts` reads it (`findDocumentKinds`). The View reader is shared with the site editor (`readDispatch`).
 2. **The agent policy is the Composition's tags.** This is a tool convention, like `site`, and like ADR-029's `layout:<name>`.
    - **No policy tag:** agents comment through records and relations, never write the text. The document's container, draft and Bin, its anchor and its editor state are locked. This is decision 82fbca88 and the default.
-   - **`agents-write`:** agents may write members, draft and Bin. Only the anchor and the editor state are locked.
-   - **`fill-only:<field name>`:** an agent may set that field only while it is empty.
+   - **`agents-write`:** the document, draft and Bin are add-only (srs-rust#1324). Agents add members and write them, but only the writer removes, moves or replaces, so the anchor and editor state can't be detached. The anchor and editor state records stay locked.
+   - **`fill-only:<field name>`:** an agent may set that field only while it is empty. The engine applies this to locked records only. Under `agents-write` the members are writable, so there it guards the anchor and editor state, not the members.
    - The comments and references containers are never locked.
    - The policy is not a field hint: `displayHint` is one presentation value per field (the essay's `paragraph_title` is already `de-emphasised`), and Views are presentation only.
 3. **One guard builder.** `documentWriteGuard(ids, policy)` turns a policy into the engine guard (srs-rust#1165). The essay's guard is that builder with `ESSAY_POLICY`, until the essay package tags its own Composition (`document`, `fill-only:paragraph_title`). The test `document-kinds.wasm.test.ts` holds the two equal.
