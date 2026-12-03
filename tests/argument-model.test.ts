@@ -1,5 +1,13 @@
+import {
+  type Edge,
+  buildArgument,
+  paragraphs,
+  roleOf,
+  shownAt,
+  stagesOf,
+  treeOf,
+} from "$lib/argument/argument-model.js";
 import { describe, expect, it } from "vitest";
-import { type Edge, buildArgument, paragraphs, roleOf, treeOf } from "$lib/argument/argument-model.js";
 
 /** A tiny graph: `[source, relationType, target]`, read from each end as the engine's neighbours do. */
 function graph(triples: [string, string, string][]): (id: string) => Edge[] {
@@ -16,12 +24,14 @@ describe("argument-model", () => {
     expect(roleOf({ relationType: "evidences", direction: "in" })).toBe("support");
     expect(roleOf({ relationType: "evidences", direction: "out" })).toBeUndefined();
     expect(roleOf({ relationType: "depends-on", direction: "out" })).toBe("support");
-    expect(roleOf({ relationType: "com.mudemocracy.argument/challenges", direction: "in" })).toBe("counter");
+    expect(roleOf({ relationType: "com.mudemocracy.argument/challenges", direction: "in" })).toBe(
+      "counter"
+    );
     expect(roleOf({ relationType: "challenges", direction: "in" })).toBe("counter");
     expect(roleOf({ relationType: "produces", direction: "in" })).toBeUndefined();
   });
 
-  it("orders steps by precedes and takes what a step rests on out of the chain", () => {
+  it("orders steps as given and takes what a step rests on out of the chain", () => {
     const edges = graph([
       ["a", "precedes", "p"],
       ["p", "precedes", "b"],
@@ -61,7 +71,15 @@ describe("argument-model", () => {
       ["x", "depends-on", "y"],
       ["y", "depends-on", "x"],
     ]);
-    const map = buildArgument("box", [{ id: "x", label: "X", sectionContainerId: "inner" }, { id: "y", label: "Y" }], [], edges);
+    const map = buildArgument(
+      "box",
+      [
+        { id: "x", label: "X", sectionContainerId: "inner" },
+        { id: "y", label: "Y" },
+      ],
+      [],
+      edges
+    );
     expect(map.steps.map((s) => s.id)).toEqual(["x", "y"]);
     expect(map.steps[0].sectionContainerId).toBe("inner");
   });
@@ -88,7 +106,10 @@ describe("argument-model", () => {
     const edges = graph([["b", "depends-on", "a"]]);
     const map = buildArgument(
       "box",
-      [{ id: "a", label: "A", sectionContainerId: "inner" }, { id: "b", label: "B" }],
+      [
+        { id: "a", label: "A", sectionContainerId: "inner" },
+        { id: "b", label: "B" },
+      ],
       ["a", "b"],
       edges
     );
@@ -97,11 +118,36 @@ describe("argument-model", () => {
   });
 
   it("breaks a record's text where it breaks lines or turns in capitals", () => {
-    expect(paragraphs("Depth is the thing. BUT DEPTH DOES NOT BUY DURATION, and so on. It lasted.\nNext line.")).toEqual([
+    expect(
+      paragraphs(
+        "Depth is the thing. BUT DEPTH DOES NOT BUY DURATION, and so on. It lasted.\nNext line."
+      )
+    ).toEqual([
       "Depth is the thing.",
       "BUT DEPTH DOES NOT BUY DURATION, and so on. It lasted.",
       "Next line.",
     ]);
     expect(paragraphs("An AI tool. A UK law.")).toEqual(["An AI tool. A UK law."]);
+  });
+
+  it("walks the overview, then each step, its for, its against; future stages hidden", () => {
+    const n = (s: number, c: number) => ({
+      supports: Array(s).fill(null),
+      counters: Array(c).fill(null),
+    });
+    const stages = stagesOf([n(1, 1), n(0, 0), n(0, 2)]);
+    expect(stages.map((s) => `${s.step}:${s.part}`)).toEqual([
+      "-1:overview",
+      "0:step",
+      "0:support",
+      "0:counter",
+      "1:step",
+      "2:step",
+      "2:counter",
+    ]);
+    expect(shownAt(stages, 2, 0, "support")).toBe(true);
+    expect(shownAt(stages, 2, 0, "counter")).toBe(false);
+    expect(shownAt(stages, 2, 1, "step")).toBe(false);
+    expect(shownAt(stages, 6, 2, "counter")).toBe(true);
   });
 });

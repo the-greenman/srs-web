@@ -36,6 +36,19 @@ export function centreOn(v: View, frame: DOMRect, target: DOMRect): View {
 }
 
 /**
+ * The view that frames `target` (a client rect) in `frame`: centred, scaled so it fills `share` of the
+ * frame, never above `maxK`, so a walk-through stage is shown large enough to read across a room.
+ */
+export function frameOn(v: View, frame: DOMRect, target: DOMRect, share = 0.85, maxK = 1): View {
+  const cx = (target.left + target.width / 2 - frame.left - v.x) / v.k;
+  const cy = (target.top + target.height / 2 - frame.top - v.y) / v.k;
+  const w = Math.max(target.width / v.k, 1);
+  const h = Math.max(target.height / v.k, 1);
+  const k = clamp(Math.min(maxK, (frame.width * share) / w, (frame.height * share) / h));
+  return { k, x: frame.width / 2 - cx * k, y: frame.height / 2 - cy * k };
+}
+
+/**
  * The view that fits content of `w` × `h` (unscaled) inside `frame`, centred, never above scale 1.
  * `widthOnly` fits the width alone and starts at the top: tall content stays readable and is dragged.
  */
@@ -47,7 +60,9 @@ export function fit(
   widthOnly = false
 ): View {
   const across = (frame.width - 2 * pad) / Math.max(w, 1);
-  const k = clamp(Math.min(1, across, widthOnly ? across : (frame.height - 2 * pad) / Math.max(h, 1)));
+  const k = clamp(
+    Math.min(1, across, widthOnly ? across : (frame.height - 2 * pad) / Math.max(h, 1))
+  );
   const y = (frame.height - h * k) / 2;
   return { k, x: (frame.width - w * k) / 2, y: widthOnly ? Math.max(pad, y) : y };
 }

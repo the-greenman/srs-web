@@ -3,8 +3,8 @@
  * main steps, each with what supports it and what counters it, and each support or counter with its own
  * supports and counters below it. Headless (ADR-027): no markup, no `document`.
  *
- * The steps are the container's top-level entries in `precedes` order (the engine's), less every entry
- * that another entry rests on: a premise the hypothesis depends on is a support of the hypothesis, not a
+ * The steps are the container's top-level entries in the container's own order (its arranged outline,
+ * the order the structure guide says to read in), less every entry that another entry rests on: a premise the hypothesis depends on is a support of the hypothesis, not a
  * step of its own. A step that roots a section container drills into that container's own chain.
  *
  * Roles are named here, in ROLES. Relation definitions carry a category but no stance (`evidences` and
@@ -13,7 +13,7 @@
  * the core, once it holds on a second argument (srs-programme exercise 451a23ba collects the strain).
  */
 import { type ContextItem, loadEdges, memberItems } from "$lib/lens/lens-data.js";
-import { type SrsRepository, orderByPrecedes } from "$lib/srs-client.js";
+import type { SrsRepository } from "$lib/srs-client.js";
 
 export type Role = "support" | "counter";
 export type Edge = Pick<ContextItem, "id" | "label" | "typeName" | "direction" | "relationType">;
@@ -30,7 +30,7 @@ export const ROLES: Record<string, Partial<Record<Edge["direction"], Role>>> = {
   "com.mudemocracy.argument/challenges": { in: "counter" },
   "com.mudemocracy.essay/counters": { in: "counter" },
 };
-/** Arrangement, not argument: never counted as an unshown link. */
+/** Arrangement, not argument: never counted as an unshown link (order is the container's). */
 const STRUCTURE = new Set(["precedes", "contains"]);
 /** How far below a step its supports and counters are followed. */
 export const DEPTH = 3;
@@ -189,7 +189,7 @@ export function buildArgument(
   };
 }
 
-/** The map of a container, read from the engine: its top-level entries, `precedes` order, neighbours. */
+/** The map of a container, read from the engine: its top-level entries in outline order, neighbours. */
 export function loadArgument(repo: SrsRepository, containerId: string): ArgumentMap {
   const members: Member[] = memberItems(repo, containerId)
     .filter((i) => i.depth === 0)
@@ -199,13 +199,12 @@ export function loadArgument(repo: SrsRepository, containerId: string): Argument
       typeName: i.typeName,
       sectionContainerId: i.sectionContainerId,
     }));
-  let order = members.map((m) => m.id);
-  try {
-    order = orderByPrecedes(repo, order);
-  } catch {
-    // no precedes chain: the container's own order stands
-  }
-  return buildArgument(containerId, members, order, (id) => loadEdges(repo, id));
+  return buildArgument(
+    containerId,
+    members,
+    members.map((m) => m.id),
+    (id) => loadEdges(repo, id)
+  );
 }
 
 /** One step zoomed in: its supports and counters followed DEPTH levels down. */
@@ -230,4 +229,30 @@ export function paragraphs(text: string): string[] {
     .flatMap((p) => p.split(/(?<=[.!?:;])\s+(?=[A-Z][A-Z'’-]+(?:\s+[A-Z][A-Z'’,-]*){2,})/))
     .map((p) => p.trim())
     .filter(Boolean);
+}
+
+/**
+ * One stage of a walk through the chain: the overview (`step` -1), then each step, then what is for it,
+ * then what is against it. A step with nothing for (or against) it has no stage for that side.
+ */
+export interface Stage {
+  step: number;
+  part: "overview" | "step" | Role;
+}
+
+export function stagesOf(steps: Pick<ArgNode, "supports" | "counters">[]): Stage[] {
+  return [
+    { step: -1, part: "overview" },
+    ...steps.flatMap((s, step): Stage[] => [
+      { step, part: "step" },
+      ...(s.supports.length ? [{ step, part: "support" as const }] : []),
+      ...(s.counters.length ? [{ step, part: "counter" as const }] : []),
+    ]),
+  ];
+}
+
+/** Whether a part of a step is shown at stage `at`: everything up to and including the current stage. */
+export function shownAt(stages: Stage[], at: number, step: number, part: Stage["part"]): boolean {
+  const i = stages.findIndex((s) => s.step === step && s.part === part);
+  return i !== -1 && i <= at;
 }

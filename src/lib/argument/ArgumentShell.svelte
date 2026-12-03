@@ -31,8 +31,8 @@
   import { bodyOf, firstLineOf, frontDoor } from "$lib/read/read-model.js";
   import { ShellState } from "$lib/shell-context.svelte.js";
   import { clearAttention, getContainer, getRecordOrNull, setAttention } from "$lib/srs-client.js";
-  import { type ArgNode, type ArgumentMap, type Role, type Step, loadArgument, loadStepTree, paragraphs } from "./argument-model.js";
-  import { type View, centreOn, fit, panZoom } from "./pan-zoom.js";
+  import { type ArgNode, type ArgumentMap, type Role, type Step, loadArgument, loadStepTree, paragraphs, shownAt, stagesOf } from "./argument-model.js";
+  import { type View, centreOn, fit, frameOn, panZoom } from "./pan-zoom.js";
 
   let {
     repo,
@@ -70,13 +70,18 @@
   const shell = new ShellState({ wideEnabled: true });
 
   /** Where we are: set on a gesture, re-applied from App's address on popstate (as ReadShell). */
-  let where = $state<{ containerId: string; zoom?: string; id?: string }>({ containerId: "" });
+  let where = $state<{ containerId: string; zoom?: string; id?: string; stage?: number }>({ containerId: "" });
   let trail = $state<TrailEntry[]>([]);
   $effect(() => {
     const a = address, state = addressState;
     untrack(() => {
       // No container named (a bare `?editor=argument`): map the repository's root, as Read opens its front door.
-      where = { containerId: a.argument || frontDoor(repo).containerId, zoom: a.zoomId, id: a.instanceId };
+      where = {
+        containerId: a.argument || frontDoor(repo).containerId,
+        zoom: a.zoomId,
+        id: a.instanceId,
+        stage: a.stage === undefined ? undefined : Number(a.stage),
+      };
       trail = readTrail(state);
     });
   });
@@ -139,6 +144,83 @@
   /** The selected record's whole text is open in a window. */
   let readOpen = $state(false);
 
+  // ── Walk through: the chain unfolded stage by stage, what is still to come hidden ─────────────────
+  const stages = $derived(map.map ? stagesOf(map.map.steps) : []);
+  const walking = $derived(where.stage !== undefined && !where.zoom && stages.length > 0);
+  const at = $derived(Math.max(0, Math.min(where.stage ?? 0, stages.length - 1)));
+  /** Shown unless walking and not reached yet. */
+  const shown = (step: number, part: "step" | Role) => !walking || shownAt(stages, at, step, part);
+  /** The container's own overview: its identity record, else its anchor. */
+  const overviewId = $derived.by(() => {
+    void documentRevision;
+    try {
+      const c = getContainer(repo, where.containerId);
+      return c?.identityInstanceId || c?.anchorInstanceId || undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  const PART = { overview: "Overview", step: "The step", support: "For", counter: "Against" } as const;
+  const stageText = $derived.by(() => {
+    const st = stages[at];
+    if (!st || !map.map) return "";
+    const left = map.map.steps.length - 1 - st.step;
+    const where_ = st.step < 0 ? `${map.map.steps.length} steps` : `Step ${st.step + 1} of ${map.map.steps.length}`;
+    return `${where_} · ${PART[st.part]}${st.step >= 0 && left > 0 ? ` · ${left} to come` : ""}`;
+  });
+  /** Go to stage `n`: select what it shows (so a paired agent sees it) and frame it. */
+  function goStage(n: number): void {
+    if (!stages.length) return;
+    const i = Math.max(0, Math.min(n, stages.length - 1));
+    const st = stages[i];
+    const id = st.step < 0 ? overviewId : map.map?.steps[st.step]?.id;
+    where = { ...where, stage: i, id };
+    replaceAddress({ argument: where.containerId, stage: String(i), instanceId: id }, trail);
+    void frameStage(st.step, st.part);
+  }
+  function stopWalk(): void {
+    where = { ...where, stage: undefined };
+    replaceAddress({ argument: where.containerId, zoomId: where.zoom, instanceId: where.id }, trail);
+    void refit();
+  }
+  async function frameStage(step: number, part: string): Promise<void> {
+    await tick();
+    if (!viewport) return;
+    const els: Element[] = [];
+    if (step < 0) {
+      const o = viewport.querySelector(".arg-overview");
+      if (o) els.push(o);
+    } else {
+      const row = viewport.querySelectorAll(".arg-row")[step];
+      const card = row?.querySelector(".arg-card.step");
+      if (card) els.push(card);
+      const side = part === "step" ? null : row?.querySelector(`.arg-side[data-kind="${part}"]`);
+      if (side) els.push(side);
+    }
+    if (!els.length) return;
+    const rs = els.map((e) => e.getBoundingClientRect());
+    const left = Math.min(...rs.map((r) => r.left)), top = Math.min(...rs.map((r) => r.top));
+    const box = new DOMRect(left, top, Math.max(...rs.map((r) => r.right)) - left, Math.max(...rs.map((r) => r.bottom)) - top);
+    view = frameOn(view, viewport.getBoundingClientRect(), box);
+  }
+  /** Next and back from the keyboard or a presenter clicker (PageDown / PageUp), while walking. */
+  $effect(() => {
+    if (!walking) return;
+    const onWindowKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (readOpen || t?.closest("input, textarea, select, [contenteditable], dialog")) return;
+      if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !t?.closest("button"))) {
+        e.preventDefault();
+        goStage(at + 1);
+      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
+        e.preventDefault();
+        goStage(at - 1);
+      }
+    };
+    window.addEventListener("keydown", onWindowKey);
+    return () => window.removeEventListener("keydown", onWindowKey);
+  });
+
   // ── Attention: what the human looks at, for paired agents (srs-rust#1344) ───────────────────────
   let attentionShared = $state(true);
   /** Bumped when the human names themselves: attention needs an actor, so it is set again then. */
@@ -157,7 +239,7 @@
   // ── Moves ────────────────────────────────────────────────────────────────────────────────────────
   function select(id: string | undefined): void {
     where = { ...where, id };
-    replaceAddress({ argument: where.containerId, zoomId: where.zoom, instanceId: id }, trail);
+    replaceAddress({ argument: where.containerId, zoomId: where.zoom, stage: where.stage?.toString(), instanceId: id }, trail);
     // Beside the canvas the panel follows the selection; as a drawer it would cover it, so it waits to be opened.
     if (id && !shell.inspectorDrawer) shell.inspectorOpen = true;
   }
@@ -200,6 +282,8 @@
   });
   /** Fit the content when the place changes (not on every write, so the canvas stays put while an agent works). */
   async function refit(): Promise<void> {
+    // Walking, the place is the current stage: frame it rather than the whole chain.
+    if (walking && stages[at]) return frameStage(stages[at].step, stages[at].part);
     await tick();
     if (viewport && canvas) view = fit(viewport.getBoundingClientRect(), canvas.offsetWidth, canvas.offsetHeight, undefined, !!where.zoom);
   }
@@ -352,6 +436,16 @@
       <nav class="arg-trail" aria-label="Where you are">
         {#if trail.length}<Button size="sm" data-testid="arg-back" onclick={() => back(1)}>Back</Button>{/if}
         <Breadcrumb items={crumbs} />
+        {#if walking}
+          <span class="arg-walk" data-testid="arg-walk">
+            <Button onclick={() => goStage(at - 1)} disabled={at === 0} data-testid="arg-walk-back">◀ Back</Button>
+            <Button variant="primary" onclick={() => goStage(at + 1)} disabled={at >= stages.length - 1} data-testid="arg-walk-next">Next ▶</Button>
+            <span class="arg-walk-status" aria-live="polite">{stageText}</span>
+            <Button size="sm" onclick={stopWalk}>Show all</Button>
+          </span>
+        {:else if !where.zoom && map.map?.steps.length}
+          <Button size="sm" data-testid="arg-walk-start" onclick={() => goStage(0)}>Walk through</Button>
+        {/if}
         <span class="arg-zoom">
           {#if selected}<Button size="sm" data-testid="arg-read" onclick={() => (readOpen = true)}>Read in full</Button>{/if}
           <Button size="sm" aria-label="Zoom out" onclick={() => zoomBy(1 / 1.25)}>−</Button>
@@ -380,14 +474,20 @@
             {:else if map.map.steps.length === 0}
               <p class="arg-empty">This container has no entries to map.</p>
             {:else}
+              {#if walking && overviewId}
+                <section class="arg-overview" data-block-id={overviewId} data-testid="arg-overview">
+                  <h2 class="arg-overview-title">{containerTitle}</h2>
+                  {@render reading({ id: overviewId, label: containerTitle })}
+                </section>
+              {/if}
               <ol class="arg-chain">
-                {#each map.map.steps as s (s.id)}
-                  <li class="arg-row">
-                    <div class="arg-side" data-kind="support">
+                {#each map.map.steps as s, i (s.id)}
+                  <li class="arg-row" class:arg-hidden={!shown(i, "step")}>
+                    <div class="arg-side" data-kind="support" class:arg-hidden={!shown(i, "support")}>
                       {#each s.supports as n (n.id)}{@render card(n, "support", "mini")}{/each}
                     </div>
                     {@render card(s, undefined, "step")}
-                    <div class="arg-side" data-kind="counter">
+                    <div class="arg-side" data-kind="counter" class:arg-hidden={!shown(i, "counter")}>
                       {#each s.counters as n (n.id)}{@render card(n, "counter", "mini")}{/each}
                     </div>
                   </li>
@@ -469,6 +569,35 @@
     gap: var(--space-sm);
     padding: var(--space-xs) var(--space-md);
     border-bottom: var(--rule-soft);
+  }
+  /* Walk through: future stages keep their place (no jumps as they appear) but are not seen. */
+  .arg-hidden {
+    visibility: hidden;
+  }
+  .arg-walk {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .arg-walk-status {
+    font-size: var(--size-base);
+    color: var(--color-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .arg-overview {
+    box-sizing: border-box;
+    max-width: var(--argument-read-width);
+    margin-block-end: var(--argument-gap);
+    padding: var(--space-md);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-line);
+    border-inline-start: 4px solid var(--argument-step);
+    border-radius: var(--radius-md);
+  }
+  .arg-overview-title {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--size-md);
+    color: var(--color-text-strong);
   }
   .arg-zoom {
     margin-inline-start: auto;

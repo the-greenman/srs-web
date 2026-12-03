@@ -39,6 +39,7 @@ export interface Address {
   lens?: LensId; // lens   (dropped unless LENS_ID matches)
   read?: string; // read   (the container the Read view reads, ADR-029)
   argument?: string; // arg    (the container the Argument view maps, srs-web#845)
+  stage?: string; // st     (the Argument view's walk-through stage, a whole number)
   instanceId?: string; // id     (shell-neutral selected instance, ADR-023)
   by?: CollectionBy; // by     (dropped unless COLLECTION_BY matches)
   ctxBy?: ContextBy; // ctxby  (dropped unless CONTEXT_BY matches)
@@ -51,6 +52,7 @@ const KEYS: [keyof Address, string, RegExp?][] = [
   ["lens", "lens", LENS_ID],
   ["read", "read", READ_CONTAINER],
   ["argument", "arg", READ_CONTAINER],
+  ["stage", "st", /^\d+$/],
   ["instanceId", "id"],
   ["by", "by", COLLECTION_BY],
   ["ctxBy", "ctxby", CONTEXT_BY],
@@ -67,7 +69,7 @@ export function parseAddress(hash: string): Address {
   return out as Address;
 }
 
-/** "" or "#…"; keys in the order e, p, z, lens, read, arg, id, by, ctxby; empty values omitted; URLSearchParams encoding. */
+/** "" or "#…"; keys in the order e, p, z, lens, read, arg, st, id, by, ctxby; empty values omitted; URLSearchParams encoding. */
 export function formatAddress(a: Address): string {
   const q = new URLSearchParams();
   for (const [field, key] of KEYS) {
