@@ -3,8 +3,8 @@ import {
   BUILT_IN_VIEWS,
   EDITORS,
   availableEditors,
-  isBuiltInView,
   creatableEditors,
+  isBuiltInView,
   usableEditor,
 } from "../src/lib/editors/registry.js";
 
@@ -44,7 +44,10 @@ describe("editor registry", () => {
       name: "x",
       version: 1,
     }));
-    expect(availableEditors(repo, types).map((o) => o.editor.id)).toEqual(EDITORS.map((e) => e.id));
+    // An editor with `offered` is left out here: the stub repository declares no document kind.
+    expect(availableEditors(repo, types).map((o) => o.editor.id)).toEqual(
+      EDITORS.filter((e) => !e.offered).map((e) => e.id)
+    );
     expect(
       availableEditors(repo, [
         { id: "guide", namespace: "com.mudemocracy", name: "guide", version: 1 },
@@ -206,7 +209,9 @@ describe("editor registry", () => {
     it("a mix of missing and outdated is blocked: neither install nor upgrade", () => {
       const real = essay.requires;
       essay.requires = [real[0], { ...real[0], packageId: "other" }];
-      bundled.mockImplementation((id) => (id === "other" || id === ESSAY_PACKAGE_ID ? "bundle-text" : undefined));
+      bundled.mockImplementation((id) =>
+        id === "other" || id === ESSAY_PACKAGE_ID ? "bundle-text" : undefined
+      );
       try {
         check.mockReturnValue([
           { satisfied: false, reason: "missing" },
@@ -244,6 +249,7 @@ describe("built-in views (ADR-022)", () => {
     expect(isBuiltInView("generic")).toBe(true);
     expect(isBuiltInView("lenses")).toBe(true);
     expect(isBuiltInView("read")).toBe(true);
-    for (const m of ["essay", "governance", "Lenses", "lens", "Read", "reader", "", "generic "]) expect(isBuiltInView(m)).toBe(false);
+    for (const m of ["essay", "governance", "Lenses", "lens", "Read", "reader", "", "generic "])
+      expect(isBuiltInView(m)).toBe(false);
   });
 });

@@ -12,9 +12,11 @@ import {
   type DocumentView,
   type SrsRepository,
   getComposition,
+  getTypeIdentityField,
   getView,
   listDocumentViews,
   listFields,
+  listTypes,
 } from "$lib/srs-client.js";
 
 export interface FieldSlot {
@@ -23,6 +25,10 @@ export interface FieldSlot {
   order: number;
   visible: boolean;
   hint?: string;
+  /** The View's label for the field, when it gives one. */
+  label?: string;
+  /** The field's `fieldType.datatype` (string, integer, ...), so an editor writes the right JSON type. */
+  datatype?: string;
 }
 
 export interface BlockView {
@@ -34,7 +40,7 @@ export interface BlockView {
 
 /** Type key (`namespace/name`) to the View that draws it, read from every section's `typeDispatch`. */
 export function readDispatch(repo: SrsRepository, c: DocumentView): Map<string, BlockView> {
-  const names = new Map(listFields(repo).map((f) => [f.id, f.name]));
+  const fields = new Map(listFields(repo).map((f) => [f.id, f]));
   const views = new Map<string, BlockView>();
   const dispatch = new Map<string, BlockView>();
   for (const section of c.sections) {
@@ -52,10 +58,12 @@ export function readDispatch(repo: SrsRepository, c: DocumentView): Map<string, 
             .sort((a, b) => a.order - b.order)
             .map((f) => ({
               fieldId: f.fieldId,
-              name: names.get(f.fieldId) ?? f.fieldId,
+              name: fields.get(f.fieldId)?.name ?? f.fieldId,
+              datatype: fields.get(f.fieldId)?.fieldType?.datatype,
               order: f.order,
               visible: f.visible !== false,
               hint: f.displayHint,
+              label: f.displayLabel,
             })),
         };
         views.set(viewId, view);
@@ -156,4 +164,38 @@ export function documentWriteGuard(ids: DocumentIds, policy: AgentPolicy): Agent
         fillOnlyFields: policy.fillOnlyFields,
       }
     : { containerIds: areas, instanceIds, fillOnlyFields: policy.fillOnlyFields };
+}
+
+/**
+ * How the outline shows one member type, read from its View: the title is the type's identity field,
+ * the body the first visible field after it (edited as the paragraph text is), and every other field
+ * of the View is a small field under the body. Null when the View has no visible field.
+ */
+export interface MemberLayout {
+  typeId: string;
+  typeKey: string;
+  titleField: string | null;
+  bodyField: string;
+  extra: FieldSlot[];
+}
+
+export function memberLayouts(repo: SrsRepository, kind: DocumentKind): MemberLayout[] {
+  const out: MemberLayout[] = [];
+  const types = listTypes(repo);
+  for (const [typeKey, view] of kind.dispatch) {
+    const t = types.find((x) => `${x.namespace}/${x.name}` === typeKey);
+    if (!t) continue;
+    const identity = getTypeIdentityField(repo, t.id);
+    const title = view.fields.find((f) => f.fieldId === identity) ?? null;
+    const body = view.fields.find((f) => f.visible && f !== title);
+    if (!body) continue;
+    out.push({
+      typeId: t.id,
+      typeKey,
+      titleField: title?.name ?? null,
+      bodyField: body.name,
+      extra: view.fields.filter((f) => f !== title && f !== body),
+    });
+  }
+  return out;
 }

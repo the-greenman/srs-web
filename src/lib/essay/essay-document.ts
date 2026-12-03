@@ -11,7 +11,13 @@ import {
 } from "$lib/comments.js";
 import type { Comment, Verdict } from "$lib/comments.js";
 import type { AttachFile } from "$lib/components/attach-check.js";
-import { type AgentPolicy, documentWriteGuard } from "$lib/document-kinds.js";
+import {
+  type AgentPolicy,
+  type DocumentKind,
+  type FieldSlot,
+  documentWriteGuard,
+  memberLayouts,
+} from "$lib/document-kinds.js";
 import {
   type Target,
   areaId,
@@ -103,6 +109,12 @@ export interface Paragraph {
   body: string;
   /** Present when this is an image paragraph (essay 1.11.0, srs-web#764). */
   image?: ImageSpec;
+  /** A member of another document kind (ADR-033): the fields `title` and `body` come from, and its other fields. */
+  member?: {
+    titleField: string | null;
+    bodyField: string;
+    extra: (FieldSlot & { value: unknown })[];
+  };
 }
 export interface EssaySummary {
   id: string;
@@ -148,6 +160,10 @@ export interface Reference {
 }
 export interface EssayModel {
   essayId: string;
+  /** What agents may do here: the kind's policy, or the essay's (decision 82fbca88). */
+  policy: AgentPolicy;
+  /** The type "add paragraph" creates, and the field its text goes in. */
+  newMember: { typeId: string; bodyField: string };
   title: string;
   /** The essay's `purpose` field (markdown); null when the installed essay type has no such field (hide the UI). */
   purpose: string | null;
@@ -214,14 +230,14 @@ export function essayWriteGuard(m: EssayModel): AgentWriteGuard {
       draftContainerId: m.draftContainerId,
       binContainerId: m.binContainerId,
     },
-    ESSAY_POLICY
+    m.policy ?? ESSAY_POLICY // a model built without one gets the essay rule: fail closed
   );
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
-export function listEssays(repo: SrsRepository): EssaySummary[] {
-  return recordsOfType(repo, listTypes(repo), ESSAY_TYPE_ID).map((r) => ({
+export function listEssays(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID): EssaySummary[] {
+  return recordsOfType(repo, listTypes(repo), anchorTypeId).map((r) => ({
     id: r.instanceId,
     title: str(r.fieldValues.title) || "Untitled essay",
   }));
@@ -232,6 +248,20 @@ const toParagraph = (r: SrsRecord, documentId: string | null = null): Paragraph 
   title: str(r.fieldValues.paragraph_title),
   body: str(r.fieldValues.body),
   ...(r.typeId === IMAGE_PARAGRAPH_TYPE_ID ? { image: toImage(r, documentId) } : {}),
+});
+
+const toMember = (
+  r: SrsRecord,
+  l: { titleField: string | null; bodyField: string; extra: FieldSlot[] }
+): Paragraph => ({
+  id: r.instanceId,
+  title: l.titleField ? str(r.fieldValues[l.titleField]) : "",
+  body: str(r.fieldValues[l.bodyField]),
+  member: {
+    titleField: l.titleField,
+    bodyField: l.bodyField,
+    extra: l.extra.map((f) => ({ ...f, value: r.fieldValues[f.name] })),
+  },
 });
 
 const toAttachment =
@@ -469,10 +499,12 @@ function hasField(
 export function loadEssay(
   repo: SrsRepository,
   essayId: string,
-  opts: { repair?: boolean } = {}
+  opts: { repair?: boolean; kind?: DocumentKind } = {}
 ): EssayModel {
   const types = listTypes(repo); // resolved once per reload
-  const essay = recordsOfType(repo, types, ESSAY_TYPE_ID).find((r) => r.instanceId === essayId);
+  const anchorTypeId = opts.kind?.anchorTypeId ?? ESSAY_TYPE_ID;
+  const layouts = opts.kind ? memberLayouts(repo, opts.kind) : [];
+  const essay = recordsOfType(repo, types, anchorTypeId).find((r) => r.instanceId === essayId);
   if (!essay) throw new Error("Essay not found");
   const summary = listContainers(repo, { anchorInstanceId: essayId })[0];
   if (!summary) throw new Error("This essay has no container");
@@ -480,7 +512,7 @@ export function loadEssay(
   const title = str(essay.fieldValues.title) || "Untitled essay";
   let state =
     recordsOfType(repo, types, DOCUMENT_STATE_TYPE_ID).find(
-      (r) => r.fieldValues.essay === essayId
+      (r) => r.fieldValues.essay === essayId || r.fieldValues.document === essayId
     ) ?? null;
   let repairError: string | null = null;
   const tried = repairTried(repo);
@@ -488,7 +520,7 @@ export function loadEssay(
     // Once per essay per repo handle: a failure part-way must not repeat on the reload it causes.
     tried.add(essayId);
     try {
-      if (!state) state = addEditorState(repo, types, essayId, title);
+      if (!state) state = addEditorState(repo, types, essayId, title, anchorTypeId);
       else state = repairAreas(repo, types, state, title, essayId);
       ensureContainer(repo, areaId(essayId, "notes"), areaTitle(title, "notes"));
     } catch (e) {
@@ -507,7 +539,9 @@ export function loadEssay(
   for (const c of [containerId, draftContainerId, binContainerId]) {
     if (!c) continue;
     for (const r of listRecords(repo, { containerId: c })) {
-      if (r.typeId === PARAGRAPH_TYPE_ID) paragraphs[r.instanceId] = toParagraph(r);
+      const layout = layouts.find((l) => l.typeId === r.typeId);
+      if (layout) paragraphs[r.instanceId] = toMember(r, layout);
+      else if (r.typeId === PARAGRAPH_TYPE_ID) paragraphs[r.instanceId] = toParagraph(r);
       else if (r.typeId === IMAGE_PARAGRAPH_TYPE_ID) images.push(r);
     }
   }
@@ -574,10 +608,12 @@ export function loadEssay(
   const hiddenRaw = state?.fieldValues.hidden_instance_ids;
   return {
     essayId,
+    policy: opts.kind?.policy ?? ESSAY_POLICY,
+    newMember: layouts[0]
+      ? { typeId: layouts[0].typeId, bodyField: layouts[0].bodyField }
+      : { typeId: PARAGRAPH_TYPE_ID, bodyField: "body" },
     title,
-    purpose: hasField(repo, types, ESSAY_TYPE_ID, "purpose")
-      ? str(essay.fieldValues.purpose)
-      : null,
+    purpose: hasField(repo, types, anchorTypeId, "purpose") ? str(essay.fieldValues.purpose) : null,
     containerId,
     entries,
     paragraphs,
@@ -610,8 +646,9 @@ export function loadEssay(
 
 /** Create a paragraph and add it at `t` (default: append). Returns its id. */
 export function addParagraph(repo: SrsRepository, m: EssayModel, t?: Target, body = ""): string {
-  const rec = createRecord(repo, PARAGRAPH_TYPE_ID, typeVersion(repo, PARAGRAPH_TYPE_ID), {
-    fieldValues: { body },
+  const { typeId, bodyField } = m.newMember;
+  const rec = createRecord(repo, typeId, typeVersion(repo, typeId), {
+    fieldValues: { [bodyField]: body },
   });
   place(repo, m.containerId, rec.instanceId, t);
   return rec.instanceId;
@@ -703,8 +740,8 @@ function patchRecord(
   });
 }
 
-export const setBody = (repo: SrsRepository, id: string, body: string): void =>
-  patchRecord(repo, id, { body });
+export const setBody = (repo: SrsRepository, id: string, body: string, field = "body"): void =>
+  patchRecord(repo, id, { [field]: body });
 /** Write the essay's purpose (markdown) through the same record patch as the title. */
 export const setEssayPurpose = (repo: SrsRepository, essayId: string, purpose: string): void =>
   patchRecord(repo, essayId, { purpose });
@@ -849,8 +886,25 @@ export function setEssayTitle(
   if (m.referencesContainerId)
     updateContainer(repo, m.referencesContainerId, { title: areaTitle(title, "references") });
 }
-export const setTitle = (repo: SrsRepository, id: string, title: string): void =>
-  patchRecord(repo, id, { paragraph_title: title });
+export const setTitle = (
+  repo: SrsRepository,
+  id: string,
+  title: string,
+  field = "paragraph_title"
+): void => patchRecord(repo, id, { [field]: title });
+
+/** Write one of a member's other fields; a number field takes the number typed (blank clears it). */
+export function setMemberField(
+  repo: SrsRepository,
+  id: string,
+  slot: FieldSlot,
+  text: string
+): void {
+  const numeric = slot.datatype === "integer" || slot.datatype === "number";
+  const value = numeric && text.trim() !== "" ? Number(text) : text;
+  if (numeric && Number.isNaN(value)) throw new Error(`${slot.name} must be a number`);
+  patchRecord(repo, id, { [slot.name]: numeric && text.trim() === "" ? undefined : value });
+}
 
 /** The `source_kind` that marks a context document: what the essay answers (the funding call), not what it cites. */
 export const CONTEXT_KIND = "context";
@@ -1148,12 +1202,14 @@ function addEditorState(
   repo: SrsRepository,
   types: TypeSummary[],
   essayId: string,
-  title: string
+  title: string,
+  anchorTypeId = ESSAY_TYPE_ID
 ): SrsRecord {
   const draft = createContainer(repo, { title: areaTitle(title, "draft") });
   return createRecord(repo, DOCUMENT_STATE_TYPE_ID, typeVersion(repo, DOCUMENT_STATE_TYPE_ID), {
     fieldValues: {
-      essay: essayId,
+      // An essay names itself in `essay`; any other kind in `document` (essay 1.14.0).
+      [anchorTypeId === ESSAY_TYPE_ID ? "essay" : "document"]: essayId,
       hidden_instance_ids: [],
       draft_container_id: draft.containerId,
       ...newAreas(repo, types, essayId, title),
@@ -1176,8 +1232,8 @@ function repairAreas(
 }
 
 /** New essay: record + container (+ draft container + state).. */
-export function newEssay(repo: SrsRepository, title: string): string {
-  const essay = createRecord(repo, ESSAY_TYPE_ID, typeVersion(repo, ESSAY_TYPE_ID), {
+export function newEssay(repo: SrsRepository, title: string, anchorTypeId = ESSAY_TYPE_ID): string {
+  const essay = createRecord(repo, anchorTypeId, typeVersion(repo, anchorTypeId), {
     fieldValues: { title },
   });
   createContainer(repo, {
@@ -1186,7 +1242,7 @@ export function newEssay(repo: SrsRepository, title: string): string {
     identityInstanceId: essay.instanceId,
     memberInstanceIds: [{ instanceId: essay.instanceId }],
   });
-  addEditorState(repo, listTypes(repo), essay.instanceId, title);
+  addEditorState(repo, listTypes(repo), essay.instanceId, title, anchorTypeId);
   return essay.instanceId;
 }
 
@@ -1201,7 +1257,7 @@ export function copyEssay(repo: SrsRepository, m: EssayModel): string {
   const essayId = copy.container.anchorInstanceId;
   if (!essayId) throw new Error("The copied document has no essay record");
   patchRecord(repo, essayId, { title }); // copyContainer already titled the container
-  addEditorState(repo, listTypes(repo), essayId, title);
+  addEditorState(repo, listTypes(repo), essayId, title, getRecord(repo, essayId)?.typeId);
   return essayId;
 }
 

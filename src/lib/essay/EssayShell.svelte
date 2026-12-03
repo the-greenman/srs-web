@@ -14,6 +14,8 @@
   import type { AgentWriteGuard, SrsRepository } from "$lib/srs-client.js";
   import AgentFeed from "$lib/components/AgentFeed.svelte";
   import Count from "$lib/components/Count.svelte";
+  import MemberFields from "$lib/components/MemberFields.svelte";
+  import type { DocumentKind } from "$lib/document-kinds.js";
   import EssayReader from "$lib/components/EssayReader.svelte";
   import ImageParagraph from "$lib/components/ImageParagraph.svelte";
   import ImageParagraphEditor from "$lib/components/ImageParagraphEditor.svelte";
@@ -77,6 +79,7 @@
     moveEntry,
     newEssay,
     setBody,
+    setMemberField,
     setEssayPurpose,
     setEssayTitle,
     agentHandoff,
@@ -135,7 +138,10 @@
     agentStatus,
     onOpenPackages,
     onOpenMerge,
+    kind,
   }: {
+    /** A document kind (ADR-033) this shell edits instead of essays; absent = essays. */
+    kind?: DocumentKind;
     // Common EditorShellProps this shell does not use (kept so every shell takes one prop set).
     documentProvider?: string;
     onOpenAgents?: () => void;
@@ -211,12 +217,12 @@
 
   function reload(): void {
     try {
-      essays = listEssays(repo);
+      essays = listEssays(repo, kind?.anchorTypeId);
       if (!essayId || !essays.some((e) => e.id === essayId)) {
         essayId = essays[0]?.id ?? null;
         if (essayId) loadViewState(essayId);
       }
-      model = essayId ? loadEssay(repo, essayId, { repair: !readOnlyReason }) : null;
+      model = essayId ? loadEssay(repo, essayId, { repair: !readOnlyReason, kind }) : null;
       error = null;
       if (model?.repairError)
         notify({ kind: "error", key: "essay-repair", text: `Could not set up this essay's containers: ${model.repairError}` });
@@ -317,7 +323,7 @@
   const domain = $derived(model ? domainMap(repo, model.essayId) : null);
   const boundaries = $derived(model ? listBoundaries(repo) : []);
   /** Every essay by domain and family (srs-web#623): recomputed with the model, which reloads on every write. */
-  const browsed = $derived(model && essays.length > 1 ? browseEssays(repo) : []);
+  const browsed = $derived(model && essays.length > 1 ? browseEssays(repo, kind?.anchorTypeId) : []);
   /** The picker's options: grouped by domain once any essay has one (srs-web#785), else the plain list. */
   const essayOptions = $derived(
     browsed.some((g) => g.boundaryId)
@@ -829,7 +835,7 @@
   async function splitParagraph(id: string, before: string, after: string): Promise<boolean> {
     let key = ""; // set only once both writes are done; run() swallows a throw
     await run(() => {
-      setBody(repo, id, before);
+      setBody(repo, id, before, model!.paragraphs[id]?.member?.bodyField);
       key = `body:${addParagraph(repo, model!, { id, zone: "after" }, after)}`;
       openAtStart(key);
       return key;
@@ -887,7 +893,13 @@
     });
     push();
   }
-  const createEssay = () => openNew(() => newEssay(repo, "Untitled essay"));
+  const createEssay = () => openNew(() => newEssay(repo, kind ? "Untitled" : "Untitled essay", kind?.anchorTypeId));
+  /** A member's title field; a member with none keeps no title. */
+  const writeTitle = (id: string, v: string) => {
+    const m = model!.paragraphs[id]?.member;
+    if (m && !m.titleField) return;
+    setTitle(repo, id, v, m?.titleField ?? undefined);
+  };
   const copyDocument = () => openNew(() => copyEssay(repo, model!));
   let agentsOpen = $state(true);
   /** A reader's page has no Agents panel until they ask for one (srs-web#716). */
@@ -1134,7 +1146,7 @@
                 onzoom={() => setZoom(p.id)}
                 oncopylink={() => copyLink(p.id)}
                 onbody={() => {}}
-                ontitle={(v) => run(() => setTitle(repo, p.id, v))}
+                ontitle={(v) => run(() => writeTitle(p.id, v))}
                 onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
                 onnew={() => run(() => newParagraphAfter(p.id))}
                 onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
@@ -1161,6 +1173,13 @@
               {/snippet}
               {#snippet countSlot()}
                 <Count count={counts.own.get(p.id) ?? { words: 0, chars: 0 }} subtotal={counts.subtotal.get(p.id)} />
+                {#if p.member}
+                  <MemberFields
+                    fields={p.member.extra.map((f) => ({ name: f.name, label: f.label ?? f.name.replaceAll("_", " "), value: f.value == null ? "" : String(f.value), hint: f.hint }))}
+                    readonly={!!readOnlyReason}
+                    oncommit={(name, v) => run(() => setMemberField(repo, p.id, p.member!.extra.find((f) => f.name === name)!, v))}
+                  />
+                {/if}
               {/snippet}
               <Block
                 id={p.id}
@@ -1177,9 +1196,9 @@
                 oncopyagent={() => copyForAgent(p.id)}
                 onattach={(files) => attach(p.id, files)}
                 attachPolicy={policy}
-                onimage={() => openImageDraft(p.id)}
-                onbody={(v) => run(() => setBody(repo, p.id, v))}
-                ontitle={(v) => run(() => setTitle(repo, p.id, v))}
+                onimage={p.member ? undefined : () => openImageDraft(p.id)}
+                onbody={(v) => run(() => setBody(repo, p.id, v, p.member?.bodyField))}
+                ontitle={(v) => run(() => writeTitle(p.id, v))}
                 onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
                 onnew={() => run(() => newParagraphAfter(p.id))}
                 onsplit={(before, after) => splitParagraph(p.id, before, after)}

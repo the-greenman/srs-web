@@ -1,0 +1,22 @@
+/* MemberFields (ADR-033): a member's other fields under its body, label beside value. */
+.member-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px var(--space-sm);
+  margin: var(--space-xs) 0 0;
+  font-size: var(--size-sm);
+  text-align: start; /* it sits in the right-aligned count slot */
+}
+.member-fields__row {
+  display: contents;
+}
+.member-fields dt {
+  font-weight: var(--weight-bold);
+  color: var(--color-muted);
+}
+.member-fields dd {
+  margin: 0;
+}
+.member-fields__row--brief dd {
+  color: var(--color-muted);
+}

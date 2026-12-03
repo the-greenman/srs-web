@@ -1550,6 +1550,12 @@ export interface TypeSummary {
   sourcePackage?: string;
 }
 
+/** The type's identity field id (`identityFieldId`), or null. */
+export function getTypeIdentityField(repo: SrsRepository, typeId: string): string | null {
+  const type = repo.get_type(typeId) as { identityFieldId?: string | null } | null;
+  return type?.identityFieldId ?? null;
+}
+
 /** The type a type extends (`extendsTypeId`, ext:type-inheritance), or null. */
 export function getTypeExtends(repo: SrsRepository, typeId: string): string | null {
   const type = repo.get_type(typeId) as { extendsTypeId?: string | null } | null;
@@ -2033,6 +2039,7 @@ export interface FieldView {
   order: number;
   visible?: boolean;
   displayHint?: string;
+  displayLabel?: string;
 }
 
 export interface View {
@@ -2049,6 +2056,7 @@ export interface FieldSummary {
   namespace: string;
   name: string;
   version: number;
+  fieldType?: { datatype?: string; format?: string };
 }
 
 /** Field definitions across the effective package set. */

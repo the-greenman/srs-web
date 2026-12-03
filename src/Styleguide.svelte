@@ -16,6 +16,7 @@
     TagChip, Textarea, Notice, LoadProgress, SectionHeader, SourceRow, AttachDrop, RepoSize, Diagnostics, Toast, ToastHost, SrsMark, Wordmark,
   } from "$lib/components";
   import UpgradePlan from "$lib/components/UpgradePlan.svelte";
+  import MemberFields from "$lib/components/MemberFields.svelte";
   import PackagesDialog from "$lib/components/PackagesDialog.svelte";
   import InstallPlan from "$lib/components/InstallPlan.svelte";
   import MergePlan from "$lib/components/MergePlan.svelte";
@@ -539,6 +540,19 @@
 
   <section id="paragraph">
     <h2>Paragraph</h2>
+    <h3>A member of another document kind (ADR-033): its other fields under the body</h3>
+    {#snippet beat()}
+    <Block id="beat" title="Worked example" body="Here is one decision, written down the way the group agreed it." onbody={noop} ontitle={noop} onhide={noop} onnew={noop} onindent={noop} onmove={noop}>
+      {#snippet count()}
+        <MemberFields oncommit={noop} fields={[
+          { name: "shown", label: "Shown", value: "The finished record, highlighted line by line", hint: "brief" },
+          { name: "seconds", label: "Seconds", value: "45", hint: "seconds" },
+          { name: "job", label: "Job", value: "", hint: "brief" },
+        ]} />
+      {/snippet}
+    </Block>
+    {/snippet}
+    {@render gated(beat)}
     <BlockStack items={fx.stackItems} source="styleguide" ondrop={noop} label="Specimen paragraphs">
       {#snippet row(item, handle)}
         {@const t = fx.stackText[item.id]}
