@@ -124,6 +124,8 @@
   --argument-step-width: 20rem;
   --argument-mini-width: 13rem;
   --argument-clamp: 4;
+  --argument-measure: 65ch;
+  --argument-read-width: min(44rem, 92vw);
 
   /* Toolbar (#423): the generic document bar. */
   --toolbar-bg: transparent;

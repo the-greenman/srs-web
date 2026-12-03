@@ -16,6 +16,7 @@
   import AppShell from "$lib/components/AppShell.svelte";
   import Breadcrumb from "$lib/components/Breadcrumb.svelte";
   import Button from "$lib/components/Button.svelte";
+  import Inspector from "$lib/components/Inspector.svelte";
   import Main from "$lib/components/Main.svelte";
   import Modal from "$lib/components/Modal.svelte";
   import Notice from "$lib/components/Notice.svelte";
@@ -30,7 +31,7 @@
   import { bodyOf, firstLineOf, frontDoor } from "$lib/read/read-model.js";
   import { ShellState } from "$lib/shell-context.svelte.js";
   import { clearAttention, getContainer, getRecordOrNull, setAttention } from "$lib/srs-client.js";
-  import { type ArgNode, type ArgumentMap, type Role, type Step, loadArgument, loadStepTree } from "./argument-model.js";
+  import { type ArgNode, type ArgumentMap, type Role, type Step, loadArgument, loadStepTree, paragraphs } from "./argument-model.js";
   import { type View, centreOn, fit, panZoom } from "./pan-zoom.js";
 
   let {
@@ -116,6 +117,8 @@
     void documentRevision;
     return new Map<string, string>();
   });
+  /** A label with no spaces is a code (DC-DIAG-01): shown small, never as the card's heading. */
+  const isCode = (label: string) => !/\s/.test(label.trim());
   /** A card's text: the record's prose, which reads; its label (often a code) when it has none. */
   const textOf = (n: { id: string; label: string }, whole = false) =>
     cached(`${whole}:${n.id}`, () => (whole ? bodyOf : firstLineOf)(repo, n.id)) || n.label;
@@ -134,7 +137,7 @@
   const stepOf = (id?: string): Step | undefined => map.map?.steps.find((s) => s.id === id);
   const selected = $derived(where.id ? { id: where.id, label: labelOf(where.id), step: stepOf(where.id) } : null);
   /** The selected record's whole text is open in a window. */
-  let reading = $state(false);
+  let readOpen = $state(false);
 
   // ── Attention: what the human looks at, for paired agents (srs-rust#1344) ───────────────────────
   let attentionShared = $state(true);
@@ -198,7 +201,7 @@
   /** Fit the content when the place changes (not on every write, so the canvas stays put while an agent works). */
   async function refit(): Promise<void> {
     await tick();
-    if (viewport && canvas) view = fit(viewport.getBoundingClientRect(), canvas.offsetWidth, canvas.offsetHeight);
+    if (viewport && canvas) view = fit(viewport.getBoundingClientRect(), canvas.offsetWidth, canvas.offsetHeight, undefined, !!where.zoom);
   }
   $effect(() => {
     void where.containerId;
@@ -291,9 +294,10 @@
     <div class="arg-head">
       {#if role}<span class="arg-mark" aria-hidden="true">{mark(role)}</span>{/if}
       <span class="arg-type">{kind(n.typeName)}{#if n.relationType}<span class="arg-rel"> · {rel(n.relationType)}</span>{/if}</span>
-      {#if textOf(n) !== n.label}<span class="arg-code">{n.label}</span>{/if}
+      {#if isCode(n.label)}<span class="arg-code">{n.label}</span>{/if}
     </div>
-    <div class="arg-label">{textOf(n)}</div>
+    {#if !isCode(n.label)}<div class="arg-name">{n.label}</div>{/if}
+    {#if textOf(n) !== n.label}<div class="arg-label">{textOf(n)}</div>{/if}
     {#if size === "step"}
       <div class="arg-counts">
         {#if n.supports.length}<span class="arg-count" data-kind="support">● {n.supports.length}</span>{/if}
@@ -306,16 +310,33 @@
   </div>
 {/snippet}
 
-{#snippet tree(n: ArgNode, role: Role | undefined)}
-  <li class="arg-node" data-kind={role ?? "step"}>
-    {@render card(n, role, role ? "mini" : "step")}
-    {#if n.supports.length || n.counters.length}
-      <ul class="arg-kids">
-        {#each n.supports as c (c.id)}{@render tree(c, "support")}{/each}
-        {#each n.counters as c (c.id)}{@render tree(c, "counter")}{/each}
+{#snippet branch(n: ArgNode, role: Role, level: number)}
+  <li class="arg-branch" data-kind={role}>
+    {@render card(n, role, "mini")}
+    <!-- One level shown under each card; double-tap a card to open its own for and against. -->
+    {#if level < 2 && (n.supports.length || n.counters.length)}
+      <ul class="arg-sub">
+        {#each n.supports as c (c.id)}{@render branch(c, "support", level + 1)}{/each}
+        {#each n.counters as c (c.id)}{@render branch(c, "counter", level + 1)}{/each}
       </ul>
     {/if}
   </li>
+{/snippet}
+
+{#snippet focus(n: ArgNode)}
+  <div class="arg-focus">
+    <div class="arg-focus-card">{@render card(n, undefined, "step")}</div>
+    {#each [["support", "For", n.supports], ["counter", "Against", n.counters]] as const as [role, head, list] (role)}
+      <section class="arg-col" data-kind={role} aria-label={head}>
+        <h3 class="arg-col-head">{mark(role)} {head} · {list.length}</h3>
+        {#if list.length}
+          <ul class="arg-list">{#each list as c (c.id)}{@render branch(c, role, 1)}{/each}</ul>
+        {:else}
+          <p class="arg-empty">None recorded.</p>
+        {/if}
+      </section>
+    {/each}
+  </div>
 {/snippet}
 
 {#snippet mainPane()}
@@ -332,7 +353,7 @@
         {#if trail.length}<Button size="sm" data-testid="arg-back" onclick={() => back(1)}>Back</Button>{/if}
         <Breadcrumb items={crumbs} />
         <span class="arg-zoom">
-          {#if selected}<Button size="sm" data-testid="arg-read" onclick={() => (reading = true)}>Read in full</Button>{/if}
+          {#if selected}<Button size="sm" data-testid="arg-read" onclick={() => (readOpen = true)}>Read in full</Button>{/if}
           <Button size="sm" aria-label="Zoom out" onclick={() => zoomBy(1 / 1.25)}>−</Button>
           <Button size="sm" onclick={refit}>Fit</Button>
           <Button size="sm" aria-label="Zoom in" onclick={() => zoomBy(1.25)}>+</Button>
@@ -353,7 +374,7 @@
             style="transform: translate({view.x}px, {view.y}px) scale({view.k})"
           >
             {#if where.zoom && zoomed.node}
-              <ul class="arg-tree">{@render tree(zoomed.node, undefined)}</ul>
+              {@render focus(zoomed.node)}
             {:else if where.zoom}
               <p class="arg-empty">This record cannot be opened here: {zoomed.error ?? "not found"}</p>
             {:else if map.map.steps.length === 0}
@@ -377,11 +398,11 @@
         </div>
       {/if}
     </div>
-    {#if reading && selected}
-      <Modal title={selected.label} testid="arg-read-modal" onCancel={() => (reading = false)}>
-        <p class="arg-body">{textOf(selected, true)}</p>
+    {#if readOpen && selected}
+      <Modal title={selected.label} testid="arg-read-modal" style="--modal-max-width: var(--argument-read-width)" onCancel={() => (readOpen = false)}>
+        {@render reading(selected)}
         {#snippet actions()}
-          <Button onclick={() => (reading = false)}>Close</Button>
+          <Button onclick={() => (readOpen = false)}>Close</Button>
         {/snippet}
       </Modal>
     {/if}
@@ -389,10 +410,11 @@
 {/snippet}
 
 {#snippet inspectorPane()}
+  <Inspector label="Selected">
   <div class="arg-inspector" data-testid="arg-inspector">
     {#if selected}
       <h2 class="arg-title">{selected.label}</h2>
-      {#if textOf(selected, true) !== selected.label}<p class="arg-body">{textOf(selected, true)}</p>{/if}
+      {@render reading(selected)}
       <div class="arg-actions">
         {#if map.map?.sections[selected.id]}
           <Button size="sm" onclick={() => enter(selected.id)}>Open its section</Button>
@@ -421,6 +443,13 @@
       {/if}
     {/if}
   </div>
+  </Inspector>
+{/snippet}
+
+{#snippet reading(n: { id: string; label: string })}
+  {#if textOf(n, true) !== n.label}
+    <div class="arg-body">{#each paragraphs(textOf(n, true)) as p, i (i)}<p>{p}</p>{/each}</div>
+  {/if}
 {/snippet}
 
 <div class="arg-shell">
@@ -471,8 +500,8 @@
   /* The chain: steps top to bottom in a tall frame (supports left, counters right, as the sketch);
      left to right in a wide one (supports above, counters below). */
   .arg-chain,
-  .arg-tree,
-  .arg-kids {
+  .arg-list,
+  .arg-sub {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -620,6 +649,18 @@
     color: var(--color-text-strong);
     line-height: var(--leading-body);
   }
+  .arg-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-block-end: var(--space-2xs);
+    font-size: var(--size-base);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-strong);
+    line-height: var(--leading-tight);
+  }
   .arg-code {
     margin-inline-start: auto;
     font-size: var(--size-xs);
@@ -641,63 +682,63 @@
     color: var(--argument-counter);
   }
 
-  /* The zoomed flowchart: the record on top, its supports then counters below, each with theirs. */
-  .arg-tree,
-  .arg-kids {
-    display: flex;
-    justify-content: center;
+  /* Zoomed in: the record in the middle, what is for it on its left and what is against it on its
+     right, as the sketch; each with its own for and against indented below it. */
+  .arg-focus {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-areas: "support focus counter";
+    column-gap: var(--argument-gap);
+    align-items: start;
   }
-  .arg-kids {
-    padding-top: var(--argument-gap);
-    position: relative;
+  .arg-focus-card {
+    grid-area: focus;
   }
-  .arg-node {
+  .arg-col[data-kind="support"] {
+    grid-area: support;
+  }
+  .arg-col[data-kind="counter"] {
+    grid-area: counter;
+  }
+  .arg-col {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    position: relative;
-    padding: var(--argument-gap) var(--space-xs) 0;
+    gap: var(--space-xs);
+    padding-block-start: var(--space-xs);
+    border-block-start: 2px solid var(--argument-line);
   }
-  .arg-tree > .arg-node {
-    padding-top: 0;
+  .arg-col[data-kind="support"] {
+    border-block-start-color: var(--argument-support);
   }
-  /* Connectors: a stem down from each parent, a rail across its children, a drop to each child. */
-  .arg-kids::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    height: var(--argument-gap);
-    border-left: 1px solid var(--argument-line);
+  .arg-col[data-kind="counter"] {
+    border-block-start-color: var(--argument-counter);
   }
-  .arg-kids > .arg-node::before,
-  .arg-kids > .arg-node::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: var(--argument-gap);
-    border-top: 1px solid var(--argument-line);
+  .arg-col-head {
+    margin: 0;
+    font-size: var(--size-sm);
+    color: var(--color-text-strong);
   }
-  .arg-kids > .arg-node::before {
-    right: 50%;
+  .arg-list,
+  .arg-sub {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
   }
-  .arg-kids > .arg-node::after {
-    left: 50%;
-    border-left: 1px solid var(--argument-line);
+  .arg-sub {
+    margin-block-start: var(--space-xs);
+    padding-inline-start: var(--space-md);
+    border-inline-start: 1px solid var(--argument-line);
   }
-  .arg-kids > .arg-node:first-child::before,
-  .arg-kids > .arg-node:last-child::after {
-    border-top: 0;
-  }
-  .arg-kids > .arg-node:only-child::before {
-    display: none;
-  }
-  .arg-kids > .arg-node[data-kind="counter"]::after {
-    border-left-color: var(--argument-counter);
-  }
-  .arg-kids > .arg-node[data-kind="support"]::after {
-    border-left-color: var(--argument-support);
+  @container (aspect-ratio < 1) {
+    .arg-focus {
+      grid-template-columns: auto auto;
+      grid-template-areas: "focus focus" "support counter";
+      row-gap: var(--argument-gap);
+      justify-items: center;
+    }
+    .arg-col {
+      justify-self: stretch;
+    }
   }
 
   .arg-inspector {
@@ -707,15 +748,18 @@
     gap: var(--space-sm);
   }
   .arg-title {
-    font-size: var(--size-sm);
-    color: var(--color-muted);
+    font-size: var(--size-md);
+    color: var(--color-text-strong);
+    line-height: var(--leading-tight);
     margin: 0;
   }
   .arg-body {
-    margin: 0;
     font-size: var(--size-base);
     line-height: var(--leading-body);
-    white-space: pre-line;
+    max-width: var(--argument-measure);
+  }
+  .arg-body p {
+    margin: 0 0 var(--space-sm);
   }
   .arg-actions {
     display: flex;

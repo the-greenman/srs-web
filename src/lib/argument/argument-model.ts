@@ -218,3 +218,16 @@ export function loadStepTree(
     memo((id) => loadEdges(repo, id))
   );
 }
+
+/**
+ * A record's text as paragraphs, for reading: its own line breaks, and a new paragraph where a sentence
+ * opens with three or more words in capitals (how the muSrs claims mark their turns).
+ * ponytail: a reading aid over one corpus's habit; a record that carries paragraphs makes it unneeded.
+ */
+export function paragraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n|\n/)
+    .flatMap((p) => p.split(/(?<=[.!?:;])\s+(?=[A-Z][A-Z'’-]+(?:\s+[A-Z][A-Z'’,-]*){2,})/))
+    .map((p) => p.trim())
+    .filter(Boolean);
+}

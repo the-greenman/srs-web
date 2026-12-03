@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Edge, buildArgument, roleOf, treeOf } from "$lib/argument/argument-model.js";
+import { type Edge, buildArgument, paragraphs, roleOf, treeOf } from "$lib/argument/argument-model.js";
 
 /** A tiny graph: `[source, relationType, target]`, read from each end as the engine's neighbours do. */
 function graph(triples: [string, string, string][]): (id: string) => Edge[] {
@@ -94,5 +94,14 @@ describe("argument-model", () => {
     );
     expect(map.steps.map((s) => s.id)).toEqual(["b"]);
     expect(map.sections).toEqual({ a: "inner" });
+  });
+
+  it("breaks a record's text where it breaks lines or turns in capitals", () => {
+    expect(paragraphs("Depth is the thing. BUT DEPTH DOES NOT BUY DURATION, and so on. It lasted.\nNext line.")).toEqual([
+      "Depth is the thing.",
+      "BUT DEPTH DOES NOT BUY DURATION, and so on. It lasted.",
+      "Next line.",
+    ]);
+    expect(paragraphs("An AI tool. A UK law.")).toEqual(["An AI tool. A UK law."]);
   });
 });

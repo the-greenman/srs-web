@@ -35,17 +35,21 @@ export function centreOn(v: View, frame: DOMRect, target: DOMRect): View {
   };
 }
 
-/** The view that fits content of `w` × `h` (unscaled) inside `frame`, centred, never above scale 1. */
+/**
+ * The view that fits content of `w` × `h` (unscaled) inside `frame`, centred, never above scale 1.
+ * `widthOnly` fits the width alone and starts at the top: tall content stays readable and is dragged.
+ */
 export function fit(
   frame: { width: number; height: number },
   w: number,
   h: number,
-  pad = 24
+  pad = 24,
+  widthOnly = false
 ): View {
-  const k = clamp(
-    Math.min(1, (frame.width - 2 * pad) / Math.max(w, 1), (frame.height - 2 * pad) / Math.max(h, 1))
-  );
-  return { k, x: (frame.width - w * k) / 2, y: (frame.height - h * k) / 2 };
+  const across = (frame.width - 2 * pad) / Math.max(w, 1);
+  const k = clamp(Math.min(1, across, widthOnly ? across : (frame.height - 2 * pad) / Math.max(h, 1)));
+  const y = (frame.height - h * k) / 2;
+  return { k, x: (frame.width - w * k) / 2, y: widthOnly ? Math.max(pad, y) : y };
 }
 
 /** Attach the gestures; returns the detach function. */
