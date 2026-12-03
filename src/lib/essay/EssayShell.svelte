@@ -1145,9 +1145,6 @@
                   : undefined}
                 ondelete={() => toBin(p.id)}
               />
-            {:else if p?.image}
-              <!-- Read-only while image paragraphs are off (srs-web#765, on in srs-web#766); never a text Block (no body field). -->
-              <ImageParagraph alt={p.image.alt} caption={p.image.caption} size={p.image.size} align={p.image.align} bytes={p.image.documentId ? attachmentBytes(repo, p.image.documentId) : null} />
             {:else if p}
               {#snippet margin()}
                 <AnnotationMargin
