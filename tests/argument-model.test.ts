@@ -117,6 +117,21 @@ describe("argument-model", () => {
     expect(map.sections).toEqual({ a: "inner" });
   });
 
+  it("reads a telling as written: every entry a step, its notes the teller's words", () => {
+    const edges = graph([["b", "depends-on", "a"]]);
+    const map = buildArgument(
+      "t",
+      [{ id: "intro", label: "Intro", note: true }, ...members("a", "b")],
+      ["intro", "a", "b"],
+      edges,
+      1,
+      true
+    );
+    expect(map.telling).toBe(true);
+    expect(map.steps.map((s) => s.id)).toEqual(["intro", "a", "b"]);
+    expect(map.steps.map((s) => !!s.prose)).toEqual([true, false, false]);
+  });
+
   it("breaks a record's text where it breaks lines or turns in capitals", () => {
     expect(
       paragraphs(

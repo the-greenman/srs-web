@@ -3,6 +3,9 @@
  * main steps, each with what supports it and what counters it, and each support or counter with its own
  * supports and counters below it. Headless (ADR-027): no markup, no `document`.
  *
+ * A container typed `telling` is a walk over the argument (SemanticOps decision 5bb1242d): every top-level
+ * entry is a step in the telling's own order, none taken out, and a note is the teller's own words.
+ *
  * The steps are the container's top-level entries in the container's own order (its arranged outline,
  * the order the structure guide says to read in), less every entry that another entry rests on: a premise the hypothesis depends on is a support of the hypothesis, not a
  * step of its own. A step that roots a section container drills into that container's own chain.
@@ -13,7 +16,7 @@
  * the core, once it holds on a second argument (srs-programme exercise 451a23ba collects the strain).
  */
 import { type ContextItem, loadEdges, memberItems } from "$lib/lens/lens-data.js";
-import type { SrsRepository } from "$lib/srs-client.js";
+import { type SrsRepository, getContainer } from "$lib/srs-client.js";
 
 export type Role = "support" | "counter";
 export type Edge = Pick<ContextItem, "id" | "label" | "typeName" | "direction" | "relationType">;
@@ -51,6 +54,8 @@ export interface ArgNode {
 }
 
 export interface Step extends ArgNode {
+  /** A note in a telling: the teller's own connecting words, not a claim. */
+  prose?: boolean;
   /** The container this step roots: zooming in drills into it. */
   sectionContainerId?: string;
   /** Its other relations to later steps (produces, implements…), labelled by type. */
@@ -59,6 +64,8 @@ export interface Step extends ArgNode {
 
 export interface ArgumentMap {
   containerId: string;
+  /** The container is a telling: steps are its entries as written, not an argument's chain. */
+  telling: boolean;
   steps: Step[];
   /** Every member's section container, steps or not, so a support that roots one still drills into it. */
   sections: Record<string, string>;
@@ -71,6 +78,8 @@ export interface Member {
   label: string;
   typeName?: string;
   sectionContainerId?: string;
+  /** A Tier-0 note (no type). */
+  note?: boolean;
 }
 
 /** Memoise an edge reader: each record's neighbours are read once per build. */
@@ -128,7 +137,8 @@ export function buildArgument(
   members: Member[],
   order: string[],
   edges: (id: string) => Edge[],
-  depth = 1
+  depth = 1,
+  telling = false
 ): ArgumentMap {
   const read = memo(edges);
   const byId = new Map(members.map((m) => [m.id, m]));
@@ -147,7 +157,7 @@ export function buildArgument(
   // A member leaves the chain only when it sits under a member that stays a step, and not under one
   // that sits under it in turn: a mutual pair stays, and nothing the chain cannot show is dropped.
   const isStep = new Set(ordered);
-  for (let changed = true; changed; ) {
+  for (let changed = !telling; changed; ) {
     changed = false;
     for (const id of ordered) {
       if (!isStep.has(id)) continue;
@@ -174,11 +184,13 @@ export function buildArgument(
     return {
       ...treeOf({ id, label: m.label, typeName: m.typeName }, read, depth),
       ...(m.sectionContainerId ? { sectionContainerId: m.sectionContainerId } : {}),
+      ...(telling && m.note ? { prose: true } : {}),
       links,
     };
   });
   return {
     containerId,
+    telling,
     steps,
     sections: Object.fromEntries(
       members.flatMap((m) => (m.sectionContainerId ? [[m.id, m.sectionContainerId]] : []))
@@ -198,12 +210,15 @@ export function loadArgument(repo: SrsRepository, containerId: string): Argument
       label: i.label,
       typeName: i.typeName,
       sectionContainerId: i.sectionContainerId,
+      note: !i.typeId,
     }));
   return buildArgument(
     containerId,
     members,
     members.map((m) => m.id),
-    (id) => loadEdges(repo, id)
+    (id) => loadEdges(repo, id),
+    1,
+    getContainer(repo, containerId).containerType === "telling"
   );
 }
 

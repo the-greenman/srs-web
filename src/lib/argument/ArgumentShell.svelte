@@ -383,6 +383,7 @@
 {#snippet card(n: ArgNode, role: Role | undefined, size: "step" | "mini")}
   <div
     class="arg-card {size}"
+    class:prose={"prose" in n && n.prose}
     data-kind={role ?? "step"}
     data-block-id={n.id}
     data-testid="arg-card"
@@ -752,6 +753,13 @@
     width: var(--argument-step-width);
     border: 2px solid var(--argument-step);
     padding: var(--space-sm) var(--space-md);
+  }
+  /* A telling's own words (a note), set apart from the claims it refers to. */
+  .arg-card.step.prose {
+    border-style: dashed;
+    border-color: var(--color-line);
+    background: transparent;
+    font-style: italic;
   }
   .arg-card.mini {
     width: var(--argument-mini-width);
