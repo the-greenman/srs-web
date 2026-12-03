@@ -701,6 +701,7 @@
       referencesContainerId: m.referencesContainerId,
       notesContainerId: m.notesContainerId,
       bundleContainerId: m.bundleContainerId,
+      policy: m.policy,
       focus: focusId ? { id: focusId, title: m.paragraphs[focusId] ? label(focusId) : "untitled", number: numbers.get(focusId) } : undefined,
     });
   }

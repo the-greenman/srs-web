@@ -44,7 +44,12 @@ export function readDispatch(repo: SrsRepository, c: DocumentView): Map<string, 
   const views = new Map<string, BlockView>();
   const dispatch = new Map<string, BlockView>();
   for (const section of c.sections) {
-    for (const [typeKey, viewId] of Object.entries(section.typeDispatch ?? {})) {
+    // The engine returns typeDispatch's keys sorted; the section's typeFilter keeps the author's order.
+    const map: Record<string, string> = section.typeDispatch ?? {};
+    const filter = section.source?.typeFilter;
+    const ordered = Array.isArray(filter) ? filter.map(String) : [];
+    const keys = [...new Set([...ordered, ...Object.keys(map)])];
+    for (const [typeKey, viewId] of keys.filter((k) => k in map).map((k) => [k, map[k]] as const)) {
       if (dispatch.has(typeKey)) continue; // the first section that dispatches a type decides its View
       let view = views.get(viewId);
       if (!view) {

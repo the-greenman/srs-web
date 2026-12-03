@@ -27,6 +27,8 @@ const ID = {
   step: "6a1d3c2e-0d0b-4d8e-9a51-1f0e7c2b9a08",
   view: "6a1d3c2e-0d0b-4d8e-9a51-1f0e7c2b9a09",
   comp: "6a1d3c2e-0d0b-4d8e-9a51-1f0e7c2b9a0a",
+  aside: "6a1d3c2e-0d0b-4d8e-9a51-1f0e7c2b9a0b",
+  asideView: "6a1d3c2e-0d0b-4d8e-9a51-1f0e7c2b9a0c",
 };
 
 const field = (id: string, name: string, datatype: string) => ({
@@ -99,6 +101,16 @@ function kindBundle() {
         ],
         createdAt: AT,
       },
+      {
+        $schema: "https://srs.semanticops.com/schema/2.0/type.json",
+        id: ID.aside,
+        namespace: NS,
+        name: "aside",
+        version: 1,
+        description: "An aside: a note only.",
+        fields: [assign(ID.note, 0)],
+        createdAt: AT,
+      },
     ],
     views: [
       {
@@ -134,6 +146,20 @@ function kindBundle() {
         ],
         createdAt: AT,
       },
+      {
+        $schema: "https://srs.semanticops.com/schema/2.0/view.json",
+        id: ID.asideView,
+        namespace: NS,
+        name: "aside-view",
+        version: 1,
+        description: "An aside.",
+        compatibleTypes: [`${NS}/aside`],
+        exportConfig: { format: "markdown" },
+        fieldViews: [
+          { fieldId: ID.note, order: 0, required: false, visible: true, labelMode: "none" },
+        ],
+        createdAt: AT,
+      },
     ],
     compositions: [
       {
@@ -148,11 +174,11 @@ function kindBundle() {
           {
             sectionId: "steps",
             order: 0,
-            source: { type: "container-subset", typeFilter: [`${NS}/step`] },
+            source: { type: "container-subset", typeFilter: [`${NS}/step`, `${NS}/aside`] },
             renderViewId: ID.view,
             ordering: { source: "arranged" },
             emptyBehavior: "hide",
-            typeDispatch: { [`${NS}/step`]: ID.view },
+            typeDispatch: { [`${NS}/step`]: ID.view, [`${NS}/aside`]: ID.asideView },
           },
         ],
         exportConfig: { format: "markdown" },
@@ -220,6 +246,33 @@ describe.skipIf(!haveBindings)("a document kind other than the essay", { timeout
     expect(
       doc.loadEssay(repo, id, { kind }).paragraphs[step].member?.extra[1].value
     ).toBeUndefined();
+
+    // A new block after another is of its type; an empty title clears the field.
+    doc.setTitle(repo, step, "", "heading");
+    expect(doc.loadEssay(repo, id, { kind }).paragraphs[step].title).toBe("");
+    m = doc.loadEssay(repo, id, { kind });
+    const after = doc.addParagraph(repo, m, { id: step, zone: "after" }, "Next.");
+    m = doc.loadEssay(repo, id, { kind });
+    expect(m.paragraphs[after].member?.typeId).toBe(ID.step);
+    const { addContainerMember, createRecord } = await import("../src/lib/srs-client.js");
+    const aside = createRecord(repo, ID.aside, 1, {
+      fieldValues: { note: "By the way." },
+    }).instanceId;
+    addContainerMember(repo, m.containerId, aside);
+    m = doc.loadEssay(repo, id, { kind });
+    expect(m.paragraphs[aside].body).toBe("By the way.");
+    const next = doc.addParagraph(repo, m, { id: aside, zone: "after" }, "Also.");
+    m = doc.loadEssay(repo, id, { kind });
+    expect(m.paragraphs[next].member?.typeId).toBe(ID.aside);
+    expect(doc.essayMarkdown(repo, m)).toContain("Say this instead.");
+    expect(
+      doc.agentHandoff({
+        repositoryId: "r",
+        essay: { id, title: "Plan" },
+        containerId: m.containerId,
+        policy: m.policy,
+      })
+    ).toContain("You may add paragraphs");
 
     expect(doc.essayWriteGuard(m)).toMatchObject({
       containerIds: [],
