@@ -62,6 +62,7 @@
   import { type Address, parseAddress, pushAddress, replaceAddress } from "$lib/address.js";
   import LensShell from "$lib/lens/LensShell.svelte";
   import ReadShell from "$lib/read/ReadShell.svelte";
+  import ArgumentShell from "$lib/argument/ArgumentShell.svelte";
   import { opensOnRead } from "$lib/read/read-model.js";
   import UpgradePlan from "$lib/components/UpgradePlan.svelte";
   import MergePlan from "$lib/components/MergePlan.svelte";
@@ -108,7 +109,7 @@
   // ---------------------------------------------------------------------------
 
   type AppState = "boot" | "idle" | "migrate" | "loaded" | "error";
-  /** A built-in view ("generic", "lenses", "read": BUILT_IN_VIEWS) or an EditorDefinition id from $lib/editors/registry. */
+  /** A built-in view ("generic", "lenses", "read", "argument": BUILT_IN_VIEWS) or an EditorDefinition id from $lib/editors/registry. */
   type EditorMode = string;
 
   let { home = null }: { home?: "essay" | null } = $props();
@@ -207,7 +208,8 @@
   function chooseShellForAddress(): void {
     if (address.lens) editorMode = "lenses";
     else if (address.read) editorMode = "read";
-    else if (editorMode === "lenses" || editorMode === "read") editorMode = "generic";
+    else if (address.argument) editorMode = "argument";
+    else if (editorMode === "lenses" || editorMode === "read" || editorMode === "argument") editorMode = "generic";
   }
   function onPopState(): void {
     readAddress();
@@ -230,6 +232,7 @@
     untrack(() => {
       if (address.lens) editorMode = "lenses";
       else if (address.read) editorMode = "read";
+      else if (address.argument) editorMode = "argument";
       else if (editorMode === "generic" && home === "essay" && usableEditor(offeredEditors, "essay")) editorMode = "essay";
       else if (editorMode === "generic" && !address.essayId && opensOnRead(repo!)) editorMode = "read";
     });
@@ -536,7 +539,9 @@
             : "That paragraph is not on the writer's screen (it may be hidden, folded, or outside a zoom).",
         };
       const el = els.find(inView) ?? els[0];
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      // A canvas that pans (the Argument view, srs-web#845) takes the reveal itself and cancels the scroll.
+      if (el.dispatchEvent(new CustomEvent("srsreveal", { bubbles: true, cancelable: true })))
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
       spot = { target: el, message }; // UiSpot follows it through the scroll and closes itself
       return { shown: true };
     },
@@ -1568,6 +1573,47 @@
   />
 
 <!-- =========================================================================
+     Loaded state — the built-in Argument view (srs-web#845, lab)
+     ========================================================================= -->
+{:else if editorMode === "argument"}
+  <ArgumentShell
+    repo={repo!}
+    repoName={repoName}
+    documentTitle={documentTitle}
+    documentProvider={activeDocument?.provider ?? "local"}
+    onExport={handleExportArchive}
+    onExportSrsj={handleExport}
+    onSave={readOnlyHost ? undefined : activeDocument === null || activeDocument.capabilities.write ? handleSave : undefined}
+    readOnly={readOnlyHost !== null}
+    onSaveCopy={readOnlyHost ? saveCopy : undefined}
+    readOnlyReason={readOnlyText ?? activeDocument?.readOnlyReason ?? null}
+    {saving}
+    documentDirty={documentDirty}
+    documentRevision={documentRevision}
+    onOpenAgents={openDock}
+    offeredEditors={offeredEditors}
+    onOpenEditor={openEditorOn}
+    onOpenPackages={canUpgrade ? () => (packagesOpen = true) : undefined}
+    onOpenMerge={canUpgrade ? () => mergeInput?.click() : undefined}
+    onOpenExplorer={() => {
+      readAddress();
+      editorMode = "generic";
+    }}
+    onOpenAnother={() => {
+      void clearWorkingCopy();
+      cachedSession = null;
+      clearNotices();
+      clearLensAddress();
+      repo = null;
+      activeDocument = null;
+      editorMode = "generic";
+      appState = "idle";
+    }}
+    {address}
+    {addressState}
+  />
+
+<!-- =========================================================================
      Loaded state — the built-in Read view (ADR-022, ADR-029)
      ========================================================================= -->
 {:else if editorMode === "read"}
@@ -1588,6 +1634,11 @@
     onOpenAgents={openDock}
     offeredEditors={offeredEditors}
     onOpenEditor={openEditorOn}
+    onOpenArgument={(containerId) => {
+      pushAddress({ argument: containerId });
+      readAddress();
+      editorMode = "argument";
+    }}
     onOpenPackages={canUpgrade ? () => (packagesOpen = true) : undefined}
     onOpenMerge={canUpgrade ? () => mergeInput?.click() : undefined}
     onOpenExplorer={() => {

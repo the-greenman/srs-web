@@ -240,7 +240,7 @@ describe("built-in views (ADR-022)", () => {
   });
 
   it("isBuiltInView accepts generic, lenses and read only", () => {
-    expect(BUILT_IN_VIEWS).toEqual(["generic", "lenses", "read"]);
+    expect(BUILT_IN_VIEWS).toEqual(["generic", "lenses", "read", "argument"]);
     expect(isBuiltInView("generic")).toBe(true);
     expect(isBuiltInView("lenses")).toBe(true);
     expect(isBuiltInView("read")).toBe(true);

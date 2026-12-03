@@ -113,6 +113,18 @@
   --generic-graph-focus-stroke: var(--color-text-strong);
   --generic-graph-leaving: var(--color-focus); /* an edge whose other end is outside the shown set */
 
+  /* Argument view (srs-web#845, lab): steps in ink, supports and counters in the two signal colours,
+     each also marked by shape (circle, triangle) so colour is never the only cue. */
+  --argument-canvas-bg: var(--color-bg);
+  --argument-step: var(--color-text-strong);
+  --argument-support: var(--color-success);
+  --argument-counter: var(--color-error);
+  --argument-line: var(--color-muted);
+  --argument-gap: 2.5rem;
+  --argument-step-width: 20rem;
+  --argument-mini-width: 13rem;
+  --argument-clamp: 4;
+
   /* Toolbar (#423): the generic document bar. */
   --toolbar-bg: transparent;
   --toolbar-border: var(--rule);
