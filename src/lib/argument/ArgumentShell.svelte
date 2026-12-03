@@ -124,6 +124,23 @@
   });
   /** A label with no spaces is a code (DC-DIAG-01): shown small, never as the card's heading. */
   const isCode = (label: string) => !/\s/.test(label.trim());
+  /**
+   * A card's heading. The engine labels a record by its type's identity field when it has one, and a
+   * causal chain's is a citation code (DC-DIAG-01): then the record's own title, if it has one, heads it,
+   * read with the engine's name ladder below the identity field.
+   * ponytail: mirrors record_label.rs's ladder; ask the engine for a readable label if a second client needs it.
+   */
+  const headOf = (n: { id: string; label: string }): string =>
+    !isCode(n.label)
+      ? n.label
+      : cached(`head:${n.id}`, () => {
+          const v = getRecordOrNull(repo, n.id)?.fieldValues ?? {};
+          for (const k of ["title", "heading", "name", "label"]) {
+            const t = v[k];
+            if (typeof t === "string" && t.trim()) return t;
+          }
+          return "";
+        });
   /** A card's text: the record's prose, which reads; its label (often a code) when it has none. */
   const textOf = (n: { id: string; label: string }, whole = false) =>
     cached(`${whole}:${n.id}`, () => (whole ? bodyOf : firstLineOf)(repo, n.id)) || n.label;
@@ -380,7 +397,7 @@
       <span class="arg-type">{kind(n.typeName)}{#if n.relationType}<span class="arg-rel"> · {rel(n.relationType)}</span>{/if}</span>
       {#if isCode(n.label)}<span class="arg-code">{n.label}</span>{/if}
     </div>
-    {#if !isCode(n.label)}<div class="arg-name">{n.label}</div>{/if}
+    {#if headOf(n)}<div class="arg-name">{headOf(n)}</div>{/if}
     {#if textOf(n) !== n.label}<div class="arg-label">{textOf(n)}</div>{/if}
     {#if size === "step"}
       <div class="arg-counts">
@@ -499,7 +516,7 @@
       {/if}
     </div>
     {#if readOpen && selected}
-      <Modal title={selected.label} testid="arg-read-modal" style="--modal-max-width: var(--argument-read-width)" onCancel={() => (readOpen = false)}>
+      <Modal title={headOf(selected) || selected.label} testid="arg-read-modal" style="--modal-max-width: var(--argument-read-width)" onCancel={() => (readOpen = false)}>
         {@render reading(selected)}
         {#snippet actions()}
           <Button onclick={() => (readOpen = false)}>Close</Button>
@@ -513,7 +530,8 @@
   <Inspector label="Selected">
   <div class="arg-inspector" data-testid="arg-inspector">
     {#if selected}
-      <h2 class="arg-title">{selected.label}</h2>
+      {#if isCode(selected.label)}<span class="arg-code">{selected.label}</span>{/if}
+      <h2 class="arg-title">{headOf(selected) || selected.label}</h2>
       {@render reading(selected)}
       <div class="arg-actions">
         {#if map.map?.sections[selected.id]}
@@ -526,7 +544,7 @@
         <h3>Leads to</h3>
         <ul class="arg-links">
           {#each selected.step.links as l (l.to + l.relationType)}
-            <li><button type="button" class="arg-link" onclick={() => select(l.to)}>{rel(l.relationType)} → {labelOf(l.to)}</button></li>
+            <li><button type="button" class="arg-link" onclick={() => select(l.to)}>{rel(l.relationType)} → {headOf({ id: l.to, label: labelOf(l.to) }) || labelOf(l.to)}</button></li>
           {/each}
         </ul>
       {/if}
@@ -881,6 +899,9 @@
     color: var(--color-text-strong);
     line-height: var(--leading-tight);
     margin: 0;
+  }
+  .arg-inspector .arg-code {
+    margin-inline-start: 0;
   }
   .arg-body {
     font-size: var(--size-base);
