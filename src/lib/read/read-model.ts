@@ -98,6 +98,22 @@ function withFirst(repo: SrsRepository, item: Item): ReadItem {
   };
 }
 
+/** The whole main text of any record or note: what `firstLineOf` takes the first sentence of. */
+export function bodyOf(repo: SrsRepository, id: string): string {
+  const record = tryRecord(repo, id);
+  if (record) {
+    const r = loadRead(repo, id, "", record);
+    return proseView(record, r.fields, r.composites).body;
+  }
+  const n = getNote(repo, id);
+  return n ? noteText(n) : "";
+}
+
+/** The first sentence of any record's or note's main text, as the Read view's listings show it. */
+export function firstLineOf(repo: SrsRepository, id: string): string {
+  return withFirst(repo, { id, label: "", depth: 0, record: tryRecord(repo, id) }).first;
+}
+
 /**
  * The page for `id` read inside `containerId` (default: the container's identity, else its anchor).
  * Its items are the body entries whose parent is the page, or the top-level entries when the page is
