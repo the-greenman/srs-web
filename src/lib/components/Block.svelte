@@ -52,6 +52,8 @@
     onattach,
     attachPolicy,
     onimage,
+    newName,
+    onaddtype,
     onedit,
     content,
     contentLabel,
@@ -90,6 +92,10 @@
     attachPolicy?: AttachPolicy;
     /** Add an image paragraph below this one (srs-web#765); absent = no such action. */
     onimage?: () => void;
+    /** What "add below" adds (a document kind's member type); absent = a paragraph. */
+    newName?: string;
+    /** A document kind's other member types, one "Add <name> below" each (ADR-033). */
+    onaddtype?: { key: string; name: string; run: () => void }[];
     /** Edit what `content` shows (Enter on it, or the menu); absent = no such action. */
     onedit?: () => void;
     /** Shown in place of the text body, as one block (an image paragraph). */
@@ -231,7 +237,7 @@
   // The one action list: the hover strip (its `primary` entries) and the ellipsis menu are both rendered from it.
   const actions = $derived(
     paragraphActions(
-      { onnew, onimage, onedit, onmove, onindent, onhide, onpull, ondelete, onzoom, oncopylink, oncopyagent, onrename: () => (editingTitle = true), onattach: onattach && (() => (attachOpen = true)) },
+      { onnew, newName, onaddtype, onimage, onedit, onmove, onindent, onhide, onpull, ondelete, onzoom, oncopylink, oncopyagent, onrename: () => (editingTitle = true), onattach: onattach && (() => (attachOpen = true)) },
       { label: shortLabel, hidden, inherited },
     ),
   );

@@ -25,8 +25,18 @@ The essay editor's outline, drafts, Bin, comments and copy are wanted for other 
    - The comments and references containers are never locked.
    - The policy is not a field hint: `displayHint` is one presentation value per field (the essay's `paragraph_title` is already `de-emphasised`), and Views are presentation only.
 3. **One guard builder.** `documentWriteGuard(ids, policy)` turns a policy into the engine guard (srs-rust#1165). The essay's guard is that builder with `ESSAY_POLICY`, until the essay package tags its own Composition (`document`, `fill-only:paragraph_title`). The test `document-kinds.wasm.test.ts` holds the two equal.
-4. **Editor state** reuses the essay package's `document-state`, so a kind's package depends on the essay package.
-5. **The registry offers one `document` editor** when any kind is present: an optional `offered(repo)` beside `entryTypeId`, amending ADR-022's "offered because an entry type is present". This lands with the shell (srs-web#847, later step).
+4. **Editor state** reuses the essay package's `document-state`, so a kind's package depends on the essay package. An essay's state names it in `essay`; any other kind's names its anchor in `document` (essay 1.14.0).
+5. **The registry offers one `document` editor** when any kind is present: an optional `offered(repo)` beside `entryTypeId`, amending ADR-022's "offered because an entry type is present". When `offered` is false the editor is not listed at all, not even for install, and a new repository is never created for it.
+6. **The kind drives the essay shell; there is no second shell.** `DocumentShell` only finds the kind and renders `EssayShell` with it. `loadEssay(repo, id, {kind})` reads the kind's anchor type and member types. For each member type, the View gives three things:
+   - **Title:** the type's identity field.
+   - **Body:** the first visible field after the title. It is edited as a paragraph's text is: split, counts, visual mode.
+   - **Other fields:** every remaining field of the View, shown under the body (`MemberFields`). A number field is written as a number.
+
+   So drafts, the Bin, comments, layers, copy and the agent guard are the essay's, unchanged.
+7. **What a document holds, and its default.** The package controls the types (owner, 2026-12-04, srs-programme vignette ee12b1a5).
+   - A kind holds exactly the types its Composition lists. The first in the section's `typeFilter` order is the default: the first block, and what "add below" makes when nothing else decides. Writers see each type by its name in words ("Add script beat below"), never an id.
+   - A new block after, or split from, another is of that block's type. A member's menu also offers "Add <type> below" for each other type the kind holds.
+   - A record in the document whose type the kind does not list is shown read-only and named by its type. It can be moved and binned, never written here, and an essay paragraph is no exception.
 
 ## Rejected
 
@@ -34,8 +44,11 @@ The essay editor's outline, drafts, Bin, comments and copy are wanted for other 
 - **A per-document agent flag on `document-state`.** One loosened essay would silently weaken 82fbca88. A kind is a deliberate, package-level choice that anyone can read.
 - **Policy as a field `displayHint`.** It collides with presentation hints already in use.
 
+- **Splitting `EssayShell` into a generic shell plus essay panels** (the plan in srs-web#847). The essay panels (references, domain, notes) are harmless on another kind, and the split is a large change behind the essay's whole e2e suite. Revisit it when a kind needs to hide them.
+
 ## Consequences
 
 - **Adding a kind** means adding a Composition, Views and types in a package. The editor needs no change.
+- **The essay's words still show on other kinds.** "Essay" in the count, the Essays list and the empty draft area are labels, not behaviour; they follow the kind's name in a later change.
 - **Durations** (srs-web#848) and **sessions** (srs-web#849) build on the same declaration.
 - **The essay** can become a kind by publishing a new essay package version with its Composition tagged. `essayWriteGuard` then reads the policy from it.

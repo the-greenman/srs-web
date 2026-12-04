@@ -1,8 +1,10 @@
 import type { Address } from "$lib/address.js";
 import type { AgentPanelCtx, AgentStatus } from "$lib/agent-activity.js";
+import { findDocumentKinds } from "$lib/document-kinds.js";
+import DocumentShell from "$lib/essay/DocumentShell.svelte";
 import EssayShell from "$lib/essay/EssayShell.svelte";
 import { newEssay } from "$lib/essay/essay-document.js";
-import { ESSAY_TYPE_ID } from "$lib/essay/type-registry.js";
+import { DOCUMENT_STATE_TYPE_ID, ESSAY_TYPE_ID } from "$lib/essay/type-registry.js";
 import GovernanceShell from "$lib/governance/GovernanceShell.svelte";
 import { DECISION_TYPE_ID } from "$lib/governance/type-registry.js";
 import GuidesShell from "$lib/guides/GuidesShell.svelte";
@@ -87,6 +89,11 @@ export interface EditorDefinition {
   description: string;
   /** UUID of the type whose presence in the repo's resolved types makes this editor available. */
   entryTypeId: string;
+  /**
+   * A further test, for an editor a package's definitions offer rather than one type (ADR-033 amends
+   * ADR-022): false = not offered at all, not even for install.
+   */
+  offered?: (repo: SrsRepository) => boolean;
   requires: PackageRequirement[];
   create?: (repo: SrsRepository) => void | Promise<void>;
   /**
@@ -153,6 +160,25 @@ export const EDITORS: EditorDefinition[] = [
     },
     component: EssayShell,
     addressOf: (essayId) => ({ essayId }),
+  },
+  {
+    id: "document",
+    label: "Document",
+    hostsAgentPanel: true,
+    description:
+      "Outline documents a package declares: scripts and the like, with drafts and a Bin (ADR-033).",
+    // Every kind keeps its editor state in the essay package's document-state, `document` since 1.14.0.
+    entryTypeId: DOCUMENT_STATE_TYPE_ID,
+    offered: (repo) => findDocumentKinds(repo).length > 0,
+    requires: [
+      {
+        packageId: "5b14a4d4-ec08-4e5b-be75-c183aec90c40",
+        namespace: "com.mudemocracy.essay",
+        name: "essay",
+        version: "1.14.0",
+      },
+    ],
+    component: DocumentShell,
   },
   {
     id: "site",
@@ -251,6 +277,7 @@ export function availableEditors(repo: SrsRepository, types: TypeSummary[]): Off
   const ids = new Set(types.map((type) => type.id));
   const offered: OfferedEditor[] = [];
   for (const editor of EDITORS) {
+    if (editor.offered && !offeredSafely(editor.offered, repo)) continue;
     const present = ids.has(editor.entryTypeId);
     if (editor.requires.length === 0) {
       if (present) offered.push({ editor, unmet: null });
@@ -286,6 +313,14 @@ export function availableEditors(repo: SrsRepository, types: TypeSummary[]): Off
   return offered;
 }
 
+function offeredSafely(offered: (repo: SrsRepository) => boolean, repo: SrsRepository): boolean {
+  try {
+    return offered(repo);
+  } catch {
+    return false; // fail closed: not offered
+  }
+}
+
 /** Install the bundles an offered editor needs (its `unmet.install`), in order; the core checks each. */
 export function installEditor(repo: SrsRepository, offered: OfferedEditor): void {
   installBundles(
@@ -294,10 +329,15 @@ export function installEditor(repo: SrsRepository, offered: OfferedEditor): void
   );
 }
 
-/** The editors a new repository can be created for: a `seed`, or every requirement bundled. */
+/**
+ * The editors a new repository can be created for: a `seed`, or every requirement bundled. Not an
+ * editor that a package's definitions offer (`offered`): a new repository has none of them yet.
+ */
 export function creatableEditors(): EditorDefinition[] {
   return EDITORS.filter(
-    (e) => e.seed || (e.requires.length > 0 && e.requires.every((r) => bundledPackage(r.packageId)))
+    (e) =>
+      !e.offered &&
+      (e.seed || (e.requires.length > 0 && e.requires.every((r) => bundledPackage(r.packageId))))
   );
 }
 
