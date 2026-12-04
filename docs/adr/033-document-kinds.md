@@ -1,6 +1,6 @@
 # ADR-033: Document kinds: a package's Composition declares an outline document and its agent policy
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-03
 - **Issue:** [srs-web#847](https://github.com/the-greenman/srs-web/issues/847), part of [srs-web#601](https://github.com/the-greenman/srs-web/issues/601)
 - **Answers:** SP-205 (suggested, srs-programme): structured writing that isn't an essay has no editor
