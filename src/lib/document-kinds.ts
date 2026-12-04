@@ -179,6 +179,8 @@ export function documentWriteGuard(ids: DocumentIds, policy: AgentPolicy): Agent
 export interface MemberLayout {
   typeId: string;
   typeKey: string;
+  /** What the writer calls it: the type's name in words ("script beat"). */
+  name: string;
   titleField: string | null;
   bodyField: string;
   extra: FieldSlot[];
@@ -197,6 +199,7 @@ export function memberLayouts(repo: SrsRepository, kind: DocumentKind): MemberLa
     out.push({
       typeId: t.id,
       typeKey,
+      name: t.name.replaceAll(/[-_]/g, " "),
       titleField: title?.name ?? null,
       bodyField: body.name,
       extra: view.fields.filter((f) => f !== title && f !== body),

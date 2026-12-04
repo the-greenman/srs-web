@@ -23,6 +23,10 @@ import Trash from "@lucide/svelte/icons/trash";
 
 export interface ParagraphHandlers {
   onnew?: () => void;
+  /** What `onnew` adds, e.g. "script beat" (a document kind's member, ADR-033); absent = "paragraph". */
+  newName?: string;
+  /** A document kind's other member types: one "Add <name> below" each. */
+  onaddtype?: { key: string; name: string; run: () => void }[];
   /** Add an image paragraph below (srs-web#765, behind its flag: the shell passes it only when on). */
   onimage?: () => void;
   /** Edit an image paragraph's image, alt text, caption and layout. */
@@ -40,6 +44,7 @@ export interface ParagraphHandlers {
 }
 
 export type ParagraphActionId =
+  | `add:${string}`
   | "add"
   | "image"
   | "edit"
@@ -76,11 +81,20 @@ export function paragraphActions(
   const all: (ParagraphAction | false | undefined)[] = [
     !!h.onnew && {
       id: "add",
-      label: "Add paragraph below",
+      label: `Add ${h.newName ?? "paragraph"} below`,
       icon: Plus,
       run: h.onnew,
       enabled: true,
     },
+    ...(h.onaddtype ?? []).map(
+      (t): ParagraphAction => ({
+        id: `add:${t.key}`,
+        label: `Add ${t.name} below`,
+        icon: Plus,
+        run: t.run,
+        enabled: true,
+      })
+    ),
     !!h.onimage && {
       id: "image",
       label: "Add image below",

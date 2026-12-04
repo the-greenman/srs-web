@@ -33,6 +33,10 @@ The essay editor's outline, drafts, Bin, comments and copy are wanted for other 
    - **Other fields:** every remaining field of the View, shown under the body (`MemberFields`). A number field is written as a number.
 
    So drafts, the Bin, comments, layers, copy and the agent guard are the essay's, unchanged.
+7. **What a document holds, and its default.** The package controls the types (owner, 2026-12-04, srs-programme vignette ee12b1a5).
+   - A kind holds exactly the types its Composition lists. The first in the section's `typeFilter` order is the default: the first block, and what "add below" makes when nothing else decides. Writers see each type by its name in words ("Add script beat below"), never an id.
+   - A new block after, or split from, another is of that block's type. A member's menu also offers "Add <type> below" for each other type the kind holds.
+   - A record in the document whose type the kind does not list is shown read-only and named by its type. It can be moved and binned, never written here, and an essay paragraph is no exception.
 
 ## Rejected
 

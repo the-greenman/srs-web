@@ -110,8 +110,15 @@ export interface Paragraph {
   /** Present when this is an image paragraph (essay 1.11.0, srs-web#764). */
   image?: ImageSpec;
   /** A member of another document kind (ADR-033): the fields `title` and `body` come from, and its other fields. */
+  /**
+   * A record of a type the document's kind does not list (ADR-033): shown read-only, named by its type
+   * in words. Edit it in a tool that knows its type.
+   */
+  unknown?: string;
   member?: {
     typeId: string;
+    /** The type in words ("script beat"). */
+    name: string;
     titleField: string | null;
     bodyField: string;
     extra: (FieldSlot & { value: unknown })[];
@@ -166,7 +173,9 @@ export interface EssayModel {
   /** The kind's Composition, for export; null = the essay's. */
   compositionId: string | null;
   /** The type "add paragraph" creates, and the field its text goes in. */
-  newMember: { typeId: string; bodyField: string };
+  newMember: { typeId: string; name: string; bodyField: string };
+  /** The kind's member types, the default first (the Composition's order); empty for an essay. */
+  memberTypes: { typeId: string; name: string; bodyField: string }[];
   title: string;
   /** The essay's `purpose` field (markdown); null when the installed essay type has no such field (hide the UI). */
   purpose: string | null;
@@ -255,13 +264,20 @@ const toParagraph = (r: SrsRecord, documentId: string | null = null): Paragraph 
 
 const toMember = (
   r: SrsRecord,
-  l: { typeId: string; titleField: string | null; bodyField: string; extra: FieldSlot[] }
+  l: {
+    typeId: string;
+    name: string;
+    titleField: string | null;
+    bodyField: string;
+    extra: FieldSlot[];
+  }
 ): Paragraph => ({
   id: r.instanceId,
   title: l.titleField ? str(r.fieldValues[l.titleField]) : "",
   body: str(r.fieldValues[l.bodyField]),
   member: {
     typeId: l.typeId,
+    name: l.name,
     titleField: l.titleField,
     bodyField: l.bodyField,
     extra: l.extra.map((f) => ({ ...f, value: r.fieldValues[f.name] })),
@@ -544,9 +560,19 @@ export function loadEssay(
     if (!c) continue;
     for (const r of listRecords(repo, { containerId: c })) {
       const layout = layouts.find((l) => l.typeId === r.typeId);
-      if (layout) paragraphs[r.instanceId] = toMember(r, layout);
-      else if (r.typeId === PARAGRAPH_TYPE_ID) paragraphs[r.instanceId] = toParagraph(r);
-      else if (r.typeId === IMAGE_PARAGRAPH_TYPE_ID) images.push(r);
+      // The essay's own paragraph types keep their editing wherever they are held; a kind that does
+      // not list one shows it read-only, as any type it does not list.
+      if (r.typeId === PARAGRAPH_TYPE_ID && (!opts.kind || layout))
+        paragraphs[r.instanceId] = toParagraph(r);
+      else if (r.typeId === IMAGE_PARAGRAPH_TYPE_ID && (!opts.kind || layout)) images.push(r);
+      else if (layout) paragraphs[r.instanceId] = toMember(r, layout);
+      else if (opts.kind && r.instanceId !== essayId)
+        paragraphs[r.instanceId] = {
+          id: r.instanceId,
+          title: r.displayLabel ?? "",
+          body: "",
+          unknown: (r.typeName ?? "record").replaceAll(/[-_]/g, " "),
+        };
     }
   }
   if (images.length) {
@@ -615,8 +641,9 @@ export function loadEssay(
     policy: opts.kind?.policy ?? ESSAY_POLICY,
     compositionId: opts.kind?.compositionId ?? null,
     newMember: layouts[0]
-      ? { typeId: layouts[0].typeId, bodyField: layouts[0].bodyField }
-      : { typeId: PARAGRAPH_TYPE_ID, bodyField: "body" },
+      ? { typeId: layouts[0].typeId, name: layouts[0].name, bodyField: layouts[0].bodyField }
+      : { typeId: PARAGRAPH_TYPE_ID, name: "paragraph", bodyField: "body" },
+    memberTypes: layouts.map((l) => ({ typeId: l.typeId, name: l.name, bodyField: l.bodyField })),
     title,
     purpose: hasField(repo, types, anchorTypeId, "purpose") ? str(essay.fieldValues.purpose) : null,
     containerId,
@@ -650,13 +677,23 @@ export function loadEssay(
 }
 
 /**
- * Create a paragraph and add it at `t` (default: append). Returns its id. A kind's new member is of the
- * type of the one at `t` (a split or "new after" stays the same kind of block), else the kind's first.
+ * Create a paragraph and add it at `t` (default: append). Returns its id. A kind's new member is of
+ * `typeId` when given (one of `m.memberTypes`), else of the type of the one at `t` (a split or "new
+ * after" stays the same kind of block), else the kind's default (its first).
  */
-export function addParagraph(repo: SrsRepository, m: EssayModel, t?: Target, body = ""): string {
+export function addParagraph(
+  repo: SrsRepository,
+  m: EssayModel,
+  t?: Target,
+  body = "",
+  typeId?: string
+): string {
   const like = t?.id ? m.paragraphs[t.id]?.member : undefined;
-  const { typeId, bodyField } = like ?? m.newMember;
-  const rec = createRecord(repo, typeId, typeVersion(repo, typeId), {
+  const chosen = typeId ? m.memberTypes.find((x) => x.typeId === typeId) : undefined;
+  if (typeId && !chosen) throw new Error("This document does not hold that type");
+  const { bodyField } = chosen ?? like ?? m.newMember;
+  const newType = chosen?.typeId ?? like?.typeId ?? m.newMember.typeId;
+  const rec = createRecord(repo, newType, typeVersion(repo, newType), {
     fieldValues: { [bodyField]: body },
   });
   place(repo, m.containerId, rec.instanceId, t);

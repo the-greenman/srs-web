@@ -222,7 +222,7 @@ describe.skipIf(!haveBindings)("a document kind other than the essay", { timeout
     expect(doc.listEssays(repo)).toEqual([]); // not an essay
     let m = doc.loadEssay(repo, id, { kind, repair: true });
     expect(m.stateId).toBeTruthy();
-    expect(m.newMember).toEqual({ typeId: ID.step, bodyField: "spoken" });
+    expect(m.newMember).toEqual({ typeId: ID.step, name: "step", bodyField: "spoken" });
     expect(m.policy).toEqual({ agentsWrite: true, fillOnlyFields: [] });
 
     const step = doc.addParagraph(repo, m, undefined, "Say this.");
@@ -282,6 +282,23 @@ describe.skipIf(!haveBindings)("a document kind other than the essay", { timeout
     const { listTypes } = await import("../src/lib/srs-client.js");
     const offered = availableEditors(repo, listTypes(repo)).find((o) => o.editor.id === "document");
     expect(offered?.unmet).toBeNull();
+    // The kind's types, default first, named in words; add one explicitly; refuse one it does not hold.
+    expect(m.memberTypes.map((t) => t.name)).toEqual(["step", "aside"]);
+    expect(m.newMember.name).toBe("step");
+    const picked = doc.addParagraph(repo, m, { id: step, zone: "after" }, "", ID.aside);
+    m = doc.loadEssay(repo, id, { kind });
+    expect(m.paragraphs[picked].member?.typeId).toBe(ID.aside);
+    expect(() => doc.addParagraph(repo, m, undefined, "", ID.outline)).toThrow(/does not hold/);
+    // A record of a type the kind does not list is read-only, named by its type.
+    const { PARAGRAPH_TYPE_ID } = await import("../src/lib/essay/type-registry.js");
+    const stray = createRecord(repo, PARAGRAPH_TYPE_ID, 1, {
+      fieldValues: { body: "Lost." },
+    }).instanceId;
+    addContainerMember(repo, m.containerId, stray);
+    m = doc.loadEssay(repo, id, { kind });
+    expect(m.paragraphs[stray]).toMatchObject({ unknown: "paragraph", body: "" });
+    expect(m.paragraphs[stray].member).toBeUndefined();
+
     const report = repo.validate();
     expect(report.summary.errors, JSON.stringify(report.diagnostics)).toBe(0);
   });

@@ -829,8 +829,15 @@
     if (paragraphMode === "visual") helpOpen = false; // its menu entry is gone
   }
 
-  const newParagraphAfter = (id: string): string =>
-    `body:${addParagraph(repo, model!, { id, zone: "after" })}`;
+  const newParagraphAfter = (id: string, typeId?: string): string =>
+    `body:${addParagraph(repo, model!, { id, zone: "after" }, "", typeId)}`;
+  /** A kind member's menu: "Add <type> below" for each other type the kind holds (ADR-033). */
+  const otherTypes = (p: { id: string; member?: { typeId: string } }) =>
+    p.member && model!.memberTypes.length > 1
+      ? model!.memberTypes
+          .filter((t) => t.typeId !== p.member!.typeId)
+          .map((t) => ({ key: t.typeId, name: t.name, run: () => run(() => newParagraphAfter(p.id, t.typeId)) }))
+      : undefined;
 
   /** Ctrl-Enter mid-paragraph: one history step, caret at the start of the new half. False = not written. */
   async function splitParagraph(id: string, before: string, after: string): Promise<boolean> {
@@ -1117,7 +1124,7 @@
         {/if}
         {#if items.length === 0}
           <p class="essay-shell__hint">No paragraphs yet.</p>
-          <Button variant="mono" data-testid="first-paragraph" data-feature="essay.paragraphs" onclick={() => run(() => `body:${addParagraph(repo, model!)}`)}>Add first paragraph</Button>
+          <Button variant="mono" data-testid="first-paragraph" data-feature="essay.paragraphs" onclick={() => run(() => `body:${addParagraph(repo, model!)}`)}>Add first {model!.newMember.name}</Button>
         {/if}
         <BlockStack {items} source="essay" label="Essay paragraphs" candrop={essayDrop} ondrop={(p, t) => onDrop("essay", p, t)} onfiles={dropFiles}>
           {#snippet row(item, handle)}
@@ -1156,6 +1163,30 @@
                 onpull={model!.draftContainerId
                   ? () => onDrop("draft", { id: p.id, from: "essay" }, { id: null, zone: "after" })
                   : undefined}
+                ondelete={() => toBin(p.id)}
+              />
+            {:else if p?.unknown}
+              {@const kindName = p.unknown}
+              {#snippet unknownContent()}
+                <p class="essay-shell__hint" data-testid="unknown-member">A {kindName}: this document's kind does not hold this type, so it is read-only here.</p>
+              {/snippet}
+              <!-- A record of a type the kind does not list (ADR-033): shown, moved and binned, never written here. -->
+              <Block
+                id={p.id}
+                title={p.title}
+                number={numbers.get(p.id)}
+                hidden={hidden.has(p.id)}
+                inherited={inherited.has(p.id)}
+                {handle}
+                content={unknownContent}
+                contentLabel={`${kindName}, read-only`}
+                onbody={() => {}}
+                ontitle={() => notify({ kind: "info", key: "unknown-member", text: `A ${kindName} is read-only in this document.` })}
+                onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
+                onnew={() => run(() => newParagraphAfter(p.id))}
+                onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
+                onmove={(dir) => onKey(p.id, dir)}
+                onnavigate={(dir) => navigate(p.id, dir)}
                 ondelete={() => toBin(p.id)}
               />
             {:else if p}
@@ -1200,6 +1231,8 @@
                 onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
                 onnew={() => run(() => newParagraphAfter(p.id))}
                 onsplit={(before, after) => splitParagraph(p.id, before, after)}
+                newName={p.member?.name}
+                onaddtype={otherTypes(p)}
                 mode={paragraphMode}
                 onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
                 onmove={(dir) => onKey(p.id, dir)}
