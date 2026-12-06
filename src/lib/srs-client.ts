@@ -551,6 +551,8 @@ export interface LinkAttachmentResult {
   instanceId: string;
   documentId: string;
   sourceRefsCount: number;
+  /** True when the pair was already linked: the call is a no-op (srs-rust#1669). */
+  alreadyLinked: boolean;
 }
 
 export interface ResolvedAttachment {
