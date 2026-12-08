@@ -14,6 +14,8 @@
   import type { AgentWriteGuard, SrsRepository } from "$lib/srs-client.js";
   import AgentFeed from "$lib/components/AgentFeed.svelte";
   import Count from "$lib/components/Count.svelte";
+  import MemberFields from "$lib/components/MemberFields.svelte";
+  import type { DocumentKind } from "$lib/document-kinds.js";
   import EssayReader from "$lib/components/EssayReader.svelte";
   import ImageParagraph from "$lib/components/ImageParagraph.svelte";
   import ImageParagraphEditor from "$lib/components/ImageParagraphEditor.svelte";
@@ -77,6 +79,7 @@
     moveEntry,
     newEssay,
     setBody,
+    setMemberField,
     setEssayPurpose,
     setEssayTitle,
     agentHandoff,
@@ -135,7 +138,10 @@
     agentStatus,
     onOpenPackages,
     onOpenMerge,
+    kind,
   }: {
+    /** A document kind (ADR-033) this shell edits instead of essays; absent = essays. */
+    kind?: DocumentKind;
     // Common EditorShellProps this shell does not use (kept so every shell takes one prop set).
     documentProvider?: string;
     onOpenAgents?: () => void;
@@ -211,12 +217,12 @@
 
   function reload(): void {
     try {
-      essays = listEssays(repo);
+      essays = listEssays(repo, kind?.anchorTypeId);
       if (!essayId || !essays.some((e) => e.id === essayId)) {
         essayId = essays[0]?.id ?? null;
         if (essayId) loadViewState(essayId);
       }
-      model = essayId ? loadEssay(repo, essayId, { repair: !readOnlyReason }) : null;
+      model = essayId ? loadEssay(repo, essayId, { repair: !readOnlyReason, kind }) : null;
       error = null;
       if (model?.repairError)
         notify({ kind: "error", key: "essay-repair", text: `Could not set up this essay's containers: ${model.repairError}` });
@@ -317,7 +323,7 @@
   const domain = $derived(model ? domainMap(repo, model.essayId) : null);
   const boundaries = $derived(model ? listBoundaries(repo) : []);
   /** Every essay by domain and family (srs-web#623): recomputed with the model, which reloads on every write. */
-  const browsed = $derived(model && essays.length > 1 ? browseEssays(repo) : []);
+  const browsed = $derived(model && essays.length > 1 ? browseEssays(repo, kind?.anchorTypeId) : []);
   /** The picker's options: grouped by domain once any essay has one (srs-web#785), else the plain list. */
   const essayOptions = $derived(
     browsed.some((g) => g.boundaryId)
@@ -695,6 +701,7 @@
       referencesContainerId: m.referencesContainerId,
       notesContainerId: m.notesContainerId,
       bundleContainerId: m.bundleContainerId,
+      policy: m.policy,
       focus: focusId ? { id: focusId, title: m.paragraphs[focusId] ? label(focusId) : "untitled", number: numbers.get(focusId) } : undefined,
     });
   }
@@ -822,14 +829,21 @@
     if (paragraphMode === "visual") helpOpen = false; // its menu entry is gone
   }
 
-  const newParagraphAfter = (id: string): string =>
-    `body:${addParagraph(repo, model!, { id, zone: "after" })}`;
+  const newParagraphAfter = (id: string, typeId?: string): string =>
+    `body:${addParagraph(repo, model!, { id, zone: "after" }, "", typeId)}`;
+  /** A kind member's menu: "Add <type> below" for each other type the kind holds (ADR-033). */
+  const otherTypes = (p: { id: string; member?: { typeId: string } }) =>
+    p.member && model!.memberTypes.length > 1
+      ? model!.memberTypes
+          .filter((t) => t.typeId !== p.member!.typeId)
+          .map((t) => ({ key: t.typeId, name: t.name, run: () => run(() => newParagraphAfter(p.id, t.typeId)) }))
+      : undefined;
 
   /** Ctrl-Enter mid-paragraph: one history step, caret at the start of the new half. False = not written. */
   async function splitParagraph(id: string, before: string, after: string): Promise<boolean> {
     let key = ""; // set only once both writes are done; run() swallows a throw
     await run(() => {
-      setBody(repo, id, before);
+      setBody(repo, id, before, model!.paragraphs[id]?.member?.bodyField);
       key = `body:${addParagraph(repo, model!, { id, zone: "after" }, after)}`;
       openAtStart(key);
       return key;
@@ -887,7 +901,13 @@
     });
     push();
   }
-  const createEssay = () => openNew(() => newEssay(repo, "Untitled essay"));
+  const createEssay = () => openNew(() => newEssay(repo, kind ? "Untitled" : "Untitled essay", kind?.anchorTypeId));
+  /** A member's title field; a member with none keeps no title. */
+  const writeTitle = (id: string, v: string) => {
+    const m = model!.paragraphs[id]?.member;
+    if (m && !m.titleField) return;
+    setTitle(repo, id, v, m?.titleField ?? undefined);
+  };
   const copyDocument = () => openNew(() => copyEssay(repo, model!));
   let agentsOpen = $state(true);
   /** A reader's page has no Agents panel until they ask for one (srs-web#716). */
@@ -1104,7 +1124,7 @@
         {/if}
         {#if items.length === 0}
           <p class="essay-shell__hint">No paragraphs yet.</p>
-          <Button variant="mono" data-testid="first-paragraph" data-feature="essay.paragraphs" onclick={() => run(() => `body:${addParagraph(repo, model!)}`)}>Add first paragraph</Button>
+          <Button variant="mono" data-testid="first-paragraph" data-feature="essay.paragraphs" onclick={() => run(() => `body:${addParagraph(repo, model!)}`)}>Add first {model!.newMember.name}</Button>
         {/if}
         <BlockStack {items} source="essay" label="Essay paragraphs" candrop={essayDrop} ondrop={(p, t) => onDrop("essay", p, t)} onfiles={dropFiles}>
           {#snippet row(item, handle)}
@@ -1134,7 +1154,7 @@
                 onzoom={() => setZoom(p.id)}
                 oncopylink={() => copyLink(p.id)}
                 onbody={() => {}}
-                ontitle={(v) => run(() => setTitle(repo, p.id, v))}
+                ontitle={(v) => run(() => writeTitle(p.id, v))}
                 onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
                 onnew={() => run(() => newParagraphAfter(p.id))}
                 onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
@@ -1143,6 +1163,30 @@
                 onpull={model!.draftContainerId
                   ? () => onDrop("draft", { id: p.id, from: "essay" }, { id: null, zone: "after" })
                   : undefined}
+                ondelete={() => toBin(p.id)}
+              />
+            {:else if p?.unknown}
+              {@const kindName = p.unknown}
+              {#snippet unknownContent()}
+                <p class="essay-shell__hint" data-testid="unknown-member">A {kindName}: this document's kind does not hold this type, so it is read-only here.</p>
+              {/snippet}
+              <!-- A record of a type the kind does not list (ADR-033): shown, moved and binned, never written here. -->
+              <Block
+                id={p.id}
+                title={p.title}
+                number={numbers.get(p.id)}
+                hidden={hidden.has(p.id)}
+                inherited={inherited.has(p.id)}
+                {handle}
+                content={unknownContent}
+                contentLabel={`${kindName}, read-only`}
+                onbody={() => {}}
+                ontitle={() => notify({ kind: "info", key: "unknown-member", text: `A ${kindName} is read-only in this document.` })}
+                onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
+                onnew={() => run(() => newParagraphAfter(p.id))}
+                onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
+                onmove={(dir) => onKey(p.id, dir)}
+                onnavigate={(dir) => navigate(p.id, dir)}
                 ondelete={() => toBin(p.id)}
               />
             {:else if p}
@@ -1158,6 +1202,13 @@
               {/snippet}
               {#snippet countSlot()}
                 <Count count={counts.own.get(p.id) ?? { words: 0, chars: 0 }} subtotal={counts.subtotal.get(p.id)} />
+                {#if p.member}
+                  <MemberFields
+                    fields={p.member.extra.map((f) => ({ name: f.name, label: f.label ?? f.name.replaceAll("_", " "), value: f.value == null ? "" : String(f.value), hint: f.hint }))}
+                    readonly={!!readOnlyReason}
+                    oncommit={(name, v) => run(() => setMemberField(repo, p.id, p.member!.extra.find((f) => f.name === name)!, v))}
+                  />
+                {/if}
               {/snippet}
               <Block
                 id={p.id}
@@ -1174,12 +1225,14 @@
                 oncopyagent={() => copyForAgent(p.id)}
                 onattach={(files) => attach(p.id, files)}
                 attachPolicy={policy}
-                onimage={() => openImageDraft(p.id)}
-                onbody={(v) => run(() => setBody(repo, p.id, v))}
-                ontitle={(v) => run(() => setTitle(repo, p.id, v))}
+                onimage={p.member ? undefined : () => openImageDraft(p.id)}
+                onbody={(v) => run(() => setBody(repo, p.id, v, p.member?.bodyField))}
+                ontitle={(v) => run(() => writeTitle(p.id, v))}
                 onhide={(h) => run(() => setHidden(repo, model!, p.id, h))}
                 onnew={() => run(() => newParagraphAfter(p.id))}
                 onsplit={(before, after) => splitParagraph(p.id, before, after)}
+                newName={p.member?.name}
+                onaddtype={otherTypes(p)}
                 mode={paragraphMode}
                 onindent={(d) => onKey(p.id, d === 1 ? "in" : "out")}
                 onmove={(dir) => onKey(p.id, dir)}

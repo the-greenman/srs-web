@@ -15,7 +15,7 @@ import {
 import type { SrsRepository } from "$lib/srs-client.js";
 import { recordsOfType } from "$lib/type-version.js";
 import { NARROWS, WITHIN_BOUNDARY } from "./essay-domain.js";
-import { ESSAY_TYPE_ID, PARAGRAPH_TYPE_ID } from "./type-registry.js";
+import { ESSAY_TYPE_ID } from "./type-registry.js";
 
 const DERIVED_FROM = "derived-from";
 
@@ -48,18 +48,19 @@ const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const newestFirst = (a: BrowsedEssay, b: BrowsedEssay): number =>
   b.createdAt.localeCompare(a.createdAt) || a.title.localeCompare(b.title);
 
+/** A document's members: every record of its container but the anchor (text and image paragraphs, a kind's members; srs-web#850). */
 function paragraphsOf(repo: SrsRepository, essayId: string): Set<string> {
   const out = new Set<string>();
   const c = listContainers(repo, { anchorInstanceId: essayId })[0];
   if (c)
     for (const r of listRecords(repo, { containerId: c.containerId }))
-      if (r.typeId === PARAGRAPH_TYPE_ID) out.add(r.instanceId);
+      if (r.instanceId !== essayId) out.add(r.instanceId);
   return out;
 }
 
 /** Every essay, with its family and the paragraphs it shares; no grouping. */
-export function essayFamilies(repo: SrsRepository): BrowsedEssay[] {
-  const records = recordsOfType(repo, listTypes(repo), ESSAY_TYPE_ID);
+export function essayFamilies(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID): BrowsedEssay[] {
+  const records = recordsOfType(repo, listTypes(repo), anchorTypeId);
   const title = new Map(
     records.map((r) => [r.instanceId, str(r.fieldValues.title) || "Untitled essay"])
   );
@@ -111,8 +112,8 @@ export function essayFamilies(repo: SrsRepository): BrowsedEssay[] {
  * The essays grouped by domain, a domain's more specialised domains directly after it (indented by `depth`),
  * essays newest first inside each. Essays naming no domain come last, as one group with a null boundary.
  */
-export function browseEssays(repo: SrsRepository): DomainGroup[] {
-  const essays = essayFamilies(repo);
+export function browseEssays(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID): DomainGroup[] {
+  const essays = essayFamilies(repo, anchorTypeId);
   const byBoundary = new Map<string, BrowsedEssay[]>();
   const none: BrowsedEssay[] = [];
   for (const e of essays) {

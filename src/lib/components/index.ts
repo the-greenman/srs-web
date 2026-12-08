@@ -115,6 +115,8 @@ export { default as TrayEntry } from "./TrayEntry.svelte";
 export { default as DraftTray } from "./DraftTray.svelte";
 export { default as SiteBlock } from "./SiteBlock.svelte";
 export type { SiteBlockField } from "./SiteBlock.svelte";
+export { default as MemberFields } from "./MemberFields.svelte";
+export type { MemberField } from "./MemberFields.svelte";
 export { default as SiteCanvas } from "./SiteCanvas.svelte";
 export { default as SiteMenu } from "./SiteMenu.svelte";
 export type { SiteMenuItem, SiteMenuShift } from "./SiteMenu.svelte";
