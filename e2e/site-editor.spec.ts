@@ -5,7 +5,7 @@ import { openInspectorDrawer, openPackageEditor } from "./helpers";
 
 /**
  * site-editor.spec.ts — srs-web#680 B1 (ADR-029): the site editor over site.srsj (website package
- * 0.2.1; pages home, about and scratch; home has drafts; a menu). Edit a field in place and undo it,
+ * 0.6.0; pages home, about and scratch; home has drafts; a menu). Edit a field in place and undo it,
  * take a block to the Bin and restore it, publish a page as a draft, edit the menu (srs-web#681),
  * and fit a phone.
  */

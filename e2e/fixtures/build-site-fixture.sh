@@ -1,5 +1,5 @@
 # Builds e2e/fixtures/site.srsj (srs-web#680): a small website repository for the site editor core.
-# The website package is the published bundle (packages-website-0.2.1: types (nav-item among them), the 16 Views, the
+# The website package is the published bundle (packages-website-0.6.0: types (nav-item among them), the 16 Views, the
 # `site` Composition and Theme), installed as a site would install it. muDemocracy's guides are
 # not in that bundle, so the `uses` relation type and a minimal `com.mudemocracy/guide` type
 # (slug and title, the real ids) are copied from muSrs. Pages:
@@ -9,7 +9,7 @@
 #   scratch not published: prose
 #   menu    Home and About (uses their pages), Guides with one dropdown entry (nav_href)
 # srs CLI build.595 (the bindings srs-web pins).
-# Usage: gh release download packages-website-0.2.1 -R the-greenman/srs-web -p website.srspkg
+# Usage: gh release download packages-website-0.6.0 -R the-greenman/srs-web -p website.srspkg
 #        MU=<muDemocracy.org/muSrs> BUNDLE=website.srspkg bash build-site-fixture.sh <out.srsj>
 set -e
 OUT=${1:?out.srsj}; rm -f "$OUT"; W=$(mktemp -d)/site; MU=${MU:?muSrs dir}; BUNDLE=${BUNDLE:?website.srspkg}
