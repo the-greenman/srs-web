@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type NavTreeNode,
   ancestorsOf,
+  buildStructureNodes,
   filterOptions,
   keyNavigate,
   loadExpanded,
@@ -94,5 +95,46 @@ describe("filterOptions", () => {
     const o = [{ label: "Alpha essay" }, { label: "Beta" }, { label: "alphabet" }];
     expect(filterOptions(o, "ALPHA").map((x) => x.label)).toEqual(["Alpha essay", "alphabet"]);
     expect(filterOptions(o, "")).toHaveLength(3);
+  });
+});
+
+describe("buildStructureNodes", () => {
+  const containers = [
+    { containerId: "c1", containerType: "part" },
+    { containerId: "c2", containerType: "chapter" },
+    { containerId: "c3", containerType: null },
+  ];
+  const entries = [
+    { container: containers[0], label: "One", depth: 0 },
+    { container: containers[1], label: "Two", depth: 1 },
+    { container: containers[0], label: "Dup", depth: 1 },
+    { container: containers[2], label: "Three", depth: 0 },
+  ];
+
+  it("nests containers by depth and shows a repeated container once", () => {
+    const out = buildStructureNodes(entries, containers, new Set(), {});
+    expect(out.map((n) => [n.id, n.parentId])).toEqual([["c1", null], ["c2", "c1"], ["c3", null]]);
+    expect(out[2].detail).toBe("container");
+  });
+
+  it("lists loaded members of an expanded container before its sub-containers", () => {
+    const out = buildStructureNodes(entries, containers, new Set(["c1"]), {
+      c1: [
+        { instanceId: "aaaaaaaa-1", displayLabel: "Rec", tier: 2 },
+        { instanceId: "bbbbbbbb-2", displayLabel: "", tier: 0 },
+      ],
+    });
+    expect(out.map((n) => n.id)).toEqual(["c1", "c1:aaaaaaaa-1", "c1:bbbbbbbb-2", "c2", "c3"]);
+    expect(out[1].kind).toBe("record");
+    expect(out[2]).toMatchObject({ kind: "note", detail: "note", label: "bbbbbbbb" });
+  });
+
+  it("turns a member that anchors its own container into an expandable container node", () => {
+    const out = buildStructureNodes([entries[0]], containers, new Set(["c1", "c2"]), {
+      c1: [{ instanceId: "m1", displayLabel: "Anchor", tier: 2, sectionContainerId: "c2" }],
+      c2: [{ instanceId: "m2", displayLabel: "Inner", tier: 2 }],
+    });
+    expect(out.map((n) => [n.id, n.parentId])).toEqual([["c1", null], ["c2", "c1"], ["c2:m2", "c2"]]);
+    expect(out[1]).toMatchObject({ kind: "container", recordId: "m1", label: "Anchor", detail: "chapter" });
   });
 });
