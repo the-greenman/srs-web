@@ -65,6 +65,9 @@ export interface SrsRepository {
   /** RFC-046 session actor for this handle's writes (engine stamps `createdBy`; never put in a payload). */
   set_actor(json: string): void;
   clear_actor(): void;
+  /** This handle's session actor's attention (srs-rust#1344): in memory, shared with every MCP session, read by `attention_list`. Needs an actor. */
+  set_attention(json: string): string;
+  clear_attention(): boolean;
   validate(): RepositoryValidationReport;
   // biome-ignore lint/suspicious/noExplicitAny: WASM returns `any`; unwrapped from RecordSummary[] ({ instanceId, displayLabel, record }) in listRecords() via normalizeRecordSummary()
   list_records(filter_json: string): any;
@@ -1462,6 +1465,31 @@ export interface ContainerOutline {
  */
 function wasm<T>(f: () => unknown): T {
   return f() as T;
+}
+
+/**
+ * Tell paired agents what the human is looking at (srs-rust#1344): their `attention_list` returns it.
+ * In memory only, never written to the corpus. False when the handle has no actor yet (no name given).
+ */
+export function setAttention(
+  repo: SrsRepository,
+  at: { containerId: string; recordId?: string }
+): boolean {
+  try {
+    repo.set_attention(JSON.stringify(at));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Clear the human's attention; false when there was none or the handle has no actor. */
+export function clearAttention(repo: SrsRepository): boolean {
+  try {
+    return repo.clear_attention();
+  } catch {
+    return false;
+  }
 }
 
 /** The container's derived outline (parent / hasChildren / run bounds / body entries). */

@@ -57,7 +57,10 @@
     addressState,
     offeredEditors = [],
     onOpenEditor,
+    onOpenArgument,
   }: EditorShellProps & {
+    /** Go > Argument map (lab, srs-web#845): map the container being read. */
+    onOpenArgument?: (containerId: string) => void;
     /** The editors App offers; the usable ones are listed in Go and suit a record of their entry type (srs-web#691). */
     offeredEditors?: OfferedEditor[];
     /** Open an editor, on one record when `instanceId` is given and the editor takes an address. */
@@ -163,6 +166,19 @@
       { shell, saving, dirty: documentDirty }
     ),
     openOnReadAction,
+    ...(onOpenArgument && where.containerId
+      ? [
+          {
+            id: "argument-map",
+            group: "go",
+            kind: "action",
+            label: "Argument map (lab)",
+            testid: "go-argument-map",
+            enabled: true,
+            run: () => onOpenArgument(where.containerId),
+          } satisfies ToolbarAction,
+        ]
+      : []),
   ]);
 </script>
 
