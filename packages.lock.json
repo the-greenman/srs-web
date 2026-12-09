@@ -83,9 +83,9 @@
   {
     "packageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
     "name": "website",
-    "version": "0.2.1",
+    "version": "0.6.0",
     "description": "Pages and a menu for a website.",
-    "url": "https://github.com/the-greenman/srs-web/releases/download/packages-website-0.2.1/website.srspkg",
-    "sha256": "999f4f3aea28a3b8c31f29ebd6c308d4ed29a9918a105a4d6e81db914b97a356"
+    "url": "https://github.com/the-greenman/srs-web/releases/download/packages-website-0.6.0/website.srspkg",
+    "sha256": "c4c4baf418d966da4ff69830be87e36c4132875981c1df1a485638f3c379bc92"
   }
 ]

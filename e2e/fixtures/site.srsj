@@ -298,6 +298,3860 @@
       "namespace": "com.mudemocracy",
       "version": 1
     },
+    "packages/website/.srs-import/import-records.json": {
+      "blueprints": [],
+      "fields": [
+        {
+          "conflictState": "clean",
+          "definitionId": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "guide_list_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_group",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "form_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "chart_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_layer",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "6072d204-c2c8-4f91-8409-5082ebb64740",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "chart_body",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "chart_title",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "665b06c3-e851-433f-b604-fe46edb56eef",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_meaning",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_question",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_to",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_examples",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_data",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "90448500-1363-4e52-8ac4-9a071485a770",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_title",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "chart_sources",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_from",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_now",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_who",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_layers",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_label",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_title",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "mark_key",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_body",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_kind",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "ef0a820d-a46a-429e-8076-9579e258bd43",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "moment_craft",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+          "definitionType": "field",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "score_lines",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        }
+      ],
+      "generatedAt": "2026-12-09T15:27:50.890042648+00:00",
+      "protocols": [],
+      "relationTypes": [
+        {
+          "conflictState": "clean",
+          "definitionId": "f4358083-6af0-4150-b087-b7990f1e958d",
+          "definitionType": "relation-type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "projects",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        }
+      ],
+      "skippedDefinitions": [
+        "themes/site-theme-cbd967a2.json"
+      ],
+      "types": [
+        {
+          "conflictState": "clean",
+          "definitionId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-section",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "058e5281-dc40-4ecd-bfe7-08edf650e4bd",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-prose",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "0b0f6a5f-0682-4552-9e84-36d9e24e54a6",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-decision-record-item",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "1b1a6be3-3ed1-4e5a-9163-dfa8e01806d4",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "guide-list",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "1c468ba3-3b54-430a-9128-2c4b9fc862ee",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "nav-item",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "1e5fbfea-7a89-49a0-af86-31134a090305",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-decision-record",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "21df1e65-f244-4c42-97ca-442360f5ba7e",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-quote",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "3751bf69-e00f-4e77-bbb2-fb7e3d3dfcf7",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-cta",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "4db1ede3-1690-4087-bcc6-4e0ecded3135",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-feature",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "52b0ae4d-5379-4b74-bb32-4a79e472ef2c",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "bio",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "5de26162-3fd5-4fc9-b32e-567db46bb552",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "64d1ed3b-6758-43e8-9356-142dc6c035ce",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-moment",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "6e1b9a5c-2f4d-4c8e-9a7b-3d5f1e2c4b6a",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "guide-section",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "704c2742-9b02-4d08-89c5-7fa1ffa85697",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-hero",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "754cfacb-4a66-456d-a1ac-f2675e04ec77",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "7f2c0b6d-3e5a-4d9f-8b1c-4e6a2f3d5c7b",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "explainer",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "8a3d1c7e-4f6b-4eaa-9c2d-5f7b3a4e6d8c",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "faq-group",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "9b4e2d8f-5a7c-4fbb-8d3e-6a8c4b5f7e9d",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "faq-item",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "a5c3e1f7-6b8d-4a0c-9e2f-7b9d5c6a8f0e",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "primary-cta",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "b6d4f2a8-7c9e-4b1d-8f3a-8c0e6d7b9a1f",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "action-card",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "c545ff41-6774-407b-97a2-ba5eaf6c7569",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-chart",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "c7e5a3b9-8d0f-4c2e-a14b-9d1f7e8c0b2a",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "hero",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "ead43ed4-de39-4439-b852-55346429128b",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "homepage-feature-group",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "eeca3b25-b436-4ded-ae02-e7fadab0921b",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "form",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-mark",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+          "definitionType": "type",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-mark",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 2
+        }
+      ],
+      "views": [
+        {
+          "conflictState": "clean",
+          "definitionId": "06d48f0a-db71-47f8-85a1-a10d95db5cb1",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-chart-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "0c6ebdfc-f660-4d82-bc50-581e5aefb2fb",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "feature-grid-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "1c522cde-99aa-47ff-a935-9c417b99ade1",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-moment-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "2c989e4a-abe3-40da-a429-3b9e28312984",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "feature-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "36a95874-d726-4e34-8a5a-f3712507908b",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "guide-section-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "489aa765-0df8-46ca-98d2-a043ba83bf53",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "form-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "5c63a9d8-49e2-4162-92e7-fadfa9ab3b21",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "faq-item-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "5eee2746-5c02-4ecd-a03e-e753cfaf0e85",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "hero-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "6ee29738-8c9b-49b5-80bf-fca3e7ad9bf4",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "decision-record-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "6fb50612-3aa7-4ef0-b6d4-c95abb1aa587",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "quote-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "8480c393-f233-4393-ad42-98475311cdbd",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "decision-record-item-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "84f5f085-8b83-4aee-83c9-50514be28aa0",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "primary-cta-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "8846a9ab-1617-48bb-8ca9-aff6c5aac54b",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "952cb650-3a7a-41a0-8d1e-4458b01ae681",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "explainer-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "9a5a0499-a013-4db2-91be-db74c90fa1cf",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "story-mark-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "9e1e00d0-10c6-4cab-a748-9d951d6047f4",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "guide-list-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "a0469295-3a87-4bb9-8ebb-12df3ce27013",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "cta-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "a91e7ae4-610f-4653-be3b-1cb751e30f2c",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "action-card-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "d3c7cafd-e002-4f7e-a1e8-98d13891be15",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "faq-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "f19f9400-8769-42c2-8d88-526703d4bdb1",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "page-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "f5cce8f7-a847-4397-93fc-d3a58883af2b",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "prose-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        },
+        {
+          "conflictState": "clean",
+          "definitionId": "f7d956ab-0744-4987-8622-1547a71be954",
+          "definitionType": "view",
+          "importedAt": "2026-12-09T15:27:50.890042648+00:00",
+          "mode": "upstream-tracked",
+          "name": "bio-view",
+          "namespace": "com.mudemocracy.website",
+          "sourcePackageId": "b3603f72-990a-408a-b6fc-28764ebabe78",
+          "sourcePackageName": "com.mudemocracy.website",
+          "sourcePackageVersion": "0.6.0",
+          "version": 1
+        }
+      ]
+    },
+    "packages/website/.srs-import/refs/fields/chartbody-6072d204.json": {
+      "aiGuidance": {
+        "purpose": ""
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The card's text (markdown).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "6072d204-c2c8-4f91-8409-5082ebb64740",
+      "name": "chart_body",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/chartkey-42e3ac09.json": {
+      "aiGuidance": {
+        "purpose": "The name of the chart in the site code, e.g. rooms-members."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which chart the card draws.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+      "name": "chart_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/chartsources-923c079d.json": {
+      "aiGuidance": {
+        "purpose": "Shown small under the chart."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The sources line under the chart.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+      "name": "chart_sources",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/charttitle-652fe949.json": {
+      "aiGuidance": {
+        "purpose": ""
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The card's heading.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+      "name": "chart_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/formkey-31f8450b.json": {
+      "aiGuidance": {
+        "purpose": "The form in the site code: contact (a message to the team) or subscribe (the mailing list). The page's route handles what the form sends."
+      },
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "Which form a form block shows.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+      "name": "form_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/guidelistkey-0dcdc6a3.json": {
+      "aiGuidance": {
+        "purpose": "The list in the site code: library (every guide, by guide number). The guides themselves come from the guide exports, never from this block."
+      },
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "Which list of guides a guide-list block shows.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+      "name": "guide_list_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/markexamples-7c6a47fc.json": {
+      "aiGuidance": {
+        "purpose": "One line of examples separated by semicolons."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Dated examples of the mark.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+      "name": "mark_examples",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/markgroup-21896632.json": {
+      "aiGuidance": {
+        "purpose": "Marks with the same group text are listed together under it."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The group heading a mark sits under in the list.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "21896632-9c9f-4d96-890e-c97cfab6741b",
+      "name": "mark_group",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/markkey-da819ebb.json": {
+      "aiGuidance": {
+        "purpose": "One of covenant, vote, officers, rules, procedure, record, accounts. The order of the marks is the order of their records on the page."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Stable key of one of the seven marks.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "mark_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/markmeaning-665b06c3.json": {
+      "aiGuidance": {
+        "purpose": "Plain words, from the member's side: what is true in a group that has this mark, and why it matters. Comes before the dated examples, which illustrate it."
+      },
+      "createdAt": "2026-11-08T22:00:00Z",
+      "description": "What the mark means for a member, in a sentence or two.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "665b06c3-e851-433f-b604-fe46edb56eef",
+      "name": "mark_meaning",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/marknow-9c3a7a84.json": {
+      "aiGuidance": {
+        "purpose": "A short phrase, shown as the mark fades, e.g. \"a mailing list, a login\"."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What has taken the mark's place today.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+      "name": "mark_now",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/markquestion-6aa2a4d5.json": {
+      "aiGuidance": {
+        "purpose": "First person, one sentence the reader can tick."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The self-check question for this mark.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+      "name": "mark_question",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/marktitle-c6d3b7ca.json": {
+      "aiGuidance": {
+        "purpose": "For example \"Accountable officers: chosen, and removable\"."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The mark, as a short name.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+      "name": "mark_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentbody-de5efeca.json": {
+      "aiGuidance": {
+        "purpose": "Paragraphs; a quotation as a > blockquote."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The moment's text (markdown).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+      "name": "moment_body",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentcraft-ef0a820d.json": {
+      "aiGuidance": {
+        "purpose": "Keys from the story-mark records: covenant, vote, officers, rules, procedure, record, accounts."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which of the seven marks this stop shows, by mark_key, comma-separated.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "ef0a820d-a46a-429e-8076-9579e258bd43",
+      "name": "moment_craft",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentdata-85079edd.json": {
+      "aiGuidance": {
+        "purpose": "Not copy. An event: {\"at\":[lon,lat],\"extra\":[[lon,lat]]}. A stop: {\"view\":\"name\",\"points\":[[\"place\",\"d\"]],\"arcs\":[[\"a\",\"b\"]],\"labels\":[\"place\"],\"mist\":true}. The site code holds the place gazetteer."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Map geometry for this moment, as JSON.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+      "name": "moment_data",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentfrom-989d0979.json": {
+      "aiGuidance": {
+        "purpose": "An integer as text, e.g. -508 or 1828. Events have one year; eras and stops a span."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The year the moment starts (negative for BC).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+      "name": "moment_from",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentkey-a5994ba9.json": {
+      "aiGuidance": {
+        "purpose": "A short slug such as athens-508 or stop-1633."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Stable key of a moment within its story block.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+      "name": "moment_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentkind-eed599bb.json": {
+      "aiGuidance": {
+        "purpose": "intro: the text shown for one view of the world map (nations or underneath). event: a dated pin on the world map before 1800. era: a caption shown while the map plays through a span of years. stop: one stop of the rooms map."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What kind of moment: intro, event, era or stop.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+      "name": "moment_kind",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentlabel-c2a4f8f4.json": {
+      "aiGuidance": {
+        "purpose": "Free text; the map shows it as written."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The date as shown: 508 BC, c.1300, 1415–1541.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+      "name": "moment_label",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentlayer-51f4cd66.json": {
+      "aiGuidance": {
+        "purpose": "nations is the big story of states; underneath the member-run organisations. Intros and eras belong to one view; an event may be on both."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which view of the world map shows this moment: nations, underneath or both.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+      "name": "moment_layer",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentlayers-ab2d3ef1.json": {
+      "aiGuidance": {
+        "purpose": "mode is d (members decide together), r (others decide for them), p (demanded), x (no say) or m (still being traced). Top layer last."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The decision layers at this stop, one per line: mode|name|note.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+      "name": "moment_layers",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momenttitle-90448500.json": {
+      "aiGuidance": {
+        "purpose": "A short phrase."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The moment's heading.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "90448500-1363-4e52-8ac4-9a071485a770",
+      "name": "moment_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentto-78e8762e.json": {
+      "aiGuidance": {
+        "purpose": "An integer as text. Empty for a single year."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The year a span ends.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+      "name": "moment_to",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/momentwho-a6e803ad.json": {
+      "aiGuidance": {
+        "purpose": "One or two sentences shown under the stop's text."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Who decided, at this stop.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+      "name": "moment_who",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/scorelines-f05261fc.json": {
+      "aiGuidance": {
+        "purpose": "Four lines, in that order. Only a marks block shown as a checklist uses them."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What the self-check says back, one line per band: all seven ticked, four to six, one to three, none.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+      "name": "score_lines",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/fields/storykey-02bf69ab.json": {
+      "aiGuidance": {
+        "purpose": "The name of the chapter engine in the site code. marks lists the seven marks (its items are story-mark records); world is the nations and underneath map (items: story-moment records); rooms is the stop-by-stop map (items: story-moment stops); charts is the last-sixty-years cards (items: story-chart records)."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which chapter of the story a story block shows: marks, world, rooms or charts.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+      "name": "story_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/relation-types/projects-f4358083.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/relation-type.json",
+      "category": "association",
+      "createdAt": "2026-09-14T17:08:39.751489496+00:00",
+      "description": "A homepage section presents a public-facing projection of the target supporting record. It may simplify language for readers but must preserve the target’s scope, counter-claims, and epistemic posture.",
+      "id": "f4358083-6af0-4150-b087-b7990f1e958d",
+      "key": "projects",
+      "label": "Projects",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/themes/site-theme-cbd967a2.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/theme.json",
+      "createdAt": "2026-11-02T12:00:37Z",
+      "description": "The muDemocracy site's look: its design tokens, served by the site at a stable path, so an editor canvas can draw blocks as the site does.",
+      "id": "cbd967a2-c7b9-47f9-9204-c6e41f6fbbb9",
+      "name": "site-theme",
+      "namespace": "com.mudemocracy.website",
+      "stylesheet": {
+        "mode": "remote",
+        "url": "https://mudemocracy.org/site-tokens.css"
+      },
+      "targets": [
+        "html"
+      ],
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/action-card-b6d4f2a8.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "A heading, two or three short lines, and an optional button. Relate it to a guide list with uses to show that list's items."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "One action card inside a primary call to action.",
+      "fieldOrder": [
+        "acf279b1-a2f2-4362-9379-603382eca6d5",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "ef744378-7c33-4361-bd16-5611ff219813",
+        "e8237a7c-f977-405a-9c57-fe216df24d48",
+        "3212e6db-310c-4b07-b490-d516d41c0567"
+      ],
+      "fields": [
+        {
+          "fieldId": "acf279b1-a2f2-4362-9379-603382eca6d5",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "ef744378-7c33-4361-bd16-5611ff219813",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "e8237a7c-f977-405a-9c57-fe216df24d48",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "3212e6db-310c-4b07-b490-d516d41c0567",
+          "order": 5,
+          "required": false
+        }
+      ],
+      "id": "b6d4f2a8-7c9e-4b1d-8f3a-8c0e6d7b9a1f",
+      "identityFieldId": "acf279b1-a2f2-4362-9379-603382eca6d5",
+      "name": "action-card",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/bio-52b0ae4d.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "createdAt": "2026-10-23T10:31:40.230394454+00:00",
+      "description": "A person on a page: photo, name, role and a line or two of bio. Consecutive bios render as one grid.",
+      "fields": [
+        {
+          "fieldId": "2446c2f7-38de-4ae4-858b-2bc13ba87493",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "b230d787-8023-4b57-85fe-30ecb3e955c1",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "7bc84f28-c758-4d7f-b91b-f4f01a5741e8",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "d2456270-f641-4177-ae67-6afa0bc13a2c",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "ad073964-6bb3-4564-a7ff-296950fb42dd",
+          "order": 5,
+          "required": false
+        }
+      ],
+      "id": "52b0ae4d-5379-4b74-bb32-4a79e472ef2c",
+      "name": "bio",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/explainer-7f2c0b6d.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a video explainer; its scenes live in the site code, named by explainer_key."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "A video explainer block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "097ca1d8-626c-4b6f-8adb-4d2391abe634"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "097ca1d8-626c-4b6f-8adb-4d2391abe634",
+          "order": 2,
+          "required": true
+        }
+      ],
+      "id": "7f2c0b6d-3e5a-4d9f-8b1c-4e6a2f3d5c7b",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "explainer",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/faq-group-8a3d1c7e.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Answer the questions readers actually ask, grouped by theme. Holds faq-item records with contains."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "A group of questions and answers under one heading.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": true
+        }
+      ],
+      "id": "8a3d1c7e-4f6b-4eaa-9c2d-5f7b3a4e6d8c",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "faq-group",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/faq-item-9b4e2d8f.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "One question in the reader's words, and a short answer."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "One question and its answer, inside an faq-group.",
+      "fieldOrder": [
+        "eb1af15a-28ac-4df4-ba73-8425039bfa24",
+        "87eef92c-b253-49fd-b4b4-8f705fefee40",
+        "7ec03889-d4fd-49ff-87ad-c5c2352ec033"
+      ],
+      "fields": [
+        {
+          "fieldId": "eb1af15a-28ac-4df4-ba73-8425039bfa24",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "87eef92c-b253-49fd-b4b4-8f705fefee40",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "7ec03889-d4fd-49ff-87ad-c5c2352ec033",
+          "order": 3,
+          "required": true
+        }
+      ],
+      "id": "9b4e2d8f-5a7c-4fbb-8d3e-6a8c4b5f7e9d",
+      "identityFieldId": "eb1af15a-28ac-4df4-ba73-8425039bfa24",
+      "name": "faq-item",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/form-eeca3b25.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a form; its fields and what it sends live in the site code, named by form_key. The words around it are other blocks."
+      },
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "A form block: one of the site's forms, named by form_key.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "31f8450b-86f1-4b60-a042-93bbd75af9d5"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+          "order": 2,
+          "required": true
+        }
+      ],
+      "id": "eeca3b25-b436-4ded-ae02-e7fadab0921b",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "form",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/guide-list-1b1a6be3.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a list of guides; which guides and their order live in the site code, named by guide_list_key. The heading and the note are the block's own words."
+      },
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "A guide-list block: a heading band, the list of guides the site code builds (named by guide_list_key), and an optional note under it.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": false
+        },
+        {
+          "fieldId": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+          "order": 3,
+          "required": true
+        }
+      ],
+      "id": "1b1a6be3-3ed1-4e5a-9163-dfa8e01806d4",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "guide-list",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/guide-section-6e1b9a5c.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Show a guide's opening or one of its sections on a page without copying it. Relate the block to the guide record with uses; set render_as. A heading here replaces the guide's heading on this page only."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "A block that shows a guide's record by reference: the words stay the guide's, edited in one place.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "366afa11-15d4-4a10-8336-64033dbba6a0",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "85cbe666-a1d5-46d6-b6d8-c06c1263f029"
+      ],
+      "fields": [
+        {
+          "fieldId": "366afa11-15d4-4a10-8336-64033dbba6a0",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 2,
+          "required": false
+        },
+        {
+          "fieldId": "85cbe666-a1d5-46d6-b6d8-c06c1263f029",
+          "order": 3,
+          "required": false
+        }
+      ],
+      "id": "6e1b9a5c-2f4d-4c8e-9a7b-3d5f1e2c4b6a",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "guide-section",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/hero-c7e5a3b9.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Open the page: a headline that lands the proposition, a kicker that turns it toward the reader, and a few sentences of support."
+      },
+      "createdAt": "2026-10-19T11:52:33Z",
+      "description": "A page opening: eyebrow, headline, a kicker under it, and supporting copy.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "7be1eac3-08be-408b-ac66-74baaac076a0",
+        "3c11109b-37b1-42f6-9ec6-81dd876c2748",
+        "43d00955-41e2-4f15-9dfe-06e4d22d64b5",
+        "204f2ac9-1563-4a52-a516-6ed9666e3193",
+        "6b684bcb-6551-4640-989e-0f797a70a073"
+      ],
+      "fields": [
+        {
+          "fieldId": "7be1eac3-08be-408b-ac66-74baaac076a0",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "3c11109b-37b1-42f6-9ec6-81dd876c2748",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "43d00955-41e2-4f15-9dfe-06e4d22d64b5",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "204f2ac9-1563-4a52-a516-6ed9666e3193",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 5,
+          "required": false
+        }
+      ],
+      "id": "c7e5a3b9-8d0f-4c2e-a14b-9d1f7e8c0b2a",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "hero",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-5de26162.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Model the homepage as an argument-led public document. Move a reader from distant concern to one immediate, credible action. Preserve momentum and proof density: no more than one abstract move before something concrete."
+      },
+      "createdAt": "2026-09-14T17:08:18.395189044+00:00",
+      "description": "Root record for an editable homepage composition.",
+      "fieldOrder": [
+        "b8d5620d-9284-46f4-a1b3-a5c97c6b14cb",
+        "ea10cb6a-7a33-4b95-a13f-db8304e1a125",
+        "771554ab-2578-453e-8342-ed3f736b4239",
+        "d326cf4a-fcfe-4ca4-b676-740a6e23c2cf",
+        "bcd90b37-3d90-49ae-bb03-72f301072116"
+      ],
+      "fields": [
+        {
+          "fieldId": "b8d5620d-9284-46f4-a1b3-a5c97c6b14cb",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "ea10cb6a-7a33-4b95-a13f-db8304e1a125",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "771554ab-2578-453e-8342-ed3f736b4239",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "d326cf4a-fcfe-4ca4-b676-740a6e23c2cf",
+          "order": 4,
+          "required": true
+        },
+        {
+          "fieldId": "bcd90b37-3d90-49ae-bb03-72f301072116",
+          "order": 5,
+          "required": true
+        }
+      ],
+      "id": "5de26162-3fd5-4fc9-b32e-567db46bb552",
+      "identityFieldId": "b8d5620d-9284-46f4-a1b3-a5c97c6b14cb",
+      "name": "homepage",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-cta-3751bf69.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Name one smallest next action. Remove needless permission, platform, and expertise barriers so beginning feels lighter than not beginning."
+      },
+      "createdAt": "2026-09-14T17:08:19.020149359+00:00",
+      "description": "The final lowest-friction action block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "e8237a7c-f977-405a-9c57-fe216df24d48",
+        "3212e6db-310c-4b07-b490-d516d41c0567"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "e8237a7c-f977-405a-9c57-fe216df24d48",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "3212e6db-310c-4b07-b490-d516d41c0567",
+          "order": 4,
+          "required": true
+        }
+      ],
+      "id": "3751bf69-e00f-4e77-bbb2-fb7e3d3dfcf7",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-cta",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-decision-record-1e5fbfea.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Show a real, bounded decision rather than a transcript or generic template. The example proves practice can be concrete; it must not claim that recording alone makes power democratic."
+      },
+      "createdAt": "2026-09-14T17:08:18.812319512+00:00",
+      "description": "A worked decision-record proof block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "85cbe666-a1d5-46d6-b6d8-c06c1263f029"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "85cbe666-a1d5-46d6-b6d8-c06c1263f029",
+          "order": 2,
+          "required": true
+        }
+      ],
+      "id": "1e5fbfea-7a89-49a0-af86-31134a090305",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-decision-record",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-decision-record-item-0b0f6a5f.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Keep question and answer intelligible in isolation. Record a decision, reason, alternative, or return condition without turning the example into narrative minutes."
+      },
+      "createdAt": "2026-09-14T17:08:18.885911886+00:00",
+      "description": "One question and answer inside a worked decision record.",
+      "fieldOrder": [
+        "ce797d19-0d62-4d25-9461-2070d87869a0",
+        "bee790d9-28e6-4e9f-9011-38b5109dabbf",
+        "fa597040-9e48-4e1a-9588-2667bea70f78"
+      ],
+      "fields": [
+        {
+          "fieldId": "ce797d19-0d62-4d25-9461-2070d87869a0",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "bee790d9-28e6-4e9f-9011-38b5109dabbf",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "fa597040-9e48-4e1a-9588-2667bea70f78",
+          "order": 3,
+          "required": true
+        }
+      ],
+      "id": "0b0f6a5f-0682-4552-9e84-36d9e24e54a6",
+      "identityFieldId": "ce797d19-0d62-4d25-9461-2070d87869a0",
+      "name": "homepage-decision-record-item",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-feature-4db1ede3.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Present one learning path or practical destination. Be specific about what it helps a group do next and keep the promise proportionate."
+      },
+      "createdAt": "2026-09-14T17:08:18.742502845+00:00",
+      "description": "One linked practical learning card.",
+      "fieldOrder": [
+        "bd4f93be-1093-4aae-9575-ba552d291276",
+        "9e8c3227-4d7b-405e-b048-e88696352970",
+        "28e727e2-8f79-4eaa-9514-60e6f5825f9c",
+        "3cf91740-38ba-40de-bb06-af3ce1124e69"
+      ],
+      "fields": [
+        {
+          "fieldId": "bd4f93be-1093-4aae-9575-ba552d291276",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "9e8c3227-4d7b-405e-b048-e88696352970",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "28e727e2-8f79-4eaa-9514-60e6f5825f9c",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "3cf91740-38ba-40de-bb06-af3ce1124e69",
+          "order": 4,
+          "required": true
+        }
+      ],
+      "id": "4db1ede3-1690-4087-bcc6-4e0ecded3135",
+      "identityFieldId": "bd4f93be-1093-4aae-9575-ba552d291276",
+      "name": "homepage-feature",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-feature-group-ead43ed4.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Show a concrete, progressive route that is usable without software, special permission, or prior expertise."
+      },
+      "createdAt": "2026-09-14T17:08:18.674337278+00:00",
+      "description": "A grouped set of practical next steps.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "bbe8f46a-4390-46b2-b0db-49c7bd75b207"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "bbe8f46a-4390-46b2-b0db-49c7bd75b207",
+          "order": 2,
+          "required": false
+        }
+      ],
+      "id": "ead43ed4-de39-4439-b852-55346429128b",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-feature-group",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-hero-704c2742.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Arrest attention with one proposition. Do not explain everything here. Resolve strange language immediately below the headline and do not presume a formal group."
+      },
+      "createdAt": "2026-09-14T17:08:18.538583547+00:00",
+      "description": "A homepage opening block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "7be1eac3-08be-408b-ac66-74baaac076a0",
+        "3c11109b-37b1-42f6-9ec6-81dd876c2748",
+        "204f2ac9-1563-4a52-a516-6ed9666e3193"
+      ],
+      "fields": [
+        {
+          "fieldId": "7be1eac3-08be-408b-ac66-74baaac076a0",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "3c11109b-37b1-42f6-9ec6-81dd876c2748",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "204f2ac9-1563-4a52-a516-6ed9666e3193",
+          "order": 3,
+          "required": true
+        }
+      ],
+      "id": "704c2742-9b02-4d08-89c5-7fa1ffa85697",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-hero",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-prose-058e5281.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Make one rhetorical move at a time. Pair social diagnosis with a concrete consequence or route. Do not imply that records, transparency, or participation automatically create legitimacy."
+      },
+      "createdAt": "2026-09-14T17:08:18.606397603+00:00",
+      "description": "An argument or explanatory prose block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "befb5992-70a7-4957-8b65-1d66cd13533b"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 3,
+          "required": false
+        }
+      ],
+      "id": "058e5281-dc40-4ecd-bfe7-08edf650e4bd",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-prose",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-quote-21df1e65.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Use a verified quotation to illuminate a point already made by the argument. Never use it as a substitute for evidence."
+      },
+      "createdAt": "2026-09-14T17:08:18.953661197+00:00",
+      "description": "An optional attributed quotation block.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "92adcada-f75e-41b1-856e-31ca2e21033a",
+        "f3445277-2e20-41d8-8785-a963edbc28d7"
+      ],
+      "fields": [
+        {
+          "fieldId": "92adcada-f75e-41b1-856e-31ca2e21033a",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "f3445277-2e20-41d8-8785-a963edbc28d7",
+          "order": 2,
+          "required": false
+        }
+      ],
+      "id": "21df1e65-f244-4c42-97ca-442360f5ba7e",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-quote",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/homepage-section-03de48d7.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Every section has one reader-state change and one editorial job. Preserve the page argument without duplicating it. Do not introduce unsupported claims, hide disagreement, or confuse editorial objective with public copy."
+      },
+      "createdAt": "2026-09-14T17:08:18.468152225+00:00",
+      "description": "Shared editorial metadata for every renderable homepage block.",
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682"
+      ],
+      "fields": [
+        {
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "required": true
+        },
+        {
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "required": false
+        }
+      ],
+      "id": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "homepage-section",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/nav-item-1c468ba3.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "createdAt": "2026-11-04T09:12:34.345428784+00:00",
+      "description": "One item in the site menu: a label and where it goes. It points at a muSrs page by a `uses` relation to the page record (its address follows page_key), or at a code route by nav_href. An item with neither is a dropdown heading. The menu is the container tagged site-menu; depth 0 is the bar, depth 1 a dropdown entry.",
+      "fields": [
+        {
+          "fieldId": "8ca79f48-d672-484c-9778-5eb3eebba99a",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "1fc35cad-961d-4219-829b-718a159faede",
+          "order": 2,
+          "required": false
+        }
+      ],
+      "id": "1c468ba3-3b54-430a-9128-2c4b9fc862ee",
+      "name": "nav-item",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/primary-cta-a5c3e1f7.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Name the next step and make it feel small: a heading, a one-line lede, and action cards (contains). A card can show a guide's list by reference (uses)."
+      },
+      "createdAt": "2026-10-19T11:31:30Z",
+      "description": "A call to action with a lede and up to three action cards.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "befb5992-70a7-4957-8b65-1d66cd13533b"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 3,
+          "required": false
+        }
+      ],
+      "id": "a5c3e1f7-6b8d-4a0c-9e2f-7b9d5c6a8f0e",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "primary-cta",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/story-754cfacb.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a chapter of the story. Its items (story-mark, story-moment or story-chart records it contains) carry every word the reader sees; the site code draws them. presentation applies to world (nations or underneath: one view, no toggle; empty shows both with a toggle) and to marks: list (the seven marks with examples), fading (what replaced each) or checklist (the self-check, with score_lines). callout is the small sourcing note under the piece."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One chapter of the small democracy story: an interactive piece whose words are its item records and whose engine is site code, named by story_key.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+        "6b684bcb-6551-4640-989e-0f797a70a073",
+        "befb5992-70a7-4957-8b65-1d66cd13533b",
+        "f05261fc-b5ff-41d9-89e6-e04de1339985"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": false
+        },
+        {
+          "fieldId": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+          "order": 6,
+          "required": false
+        }
+      ],
+      "id": "754cfacb-4a66-456d-a1ac-f2675e04ec77",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "story",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/story-chart-c545ff41.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "The numbers are in the site code; the words are here."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One card of the last-sixty-years chapter: a heading, its text, a chart drawn by the site code, and the sources.",
+      "fieldOrder": [
+        "42e3ac09-5565-40d7-999d-2cbeba490a78",
+        "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+        "6072d204-c2c8-4f91-8409-5082ebb64740",
+        "923c079d-71c0-4e2d-86ca-8cb3c6a8a515"
+      ],
+      "fields": [
+        {
+          "fieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "6072d204-c2c8-4f91-8409-5082ebb64740",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+          "order": 4,
+          "required": false
+        }
+      ],
+      "id": "c545ff41-6774-407b-97a2-ba5eaf6c7569",
+      "identityFieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+      "name": "story-chart",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/story-mark-ef849694-v2.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "One of the seven marks of a group that governs itself. mark_title names it; mark_meaning says what it means for a member; mark_examples are dated examples, each saying what happened and what it shows. The same records feed the list, the fading box, the self-check and the rooms map's craft strip, so edit the words once. The order of the marks is their order on the page; it starts with writing decisions down."
+      },
+      "createdAt": "2026-11-08T22:00:00Z",
+      "description": "One of the seven marks of a group that governs itself, with its examples, what replaced it, and its self-check question.",
+      "fieldOrder": [
+        "da819ebb-d2ad-4550-9891-a04b25c2da10",
+        "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+        "665b06c3-e851-433f-b604-fe46edb56eef",
+        "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+        "21896632-9c9f-4d96-890e-c97cfab6741b",
+        "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+        "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf"
+      ],
+      "fields": [
+        {
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "665b06c3-e851-433f-b604-fe46edb56eef",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 6,
+          "required": false
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 7,
+          "required": false
+        }
+      ],
+      "id": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+      "identityFieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "story-mark",
+      "namespace": "com.mudemocracy.website",
+      "version": 2
+    },
+    "packages/website/.srs-import/refs/types/story-mark-ef849694.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "The seven marks are one vocabulary used by every chapter: the list, the fading box, the checklist and the rooms map's craft strip. Edit the words here once."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One of the seven marks of a group that governs itself, with its examples, what replaced it, and its self-check question.",
+      "fieldOrder": [
+        "da819ebb-d2ad-4550-9891-a04b25c2da10",
+        "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+        "21896632-9c9f-4d96-890e-c97cfab6741b",
+        "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+        "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+        "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf"
+      ],
+      "fields": [
+        {
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 6,
+          "required": false
+        }
+      ],
+      "id": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+      "identityFieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "story-mark",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/types/story-moment-64d1ed3b.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Write the moment in the reader's words. Every field but moment_data is copy; moment_data is geometry for the site code."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One moment of the story maps: an intro, a dated event, an era caption or a stop on the rooms map.",
+      "fieldOrder": [
+        "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+        "eed599bb-c0da-4836-923b-2d12e3bbf731",
+        "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+        "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+        "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+        "90448500-1363-4e52-8ac4-9a071485a770",
+        "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+        "51f4cd66-63c7-4eaf-9be0-99585843c408",
+        "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+        "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+        "ef0a820d-a46a-429e-8076-9579e258bd43",
+        "85079edd-1f4e-42f4-b199-1f8a25c9c8df"
+      ],
+      "fields": [
+        {
+          "fieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "90448500-1363-4e52-8ac4-9a071485a770",
+          "order": 6,
+          "required": true
+        },
+        {
+          "fieldId": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+          "order": 7,
+          "required": false
+        },
+        {
+          "fieldId": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+          "order": 8,
+          "required": false
+        },
+        {
+          "fieldId": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+          "order": 9,
+          "required": false
+        },
+        {
+          "fieldId": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+          "order": 10,
+          "required": false
+        },
+        {
+          "fieldId": "ef0a820d-a46a-429e-8076-9579e258bd43",
+          "order": 11,
+          "required": false
+        },
+        {
+          "fieldId": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+          "order": 12,
+          "required": false
+        }
+      ],
+      "id": "64d1ed3b-6758-43e8-9356-142dc6c035ce",
+      "identityFieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+      "name": "story-moment",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/action-card-view-a91e7ae4.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component PrimaryCta card. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/action-card"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "One card inside a primary call to action.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "ef744378-7c33-4361-bd16-5611ff219813",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "e8237a7c-f977-405a-9c57-fe216df24d48",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "3212e6db-310c-4b07-b490-d516d41c0567",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "acf279b1-a2f2-4362-9379-603382eca6d5",
+          "order": 4,
+          "visible": false
+        }
+      ],
+      "id": "a91e7ae4-610f-4653-be3b-1cb751e30f2c",
+      "name": "action-card-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/bio-view-f7d956ab.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component BioCard. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/bio"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A person's bio, drawn by BioCard (consecutive bios form one grid).",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "b230d787-8023-4b57-85fe-30ecb3e955c1",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "7bc84f28-c758-4d7f-b91b-f4f01a5741e8",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "d2456270-f641-4177-ae67-6afa0bc13a2c",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "ad073964-6bb3-4564-a7ff-296950fb42dd",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "2446c2f7-38de-4ae4-858b-2bc13ba87493",
+          "order": 4,
+          "visible": false
+        }
+      ],
+      "id": "f7d956ab-0744-4987-8622-1547a71be954",
+      "name": "bio-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/cta-view-a0469295.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component CtaBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-cta"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A call to action, drawn by CtaBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "e8237a7c-f977-405a-9c57-fe216df24d48",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "3212e6db-310c-4b07-b490-d516d41c0567",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 8,
+          "visible": false
+        }
+      ],
+      "id": "a0469295-3a87-4bb9-8ebb-12df3ce27013",
+      "name": "cta-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/decision-record-item-view-8480c393.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component DecisionRecordCard row. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-decision-record-item"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "One question and answer of a worked decision record.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "bee790d9-28e6-4e9f-9011-38b5109dabbf",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "fa597040-9e48-4e1a-9588-2667bea70f78",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "ce797d19-0d62-4d25-9461-2070d87869a0",
+          "order": 2,
+          "visible": false
+        }
+      ],
+      "id": "8480c393-f233-4393-ad42-98475311cdbd",
+      "name": "decision-record-item-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/decision-record-view-6ee29738.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component RecordDeck / DecisionRecordCard. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-decision-record"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A worked decision record, drawn as a card or in a deck.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "85cbe666-a1d5-46d6-b6d8-c06c1263f029",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "6ee29738-8c9b-49b5-80bf-fca3e7ad9bf4",
+      "name": "decision-record-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/explainer-view-952cb650.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Explainer. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/explainer"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A motion explainer named by its key, drawn by Explainer.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": false
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "097ca1d8-626c-4b6f-8adb-4d2391abe634",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "952cb650-3a7a-41a0-8d1e-4458b01ae681",
+      "name": "explainer-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/faq-item-view-5c63a9d8.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Faq item. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/faq-item"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "One question and answer.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "87eef92c-b253-49fd-b4b4-8f705fefee40",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "7ec03889-d4fd-49ff-87ad-c5c2352ec033",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "eb1af15a-28ac-4df4-ba73-8425039bfa24",
+          "order": 2,
+          "visible": false
+        }
+      ],
+      "id": "5c63a9d8-49e2-4162-92e7-fadfa9ab3b21",
+      "name": "faq-item-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/faq-view-d3c7cafd.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Faq. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/faq-group"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A group of questions, drawn by Faq (consecutive groups form one FAQ).",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        }
+      ],
+      "id": "d3c7cafd-e002-4f7e-a1e8-98d13891be15",
+      "name": "faq-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/feature-grid-view-0c6ebdfc.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component FeatureGridBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-feature-group"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A group of features, drawn by FeatureGridBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "bbe8f46a-4390-46b2-b0db-49c7bd75b207",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "0c6ebdfc-f660-4d82-bc50-581e5aefb2fb",
+      "name": "feature-grid-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/feature-view-2c989e4a.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component FeatureGridBlock item. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-feature"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "One feature inside a feature group.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "9e8c3227-4d7b-405e-b048-e88696352970",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "28e727e2-8f79-4eaa-9514-60e6f5825f9c",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "3cf91740-38ba-40de-bb06-af3ce1124e69",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "bd4f93be-1093-4aae-9575-ba552d291276",
+          "order": 3,
+          "visible": false
+        }
+      ],
+      "id": "2c989e4a-abe3-40da-a429-3b9e28312984",
+      "name": "feature-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/form-view-489aa765.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component FormBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/form"
+      ],
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "A form named by its key, drawn by FormBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": false
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "489aa765-0df8-46ca-98d2-a043ba83bf53",
+      "name": "form-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/guide-list-view-9e1e00d0.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component GuideListBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/guide-list"
+      ],
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "A list of guides named by its key, under a heading band, drawn by GuideListBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 6,
+          "visible": true
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+          "order": 7,
+          "visible": false
+        }
+      ],
+      "id": "9e1e00d0-10c6-4cab-a748-9d951d6047f4",
+      "name": "guide-list-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/guide-section-view-36a95874.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component GuideRenderer. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/guide-section"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A guide's section shown by reference, drawn by GuideRenderer.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "85cbe666-a1d5-46d6-b6d8-c06c1263f029",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "366afa11-15d4-4a10-8336-64033dbba6a0",
+          "order": 7,
+          "visible": false
+        }
+      ],
+      "id": "36a95874-d726-4e34-8a5a-f3712507908b",
+      "name": "guide-section-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/hero-view-5eee2746.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Hero. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/hero",
+        "com.mudemocracy.website/homepage-hero"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A page opening, drawn by the site's Hero component.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "7be1eac3-08be-408b-ac66-74baaac076a0",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "3c11109b-37b1-42f6-9ec6-81dd876c2748",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "43d00955-41e2-4f15-9dfe-06e4d22d64b5",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "204f2ac9-1563-4a52-a516-6ed9666e3193",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 8,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 9,
+          "visible": false
+        }
+      ],
+      "id": "5eee2746-5c02-4ecd-a03e-e753cfaf0e85",
+      "name": "hero-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/page-view-f19f9400.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component the page shell (title, meta description). Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A page: its title and meta description are shown; its brief stays in the editor.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "ea10cb6a-7a33-4b95-a13f-db8304e1a125",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "771554ab-2578-453e-8342-ed3f736b4239",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "b8d5620d-9284-46f4-a1b3-a5c97c6b14cb",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "d326cf4a-fcfe-4ca4-b676-740a6e23c2cf",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "bcd90b37-3d90-49ae-bb03-72f301072116",
+          "order": 4,
+          "visible": false
+        }
+      ],
+      "id": "f19f9400-8769-42c2-8d88-526703d4bdb1",
+      "name": "page-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/primary-cta-view-84f5f085.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component PrimaryCta. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/primary-cta"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "The primary call to action with its cards, drawn by PrimaryCta.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 7,
+          "visible": false
+        }
+      ],
+      "id": "84f5f085-8b83-4aee-83c9-50514be28aa0",
+      "name": "primary-cta-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/prose-view-f5cce8f7.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component ProseBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-prose"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A prose section, drawn by ProseBlock (or an essay column on an essay page).",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 7,
+          "visible": false
+        }
+      ],
+      "id": "f5cce8f7-a847-4397-93fc-d3a58883af2b",
+      "name": "prose-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/quote-view-6fb50612.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component QuoteBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/homepage-quote"
+      ],
+      "createdAt": "2026-11-02T12:00:20Z",
+      "description": "A quotation on a dark band, drawn by QuoteBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "92adcada-f75e-41b1-856e-31ca2e21033a",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "f3445277-2e20-41d8-8785-a963edbc28d7",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "6fb50612-3aa7-4ef0-b6d4-c95abb1aa587",
+      "name": "quote-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/story-chart-view-06d48f0a.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-chart"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One chart card.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "6072d204-c2c8-4f91-8409-5082ebb64740",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+          "order": 3,
+          "visible": false
+        }
+      ],
+      "id": "06d48f0a-db71-47f8-85a1-a10d95db5cb1",
+      "name": "story-chart-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/story-mark-view-9a5a0499.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-mark"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One of the seven marks.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "665b06c3-e851-433f-b604-fe46edb56eef",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 4,
+          "visible": true
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 5,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "9a5a0499-a013-4db2-91be-db74c90fa1cf",
+      "name": "story-mark-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/story-moment-view-1c522cde.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-moment"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One moment of a story map.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "90448500-1363-4e52-8ac4-9a071485a770",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "fieldId": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+          "order": 4,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+          "order": 8,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+          "order": 9,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "ef0a820d-a46a-429e-8076-9579e258bd43",
+          "order": 10,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+          "order": 11,
+          "visible": false
+        }
+      ],
+      "id": "1c522cde-99aa-47ff-a935-9c417b99ade1",
+      "name": "story-moment-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/.srs-import/refs/views/story-view-8846a9ab.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "A chapter of the story, drawn by Story from its story_key.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 8,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 9,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 10,
+          "visible": false
+        }
+      ],
+      "id": "8846a9ab-1617-48bb-8ca9-aff6c5aac54b",
+      "name": "story-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/blueprints/homepage-3c9069fa.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/blueprint.json",
       "aiGuidance": {
@@ -633,6 +4487,66 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/fields/chartbody-6072d204.json": {
+      "aiGuidance": {
+        "purpose": ""
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The card's text (markdown).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "6072d204-c2c8-4f91-8409-5082ebb64740",
+      "name": "chart_body",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/chartkey-42e3ac09.json": {
+      "aiGuidance": {
+        "purpose": "The name of the chart in the site code, e.g. rooms-members."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which chart the card draws.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+      "name": "chart_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/chartsources-923c079d.json": {
+      "aiGuidance": {
+        "purpose": "Shown small under the chart."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The sources line under the chart.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+      "name": "chart_sources",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/charttitle-652fe949.json": {
+      "aiGuidance": {
+        "purpose": ""
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The card's heading.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+      "name": "chart_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/fields/destinationhref-3cf91740.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/field.json",
       "aiGuidance": {
@@ -809,6 +4723,36 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/fields/formkey-31f8450b.json": {
+      "aiGuidance": {
+        "purpose": "The form in the site code: contact (a message to the team) or subscribe (the mailing list). The page's route handles what the form sends."
+      },
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "Which form a form block shows.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+      "name": "form_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/guidelistkey-0dcdc6a3.json": {
+      "aiGuidance": {
+        "purpose": "The list in the site code: library (every guide, by guide number). The guides themselves come from the guide exports, never from this block."
+      },
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "Which list of guides a guide-list block shows.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+      "name": "guide_list_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/fields/headline-3c11109b.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/field.json",
       "aiGuidance": {
@@ -841,6 +4785,111 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/fields/markexamples-7c6a47fc.json": {
+      "aiGuidance": {
+        "purpose": "One line of examples separated by semicolons."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Dated examples of the mark.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+      "name": "mark_examples",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/markgroup-21896632.json": {
+      "aiGuidance": {
+        "purpose": "Marks with the same group text are listed together under it."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The group heading a mark sits under in the list.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "21896632-9c9f-4d96-890e-c97cfab6741b",
+      "name": "mark_group",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/markkey-da819ebb.json": {
+      "aiGuidance": {
+        "purpose": "One of covenant, vote, officers, rules, procedure, record, accounts. The order of the marks is the order of their records on the page."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Stable key of one of the seven marks.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "mark_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/markmeaning-665b06c3.json": {
+      "aiGuidance": {
+        "purpose": "Plain words, from the member's side: what is true in a group that has this mark, and why it matters. Comes before the dated examples, which illustrate it."
+      },
+      "createdAt": "2026-11-08T22:00:00Z",
+      "description": "What the mark means for a member, in a sentence or two.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "665b06c3-e851-433f-b604-fe46edb56eef",
+      "name": "mark_meaning",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/marknow-9c3a7a84.json": {
+      "aiGuidance": {
+        "purpose": "A short phrase, shown as the mark fades, e.g. \"a mailing list, a login\"."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What has taken the mark's place today.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+      "name": "mark_now",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/markquestion-6aa2a4d5.json": {
+      "aiGuidance": {
+        "purpose": "First person, one sentence the reader can tick."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The self-check question for this mark.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+      "name": "mark_question",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/marktitle-c6d3b7ca.json": {
+      "aiGuidance": {
+        "purpose": "For example \"Accountable officers: chosen, and removable\"."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The mark, as a short name.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+      "name": "mark_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/fields/metaobjective-9772acd5.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/field.json",
       "aiGuidance": {
@@ -854,6 +4903,186 @@
       },
       "id": "9772acd5-c431-4dec-a71f-531295d084d7",
       "name": "meta_objective",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentbody-de5efeca.json": {
+      "aiGuidance": {
+        "purpose": "Paragraphs; a quotation as a > blockquote."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The moment's text (markdown).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+      "name": "moment_body",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentcraft-ef0a820d.json": {
+      "aiGuidance": {
+        "purpose": "Keys from the story-mark records: covenant, vote, officers, rules, procedure, record, accounts."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which of the seven marks this stop shows, by mark_key, comma-separated.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "ef0a820d-a46a-429e-8076-9579e258bd43",
+      "name": "moment_craft",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentdata-85079edd.json": {
+      "aiGuidance": {
+        "purpose": "Not copy. An event: {\"at\":[lon,lat],\"extra\":[[lon,lat]]}. A stop: {\"view\":\"name\",\"points\":[[\"place\",\"d\"]],\"arcs\":[[\"a\",\"b\"]],\"labels\":[\"place\"],\"mist\":true}. The site code holds the place gazetteer."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Map geometry for this moment, as JSON.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+      "name": "moment_data",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentfrom-989d0979.json": {
+      "aiGuidance": {
+        "purpose": "An integer as text, e.g. -508 or 1828. Events have one year; eras and stops a span."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The year the moment starts (negative for BC).",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+      "name": "moment_from",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentkey-a5994ba9.json": {
+      "aiGuidance": {
+        "purpose": "A short slug such as athens-508 or stop-1633."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Stable key of a moment within its story block.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+      "name": "moment_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentkind-eed599bb.json": {
+      "aiGuidance": {
+        "purpose": "intro: the text shown for one view of the world map (nations or underneath). event: a dated pin on the world map before 1800. era: a caption shown while the map plays through a span of years. stop: one stop of the rooms map."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What kind of moment: intro, event, era or stop.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+      "name": "moment_kind",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentlabel-c2a4f8f4.json": {
+      "aiGuidance": {
+        "purpose": "Free text; the map shows it as written."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The date as shown: 508 BC, c.1300, 1415–1541.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+      "name": "moment_label",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentlayer-51f4cd66.json": {
+      "aiGuidance": {
+        "purpose": "nations is the big story of states; underneath the member-run organisations. Intros and eras belong to one view; an event may be on both."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which view of the world map shows this moment: nations, underneath or both.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+      "name": "moment_layer",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentlayers-ab2d3ef1.json": {
+      "aiGuidance": {
+        "purpose": "mode is d (members decide together), r (others decide for them), p (demanded), x (no say) or m (still being traced). Top layer last."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The decision layers at this stop, one per line: mode|name|note.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+      "name": "moment_layers",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momenttitle-90448500.json": {
+      "aiGuidance": {
+        "purpose": "A short phrase."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The moment's heading.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "90448500-1363-4e52-8ac4-9a071485a770",
+      "name": "moment_title",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentto-78e8762e.json": {
+      "aiGuidance": {
+        "purpose": "An integer as text. Empty for a single year."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "The year a span ends.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+      "name": "moment_to",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/momentwho-a6e803ad.json": {
+      "aiGuidance": {
+        "purpose": "One or two sentences shown under the stop's text."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Who decided, at this stop.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+      "name": "moment_who",
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
@@ -1081,6 +5310,21 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/fields/scorelines-f05261fc.json": {
+      "aiGuidance": {
+        "purpose": "Four lines, in that order. Only a marks block shown as a checklist uses them."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "What the self-check says back, one line per band: all seven ticked, four to six, one to three, none.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "markdown"
+      },
+      "id": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+      "name": "score_lines",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/fields/sectionaudience-2bf57b24.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/field.json",
       "aiGuidance": {
@@ -1142,6 +5386,21 @@
       },
       "id": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
       "name": "section_key",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/fields/storykey-02bf69ab.json": {
+      "aiGuidance": {
+        "purpose": "The name of the chapter engine in the site code. marks lists the seven marks (its items are story-mark records); world is the nations and underneath map (items: story-moment records); rooms is the stop-by-stop map (items: story-moment stops); charts is the last-sixty-years cards (items: story-chart records)."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "Which chapter of the story a story block shows: marks, world, rooms or charts.",
+      "fieldType": {
+        "datatype": "string",
+        "format": "plain"
+      },
+      "id": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+      "name": "story_key",
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
@@ -1232,7 +5491,34 @@
         "fields/faqitemkey-eb1af15a.json",
         "fields/cardlines-ef744378.json",
         "fields/quoteattribution-f3445277.json",
-        "fields/recordanswer-fa597040.json"
+        "fields/recordanswer-fa597040.json",
+        "fields/storykey-02bf69ab.json",
+        "fields/guidelistkey-0dcdc6a3.json",
+        "fields/markgroup-21896632.json",
+        "fields/formkey-31f8450b.json",
+        "fields/chartkey-42e3ac09.json",
+        "fields/momentlayer-51f4cd66.json",
+        "fields/chartbody-6072d204.json",
+        "fields/charttitle-652fe949.json",
+        "fields/markmeaning-665b06c3.json",
+        "fields/markquestion-6aa2a4d5.json",
+        "fields/momentto-78e8762e.json",
+        "fields/markexamples-7c6a47fc.json",
+        "fields/momentdata-85079edd.json",
+        "fields/momenttitle-90448500.json",
+        "fields/chartsources-923c079d.json",
+        "fields/momentfrom-989d0979.json",
+        "fields/marknow-9c3a7a84.json",
+        "fields/momentkey-a5994ba9.json",
+        "fields/momentwho-a6e803ad.json",
+        "fields/momentlayers-ab2d3ef1.json",
+        "fields/momentlabel-c2a4f8f4.json",
+        "fields/marktitle-c6d3b7ca.json",
+        "fields/markkey-da819ebb.json",
+        "fields/momentbody-de5efeca.json",
+        "fields/momentkind-eed599bb.json",
+        "fields/momentcraft-ef0a820d.json",
+        "fields/scorelines-f05261fc.json"
       ],
       "id": "b3603f72-990a-408a-b6fc-28764ebabe78",
       "lifecycles": [],
@@ -1266,9 +5552,16 @@
         "types/primary-cta-a5c3e1f7.json",
         "types/action-card-b6d4f2a8.json",
         "types/hero-c7e5a3b9.json",
-        "types/homepage-feature-group-ead43ed4.json"
+        "types/homepage-feature-group-ead43ed4.json",
+        "types/guide-list-1b1a6be3.json",
+        "types/story-moment-64d1ed3b.json",
+        "types/story-754cfacb.json",
+        "types/story-chart-c545ff41.json",
+        "types/form-eeca3b25.json",
+        "types/story-mark-ef849694.json",
+        "types/story-mark-ef849694-v2.json"
       ],
-      "version": "0.2.1",
+      "version": "0.6.0",
       "views": [
         "views/feature-grid-view-0c6ebdfc.json",
         "views/feature-view-2c989e4a.json",
@@ -1285,7 +5578,13 @@
         "views/faq-view-d3c7cafd.json",
         "views/page-view-f19f9400.json",
         "views/prose-view-f5cce8f7.json",
-        "views/bio-view-f7d956ab.json"
+        "views/bio-view-f7d956ab.json",
+        "views/story-chart-view-06d48f0a.json",
+        "views/story-moment-view-1c522cde.json",
+        "views/form-view-489aa765.json",
+        "views/story-view-8846a9ab.json",
+        "views/story-mark-view-9a5a0499.json",
+        "views/guide-list-view-9e1e00d0.json"
       ],
       "vocabularies": []
     },
@@ -1497,6 +5796,84 @@
       "id": "9b4e2d8f-5a7c-4fbb-8d3e-6a8c4b5f7e9d",
       "identityFieldId": "eb1af15a-28ac-4df4-ba73-8425039bfa24",
       "name": "faq-item",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/types/form-eeca3b25.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a form; its fields and what it sends live in the site code, named by form_key. The words around it are other blocks."
+      },
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "A form block: one of the site's forms, named by form_key.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "31f8450b-86f1-4b60-a042-93bbd75af9d5"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+          "order": 2,
+          "required": true
+        }
+      ],
+      "id": "eeca3b25-b436-4ded-ae02-e7fadab0921b",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "form",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/types/guide-list-1b1a6be3.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a list of guides; which guides and their order live in the site code, named by guide_list_key. The heading and the note are the block's own words."
+      },
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "A guide-list block: a heading band, the list of guides the site code builds (named by guide_list_key), and an optional note under it.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": false
+        },
+        {
+          "fieldId": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+          "order": 3,
+          "required": true
+        }
+      ],
+      "id": "1b1a6be3-3ed1-4e5a-9163-dfa8e01806d4",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "guide-list",
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
@@ -2069,6 +6446,308 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/types/story-754cfacb.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Place a chapter of the story. Its items (story-mark, story-moment or story-chart records it contains) carry every word the reader sees; the site code draws them. presentation applies to world (nations or underneath: one view, no toggle; empty shows both with a toggle) and to marks: list (the seven marks with examples), fading (what replaced each) or checklist (the self-check, with score_lines). callout is the small sourcing note under the piece."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One chapter of the small democracy story: an interactive piece whose words are its item records and whose engine is site code, named by story_key.",
+      "extendsTypeId": "03de48d7-f3b5-45da-89c7-7718e4e80d58",
+      "extendsTypeVersion": 1,
+      "fieldOrder": [
+        "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+        "9772acd5-c431-4dec-a71f-531295d084d7",
+        "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+        "40527886-7a33-4328-b478-9352c6e116d6",
+        "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+        "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+        "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+        "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+        "6b684bcb-6551-4640-989e-0f797a70a073",
+        "befb5992-70a7-4957-8b65-1d66cd13533b",
+        "f05261fc-b5ff-41d9-89e6-e04de1339985"
+      ],
+      "fields": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 1,
+          "required": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 2,
+          "required": false
+        },
+        {
+          "fieldId": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+          "order": 3,
+          "required": true
+        },
+        {
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+          "order": 6,
+          "required": false
+        }
+      ],
+      "id": "754cfacb-4a66-456d-a1ac-f2675e04ec77",
+      "identityFieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+      "name": "story",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/types/story-chart-c545ff41.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "The numbers are in the site code; the words are here."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One card of the last-sixty-years chapter: a heading, its text, a chart drawn by the site code, and the sources.",
+      "fieldOrder": [
+        "42e3ac09-5565-40d7-999d-2cbeba490a78",
+        "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+        "6072d204-c2c8-4f91-8409-5082ebb64740",
+        "923c079d-71c0-4e2d-86ca-8cb3c6a8a515"
+      ],
+      "fields": [
+        {
+          "fieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "6072d204-c2c8-4f91-8409-5082ebb64740",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+          "order": 4,
+          "required": false
+        }
+      ],
+      "id": "c545ff41-6774-407b-97a2-ba5eaf6c7569",
+      "identityFieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+      "name": "story-chart",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/types/story-mark-ef849694-v2.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "One of the seven marks of a group that governs itself. mark_title names it; mark_meaning says what it means for a member; mark_examples are dated examples, each saying what happened and what it shows. The same records feed the list, the fading box, the self-check and the rooms map's craft strip, so edit the words once. The order of the marks is their order on the page; it starts with writing decisions down."
+      },
+      "createdAt": "2026-11-08T22:00:00Z",
+      "description": "One of the seven marks of a group that governs itself, with its examples, what replaced it, and its self-check question.",
+      "fieldOrder": [
+        "da819ebb-d2ad-4550-9891-a04b25c2da10",
+        "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+        "665b06c3-e851-433f-b604-fe46edb56eef",
+        "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+        "21896632-9c9f-4d96-890e-c97cfab6741b",
+        "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+        "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf"
+      ],
+      "fields": [
+        {
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "665b06c3-e851-433f-b604-fe46edb56eef",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 6,
+          "required": false
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 7,
+          "required": false
+        }
+      ],
+      "id": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+      "identityFieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "story-mark",
+      "namespace": "com.mudemocracy.website",
+      "version": 2
+    },
+    "packages/website/types/story-mark-ef849694.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "The seven marks are one vocabulary used by every chapter: the list, the fading box, the checklist and the rooms map's craft strip. Edit the words here once."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One of the seven marks of a group that governs itself, with its examples, what replaced it, and its self-check question.",
+      "fieldOrder": [
+        "da819ebb-d2ad-4550-9891-a04b25c2da10",
+        "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+        "21896632-9c9f-4d96-890e-c97cfab6741b",
+        "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+        "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+        "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf"
+      ],
+      "fields": [
+        {
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 6,
+          "required": false
+        }
+      ],
+      "id": "ef849694-6b7c-48cf-b1d3-bd3b42681f10",
+      "identityFieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+      "name": "story-mark",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/types/story-moment-64d1ed3b.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/type.json",
+      "aiGuidance": {
+        "purpose": "Write the moment in the reader's words. Every field but moment_data is copy; moment_data is geometry for the site code."
+      },
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One moment of the story maps: an intro, a dated event, an era caption or a stop on the rooms map.",
+      "fieldOrder": [
+        "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+        "eed599bb-c0da-4836-923b-2d12e3bbf731",
+        "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+        "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+        "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+        "90448500-1363-4e52-8ac4-9a071485a770",
+        "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+        "51f4cd66-63c7-4eaf-9be0-99585843c408",
+        "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+        "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+        "ef0a820d-a46a-429e-8076-9579e258bd43",
+        "85079edd-1f4e-42f4-b199-1f8a25c9c8df"
+      ],
+      "fields": [
+        {
+          "fieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+          "order": 1,
+          "required": true
+        },
+        {
+          "fieldId": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+          "order": 2,
+          "required": true
+        },
+        {
+          "fieldId": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+          "order": 3,
+          "required": false
+        },
+        {
+          "fieldId": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+          "order": 4,
+          "required": false
+        },
+        {
+          "fieldId": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+          "order": 5,
+          "required": false
+        },
+        {
+          "fieldId": "90448500-1363-4e52-8ac4-9a071485a770",
+          "order": 6,
+          "required": true
+        },
+        {
+          "fieldId": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+          "order": 7,
+          "required": false
+        },
+        {
+          "fieldId": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+          "order": 8,
+          "required": false
+        },
+        {
+          "fieldId": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+          "order": 9,
+          "required": false
+        },
+        {
+          "fieldId": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+          "order": 10,
+          "required": false
+        },
+        {
+          "fieldId": "ef0a820d-a46a-429e-8076-9579e258bd43",
+          "order": 11,
+          "required": false
+        },
+        {
+          "fieldId": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+          "order": 12,
+          "required": false
+        }
+      ],
+      "id": "64d1ed3b-6758-43e8-9356-142dc6c035ce",
+      "identityFieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+      "name": "story-moment",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/views/action-card-view-a91e7ae4.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
       "aiGuidance": {
@@ -2580,6 +7259,133 @@
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
+    "packages/website/views/form-view-489aa765.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component FormBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/form"
+      ],
+      "createdAt": "2026-11-08T21:45:00Z",
+      "description": "A form named by its key, drawn by FormBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": false
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "31f8450b-86f1-4b60-a042-93bbd75af9d5",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "489aa765-0df8-46ca-98d2-a043ba83bf53",
+      "name": "form-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/views/guide-list-view-9e1e00d0.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component GuideListBlock. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/guide-list"
+      ],
+      "createdAt": "2026-11-08T22:30:00Z",
+      "description": "A list of guides named by its key, under a heading band, drawn by GuideListBlock.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 1,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 2,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 3,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 6,
+          "visible": true
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "0dcdc6a3-ae7e-4521-9100-07c84cdb0b20",
+          "order": 7,
+          "visible": false
+        }
+      ],
+      "id": "9e1e00d0-10c6-4cab-a748-9d951d6047f4",
+      "name": "guide-list-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
     "packages/website/views/guide-section-view-36a95874.json": {
       "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
       "aiGuidance": {
@@ -2958,6 +7764,272 @@
       ],
       "id": "6fb50612-3aa7-4ef0-b6d4-c95abb1aa587",
       "name": "quote-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/views/story-chart-view-06d48f0a.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-chart"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One chart card.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "652fe949-c4b0-443e-94cd-b9a5502b1e81",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "6072d204-c2c8-4f91-8409-5082ebb64740",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "923c079d-71c0-4e2d-86ca-8cb3c6a8a515",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "42e3ac09-5565-40d7-999d-2cbeba490a78",
+          "order": 3,
+          "visible": false
+        }
+      ],
+      "id": "06d48f0a-db71-47f8-85a1-a10d95db5cb1",
+      "name": "story-chart-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/views/story-mark-view-9a5a0499.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-mark"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One of the seven marks.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "c6d3b7ca-710d-43d6-ba85-441ee8a77f32",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "665b06c3-e851-433f-b604-fe46edb56eef",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "21896632-9c9f-4d96-890e-c97cfab6741b",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "7c6a47fc-21e5-4781-ae85-c9faab6acc0c",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "fieldId": "9c3a7a84-d8bc-428b-b331-1e2da4bf8aad",
+          "order": 4,
+          "visible": true
+        },
+        {
+          "fieldId": "6aa2a4d5-1e0f-4ec0-af39-0c409c2744cf",
+          "order": 5,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "da819ebb-d2ad-4550-9891-a04b25c2da10",
+          "order": 6,
+          "visible": false
+        }
+      ],
+      "id": "9a5a0499-a013-4db2-91be-db74c90fa1cf",
+      "name": "story-mark-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/views/story-moment-view-1c522cde.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story-moment"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "One moment of a story map.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "c2a4f8f4-12a2-4cb9-9ec2-86e7c53f6dc3",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "90448500-1363-4e52-8ac4-9a071485a770",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "de5efeca-0149-47e7-b13f-ccec8f38d3b0",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "a6e803ad-9638-47d4-9a93-6a981ade6ac5",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "fieldId": "ab2d3ef1-97d8-4fb2-88f4-a2b3a9428578",
+          "order": 4,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "a5994ba9-3ca7-4c1e-810f-11f59f30b5c0",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "eed599bb-c0da-4836-923b-2d12e3bbf731",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "989d0979-b2fa-4b35-b164-ed7f63d8bf2f",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "78e8762e-8f8c-48d4-a18f-47ebec4ac2fa",
+          "order": 8,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "51f4cd66-63c7-4eaf-9be0-99585843c408",
+          "order": 9,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "ef0a820d-a46a-429e-8076-9579e258bd43",
+          "order": 10,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "85079edd-1f4e-42f4-b199-1f8a25c9c8df",
+          "order": 11,
+          "visible": false
+        }
+      ],
+      "id": "1c522cde-99aa-47ff-a935-9c417b99ade1",
+      "name": "story-moment-view",
+      "namespace": "com.mudemocracy.website",
+      "version": 1
+    },
+    "packages/website/views/story-view-8846a9ab.json": {
+      "$schema": "https://srs.semanticops.com/schema/2.0/view.json",
+      "aiGuidance": {
+        "purpose": "Binds these types to the site component Story. Hidden fields are not on the site: displayHint says whether a field is a brief, a setting or a key."
+      },
+      "compatibleTypes": [
+        "com.mudemocracy.website/story"
+      ],
+      "createdAt": "2026-11-08T17:30:00Z",
+      "description": "A chapter of the story, drawn by Story from its story_key.",
+      "exportConfig": {
+        "format": "markdown"
+      },
+      "fieldViews": [
+        {
+          "fieldId": "a0a3c18e-de7f-46b1-a9f9-a05f30aa823b",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "fieldId": "1a9d942b-8eee-4d70-aac9-55451eeeee00",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "fieldId": "befb5992-70a7-4957-8b65-1d66cd13533b",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "fieldId": "f05261fc-b5ff-41d9-89e6-e04de1339985",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "displayHint": "key",
+          "fieldId": "45fbb93a-fd8d-4df6-a028-81ac07de1d5e",
+          "order": 4,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "02bf69ab-a31e-4a15-a5b9-7f385558e9ee",
+          "order": 5,
+          "visible": false
+        },
+        {
+          "displayHint": "setting",
+          "fieldId": "6b684bcb-6551-4640-989e-0f797a70a073",
+          "order": 6,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "9772acd5-c431-4dec-a71f-531295d084d7",
+          "order": 7,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "2bf57b24-bd34-4e9a-a306-962aa3c62418",
+          "order": 8,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "40527886-7a33-4328-b478-9352c6e116d6",
+          "order": 9,
+          "visible": false
+        },
+        {
+          "displayHint": "brief",
+          "fieldId": "acc4c3d9-adae-424b-86a8-5dafbb7d7682",
+          "order": 10,
+          "visible": false
+        }
+      ],
+      "id": "8846a9ab-1617-48bb-8ca9-aff6c5aac54b",
+      "name": "story-view",
       "namespace": "com.mudemocracy.website",
       "version": 1
     },
