@@ -10,6 +10,7 @@ import {
   type SrsRecord,
   type SrsRepository,
   getContainer,
+  getNote,
   getRecord,
   getRecordOrNull,
   listContainers,
@@ -68,6 +69,24 @@ export function listPages(repo: SrsRepository, site: Site): PageRef[] {
 /** Targets of `id`'s outgoing relations of one type. */
 export const outgoing = (repo: SrsRepository, id: string, relationType: string): string[] =>
   listRelations(repo, { source: id, relationType }).map((r) => r.targetInstanceId);
+
+/**
+ * What a page's outline entry is on the canvas (srs-web#862). A record is edited; anything else (a
+ * note, an id the engine cannot read as a record) is named and shown read-only, so one stray member
+ * never stops the page from drawing. Never throws.
+ */
+export type Member = { kind: "record"; record: SrsRecord } | { kind: "other"; label: string };
+
+export function memberOf(repo: SrsRepository, id: string): Member {
+  try {
+    const record = getRecordOrNull(repo, id);
+    if (record) return { kind: "record", record };
+  } catch {
+    // not readable as a record: fall through to a read-only note
+  }
+  const note = getNote(repo, id);
+  return { kind: "other", label: note?.title?.trim() || "Note" };
+}
 
 /** A page's blocks in arranged order; a group's items (what it `contains` on the page) sit under it. */
 export function pageBlocks(repo: SrsRepository, page: PageRef): Block[] {

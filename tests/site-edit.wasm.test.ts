@@ -215,4 +215,20 @@ describe.skipIf(!haveBindings)("site editor on the real engine", () => {
         .sort()
     ).toEqual(["about", "home", "scratch"]);
   });
+
+  it("a note among a page's members is named read-only, never an error (srs-web#862)", async () => {
+    const { repo, page, model, client } = await open();
+    const about = page("about");
+    const ids = client.getContainerOutline(repo, about.containerId).body.map((e) => e.instanceId);
+    const notes = ids.filter((id) => model.memberOf(repo, id).kind === "other");
+    expect(notes.length).toBeGreaterThan(0); // the fixture's about page holds a note
+    for (const id of notes) {
+      expect(() => client.getRecord(repo, id)).toThrow(); // the crash the canvas hit
+      const m = model.memberOf(repo, id);
+      expect(m.kind === "other" && m.label.length > 0).toBe(true);
+    }
+    for (const id of ids.filter((x) => !notes.includes(x) && x !== about.anchorId)) {
+      expect(model.memberOf(repo, id).kind).toBe("record");
+    }
+  });
 });

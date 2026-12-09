@@ -56,7 +56,7 @@
     toDrafts,
   } from "./site-edit.js";
   import { MENU_RELATIONS, type MenuItem, addMenuLink, addMenuPage, ensureMenu, findMenu, menuItems, renameMenuItem, setMenuHref, shiftMenuItem } from "./site-menu.js";
-  import { type PageRef, type Publish, listPages, pageSettings, setPageSettings, typeKey } from "./site-model.js";
+  import { type PageRef, type Publish, listPages, memberOf, pageSettings, setPageSettings, typeKey } from "./site-model.js";
   import { type Site, findSite, offeredTypes, viewFor } from "./site-views.js";
 
   let {
@@ -222,9 +222,10 @@
 
   const fieldsOf = (id: string) => {
     void version;
-    const rec = getRecord(repo, id);
+    const m = memberOf(repo, id);
+    const rec = m.kind === "record" ? m.record : null;
     const view = rec && site ? viewFor(site, typeKey(rec)) : null;
-    return { rec, view };
+    return { rec, view, other: m.kind === "other" ? m.label : null };
   };
 
   const barActions = $derived<ToolbarAction[]>([
@@ -276,7 +277,8 @@
     return page ? getRecord(repo, page.anchorId) : null;
   });
   const titleOf = (id: string) => {
-    const { rec, view } = fieldsOf(id);
+    const { rec, view, other } = fieldsOf(id);
+    if (other !== null) return other;
     // its first visible field with words in it (a hero's eyebrow may be empty)
     const first = view?.fields.find((f) => f.visible && String(rec?.fieldValues[f.name] ?? "").trim());
     return String((first && rec?.fieldValues[first.name]) || label(rec?.typeName ?? id));
@@ -371,6 +373,16 @@
                               onselect={() => (selectedId = item.id)}
                               onedit={(name, value) => run(() => setField(repo, item.id, name, value))}
                             />
+                        {:else}
+                            <SiteBlock
+                              typeLabel="Not a block"
+                              readonly
+                              {handle}
+                              selected={selectedId === item.id}
+                              fields={[{ name: "member", label: "Member", value: titleOf(item.id), editable: false }]}
+                              onselect={() => (selectedId = item.id)}
+                              onedit={() => {}}
+                            />
                         {/if}
                       {/snippet}
                     </BlockStack>
@@ -417,6 +429,12 @@
                 <Button size="sm" variant="mono" data-testid="site-to-drafts" onclick={() => run((p) => { toDrafts(repo, p, rec.instanceId); selectedId = null; })}>Move to drafts</Button>
                 <Button size="sm" variant="mono" data-testid="site-to-bin" onclick={() => run((p) => { toBin(repo, p, rec.instanceId); selectedId = null; })}>Move to bin</Button>
               {/if}
+            </Panel>
+          {:else if selected?.other !== null && selected && page}
+            <Panel title="Not a block" collapsible={false}>
+              <p>{selected.other} is not a record the site draws, so it is shown here read-only. It can be moved or binned.</p>
+              <Button size="sm" variant="mono" data-testid="site-to-drafts" onclick={() => run((p) => { toDrafts(repo, p, selectedId as string); selectedId = null; })}>Move to drafts</Button>
+              <Button size="sm" variant="mono" data-testid="site-to-bin" onclick={() => run((p) => { toBin(repo, p, selectedId as string); selectedId = null; })}>Move to bin</Button>
             </Panel>
           {:else if page && settings}
             <Panel title="Page settings" collapsible={false} data-feature="site.page-settings">
