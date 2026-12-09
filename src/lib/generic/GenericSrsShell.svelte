@@ -51,7 +51,7 @@
   import { diagnosticsFromStrings } from "$lib/notices.svelte.js";
   import Nav from "$lib/components/Nav.svelte";
   import NavTree from "$lib/components/NavTree.svelte";
-  import type { NavTreeNode } from "$lib/nav-tree.js";
+  import { buildStructureNodes, type NavTreeNode } from "$lib/nav-tree.js";
   import NavTrigger from "$lib/components/NavTrigger.svelte";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import UnsavedStatus from "$lib/components/UnsavedStatus.svelte";
@@ -396,59 +396,7 @@
    * The Structure tree as flat nodes: the engine's depth order gives the parent of each container,
    * and an open container lists its loaded members before its sub-containers.
    */
-  const structureNodes = $derived.by(() => {
-    const out: NavTreeNode[] = [];
-    const stack: { depth: number; id: string }[] = [];
-    const seen = new Set<string>();
-    for (const entry of structureContainers) {
-      // Two sections may point at one container; the tree shows it once (node ids must be unique).
-      if (seen.has(entry.container.containerId)) continue;
-      seen.add(entry.container.containerId);
-      while (stack.length > 0 && stack[stack.length - 1].depth >= entry.depth) stack.pop();
-      const id = entry.container.containerId;
-      const parentId = stack.length > 0 ? stack[stack.length - 1].id : null;
-      out.push({ id, label: entry.label, parentId, detail: entry.container.containerType ?? "container", lazy: true, kind: "container" });
-      stack.push({ depth: entry.depth, id });
-    }
-    // A container's loaded members sit directly under it, before its sub-containers. A member that
-    // anchors a container of its own is itself a container node, expandable at any depth.
-    const placed = new Set<string>();
-    const place = (containerId: string): void => {
-      if (!expandedContainerIds.has(containerId) || placed.has(containerId)) return;
-      placed.add(containerId);
-      const members = expandedMembers[containerId] ?? [];
-      const at = out.findIndex((n) => n.id === containerId);
-      if (at < 0) return;
-      const added: NavTreeNode[] = [];
-      for (const member of members) {
-        const anchored = member.sectionContainerId;
-        if (anchored && !seen.has(anchored) && containers.some((c) => c.containerId === anchored)) {
-          seen.add(anchored);
-          added.push({
-            id: anchored,
-            label: member.displayLabel || member.instanceId.slice(0, 8),
-            parentId: containerId,
-            detail: containers.find((c) => c.containerId === anchored)?.containerType ?? "container",
-            lazy: true,
-            kind: "container",
-            recordId: member.instanceId,
-          });
-          continue;
-        }
-        added.push({
-          id: `${containerId}:${member.instanceId}`,
-          label: member.displayLabel || member.instanceId.slice(0, 8),
-          parentId: containerId,
-          detail: member.tier === 0 ? "note" : undefined,
-          kind: member.tier === 0 ? "note" : "record",
-        });
-      }
-      out.splice(at + 1, 0, ...added);
-      for (const node of added) if (node.kind === "container") place(node.id);
-    };
-    for (const entry of structureContainers) place(entry.container.containerId);
-    return out;
-  });
+  const structureNodes = $derived(buildStructureNodes(structureContainers, containers, expandedContainerIds, expandedMembers));
   const activeStructureId = $derived(surface === "structure" ? selectedContainerId : null);
 
   function selectStructureNode(node: NavTreeNode): void {
