@@ -410,6 +410,8 @@ export interface UpdateRecordInput {
   fieldMeta?: FieldMeta;
   tags?: string[];
   typeVersion?: number;
+  /** Instance metadata owned by a client domain (srs-rust#1031); replaces the stored `meta` when sent. */
+  meta?: unknown;
 }
 
 export interface SrsRelation {
@@ -2225,6 +2227,8 @@ export interface FindOptions {
   byTypeLimit?: number;
   /** Facets are opt-in (srs-rust#1317): returned by default only when `limit` is 0. */
   facets?: boolean;
+  /** How `contentMatch` words combine: "all" (the engine default) or "any" (a question typed as a sentence). */
+  match?: "all" | "any";
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: raw WASM DiscoveryHit has unknown field case
@@ -2261,7 +2265,7 @@ export function find(
     opts.offset,
     opts.rank,
     opts.byTypeLimit,
-    undefined,
+    opts.match,
     opts.facets
   );
   return {
