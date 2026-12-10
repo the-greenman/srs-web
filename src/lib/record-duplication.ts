@@ -11,6 +11,7 @@ import {
   type SrsRepository,
   createRecordSuccessor,
   createRelation,
+  updateRecord,
 } from "./srs-client";
 
 /** The small, portable part of copying a record: the caller chooses which graph edges are meaningful. */
@@ -57,10 +58,10 @@ export function duplicateRecord(
   // so successor input cannot carry it. Preserve it in a follow-up engine write (update_record
   // merges envelope extras such as `meta`, srs-rust#1031).
   if (source.meta !== undefined)
-    repo.update_record(
-      result.record.instanceId,
-      JSON.stringify({ fieldValues: clone(source.fieldValues), meta: clone(source.meta) })
-    );
+    updateRecord(repo, result.record.instanceId, {
+      fieldValues: clone(source.fieldValues),
+      meta: clone(source.meta),
+    });
 
   const copiedRelations: SrsRelation[] = [];
   for (const edge of options.relations ?? []) {

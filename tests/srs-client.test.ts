@@ -883,14 +883,14 @@ describe("find", () => {
     );
   });
 
-  it("passes limit, offset, rank and byTypeLimit as the binding's trailing arguments", () => {
+  it("passes limit, offset, rank, byTypeLimit and the match mode as the binding's trailing arguments (srs-web#865)", () => {
     const spy = vi.fn().mockReturnValue({ hits: [], total: 0 });
     const repo = mockRepo({ find: spy });
 
     find(
       repo,
       { contentMatch: "x" },
-      { limit: 50, offset: 100, rank: true, byTypeLimit: 0, facets: true }
+      { limit: 50, offset: 100, rank: true, byTypeLimit: 0, facets: true, match: "any" }
     );
 
     expect(spy).toHaveBeenCalledWith(
@@ -899,7 +899,7 @@ describe("find", () => {
       100,
       true,
       0,
-      undefined,
+      "any",
       true
     );
   });
