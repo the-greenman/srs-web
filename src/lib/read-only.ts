@@ -61,6 +61,9 @@ export const MUTATING_METHODS: ReadonlySet<string> = new Set([
 export const NON_MUTATING_METHODS: ReadonlySet<string> = new Set([
   "ai_guidance", // manifest.aiGuidance; a read (srs-rust#1668)
   "get_type_subtypes", // a Type's subtypes; a read (srs-rust#1147)
+  "navigation_coverage", // what the outline does not reach; a read (srs-rust#1490)
+  "reach", // bounded n-hop walk of the relation graph; a read (srs-rust#1413)
+  "repository_outline", // the readable outline from the root container; a read (srs-rust#1490)
   "schema_sql", // derived relational projection, never a store (srs-rust#1603)
   "merge_preview", // plans a merge from another copy; writes nothing (srs-rust#1580)
   "changes", // the engine's diff since the save point (srs-rust#1522); a read

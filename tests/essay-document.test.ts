@@ -83,7 +83,7 @@ import {
   loadEssay,
   moveEntry,
   newEssay,
-  refreshBundle,
+  declareEssayContainment,
   removeAttachment,
   removeReference,
   repoBytes,
@@ -341,8 +341,11 @@ describe("essay-document", () => {
       { id: DOCUMENT_STATE_TYPE_ID, namespace: "n", name: "document-state", version: 2 },
     ]);
     m.getContainerOutline.mockReturnValue({ body: [{ instanceId: "p1", depth: 0 }] });
+    m.getContainer.mockReturnValue({ childContainerIds: [], memberInstanceIds: [] });
     const model = { stateId: "S", title: "T", containerId: "C", binContainerId: null };
     binParagraph({} as never, model as never, "p1");
+    // the Bin is declared a child of the essay container, so a slice carries it (srs-web#634)
+    expect(m.updateContainer).toHaveBeenCalledWith({}, "C", { childContainerIds: ["B"] });
     expect(m.updateRecord).toHaveBeenCalledWith({}, "S", {
       fieldValues: { essay: "E", bin_container_id: "B" },
       typeVersion: 2,
@@ -562,71 +565,55 @@ describe("essayReading (srs-web#716)", () => {
   });
 });
 
-describe("refreshBundle (srs-web#417)", () => {
-  // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the refresh reads
-  const model = (over: Record<string, unknown> = {}): any => ({
-    essayId: "E",
-    title: "T",
-    containerId: "C",
-    draftContainerId: "D",
-    binContainerId: null,
-    stateId: "S",
-    canSnapshot: true,
-    bundleContainerId: null,
-    paragraphs: { p1: {}, p2: {} },
-    comments: { p1: [{ id: "c1" }] },
-    attachments: { p2: [{ neighbourId: "prob" }] },
-    ...over,
+describe("declareEssayContainment (srs-web#634)", () => {
+  const state = {
+    instanceId: "S",
+    fieldValues: {
+      draft_container_id: "D",
+      bin_container_id: "",
+      comments_container_id: "K",
+      references_container_id: "F",
+    },
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it("declares the areas the state names as children, and the state as a member", () => {
+    m.getContainer.mockReturnValue({ childContainerIds: [], memberInstanceIds: [{ instanceId: "E" }] });
+    declareEssayContainment({} as never, "C", state as never);
+    expect(m.updateContainer).toHaveBeenCalledWith(expect.anything(), "C", {
+      childContainerIds: ["D", "K", "F"],
+    });
+    expect(m.addContainerMember).toHaveBeenCalledWith(expect.anything(), "C", "S");
   });
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-    m.getRecord.mockReturnValue({ instanceId: "S", fieldValues: { essay: "E" } });
-  });
-
-  it("first use: creates the bundle declaring the containers as children and the records as members, and links it from the state", () => {
-    m.createContainer.mockReturnValue({ containerId: "B" });
-    expect(refreshBundle({} as never, model())).toBe("B");
-    const input = m.createContainer.mock.calls[0][1];
-    expect(input.childContainerIds).toEqual(["C", "D"]);
-    expect(input.memberInstanceIds.map((e: { instanceId: string }) => e.instanceId).sort()).toEqual(
-      ["E", "S", "c1", "prob"]
-    );
-    expect(m.updateRecord.mock.calls[0][2].fieldValues.bundle_container_id).toBe("B");
-  });
-
-  it("later: applies only the difference with the member ops, and children once", () => {
+  it("writes only the difference: an essay that already declares everything is not touched", () => {
     m.getContainer.mockReturnValue({
-      childContainerIds: ["C", "D"],
-      memberInstanceIds: [{ instanceId: "E" }, { instanceId: "S" }, { instanceId: "gone" }],
+      childContainerIds: ["D", "K", "F"],
+      memberInstanceIds: [{ instanceId: "E" }, { instanceId: "S" }],
     });
-    refreshBundle({} as never, model({ bundleContainerId: "B" }));
-    expect(m.createContainer).not.toHaveBeenCalled();
+    declareEssayContainment({} as never, "C", state as never);
     expect(m.updateContainer).not.toHaveBeenCalled();
-    expect(m.removeContainerMember).toHaveBeenCalledWith(expect.anything(), "B", "gone");
-    expect(m.addContainerMember.mock.calls.map((c) => c[2]).sort()).toEqual(["c1", "prob"]);
+    expect(m.addContainerMember).not.toHaveBeenCalled();
   });
 
-  it("a new bin is declared as a child on the next refresh", () => {
-    m.getContainer.mockReturnValue({ childContainerIds: ["C", "D"], memberInstanceIds: [] });
-    refreshBundle({} as never, model({ bundleContainerId: "B", binContainerId: "X" }));
-    expect(m.updateContainer).toHaveBeenCalledWith(expect.anything(), "B", {
-      childContainerIds: ["C", "D", "X"],
+  it("keeps children already declared and adds a new one after them", () => {
+    m.getContainer.mockReturnValue({
+      childContainerIds: ["D", "X"],
+      memberInstanceIds: [{ instanceId: "S" }],
     });
-  });
-
-  it("refuses when the package cannot record a bundle", () => {
-    expect(() => refreshBundle({} as never, model({ canSnapshot: false }))).toThrow();
+    declareEssayContainment({} as never, "C", state as never);
+    expect(m.updateContainer).toHaveBeenCalledWith(expect.anything(), "C", {
+      childContainerIds: ["D", "X", "K", "F"],
+    });
   });
 });
 
 describe("essayReferences (srs-web#278)", () => {
-  it("refreshes the bundle, then renders the essay-references composition for it", async () => {
+  it("renders the essay-references composition for the essay container", async () => {
     const { essayReferences } = await import("../src/lib/essay/essay-document.js");
     vi.clearAllMocks();
-    m.getContainer.mockReturnValue({ childContainerIds: ["C"], memberInstanceIds: [] });
-    m.getRecord.mockReturnValue({ instanceId: "S", fieldValues: { essay: "E" } });
-    // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the refresh reads
+    // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the render reads
     const model: any = {
       essayId: "E",
       title: "T",
@@ -645,7 +632,7 @@ describe("essayReferences (srs-web#278)", () => {
       namespace: "com.mudemocracy.essay",
       name: "essay-references",
     });
-    expect(m.renderDocumentView).toHaveBeenCalledWith({}, "V", "markdown", "B");
+    expect(m.renderDocumentView).toHaveBeenCalledWith({}, "V", "markdown", "C");
   });
 
   it("says so when the package predates the composition", async () => {
@@ -702,7 +689,22 @@ describe("comments and references containers (srs-web#494, #495, #496)", () => {
       containerId: `k${++n}`,
       title,
     }));
+    // only the essay container (k1) exists before the areas are made; the areas are declared as its children
+    m.getContainer.mockImplementation(((_r: unknown, id: string) => {
+      if (id !== "k1") throw new Error("not found");
+      return { childContainerIds: [], memberInstanceIds: [] };
+    }) as never);
+    m.createRecord.mockImplementation(((
+      _r: unknown,
+      _t: string,
+      _v: number,
+      i: { fieldValues: unknown }
+    ) => ({ instanceId: "new", fieldValues: i.fieldValues })) as never);
     newEssay(repo(), "T");
+    expect(m.updateContainer).toHaveBeenCalledWith(expect.anything(), "k1", {
+      childContainerIds: ["k2", "k3", "k4"],
+    });
+    expect(m.addContainerMember).toHaveBeenCalledWith(expect.anything(), "k1", "new");
     expect(m.createContainer.mock.calls.map((c) => c[1].title)).toEqual([
       "T",
       "T (draft)",
@@ -722,6 +724,13 @@ describe("comments and references containers (srs-web#494, #495, #496)", () => {
   it("an older state type without the fields gets no containers (feature-detected)", () => {
     m.typeSchema.mockImplementation(() => ({ schema: { properties: { title: {} } } }));
     m.createContainer.mockReturnValue({ containerId: "k" });
+    m.getContainer.mockReturnValue({ childContainerIds: [], memberInstanceIds: [] });
+    m.createRecord.mockImplementation(((
+      _r: unknown,
+      _t: string,
+      _v: number,
+      i: { fieldValues: unknown }
+    ) => ({ instanceId: "new", fieldValues: i.fieldValues })) as never);
     newEssay(repo(), "T");
     expect(m.createContainer).toHaveBeenCalledTimes(2); // essay + draft only
   });
@@ -863,7 +872,7 @@ describe("comments and references containers (srs-web#494, #495, #496)", () => {
     expect(m.deleteRecord).not.toHaveBeenCalled();
   });
 
-  it("the write guard keeps the state record, and leaves the comments and references containers writable", () => {
+  it("the write guard keeps the state record, and lists the comments and references containers add-only", () => {
     const g = essayWriteGuard({
       essayId: "E",
       containerId: "C",
@@ -875,38 +884,8 @@ describe("comments and references containers (srs-web#494, #495, #496)", () => {
     } as never);
     expect(g.instanceIds).toContain("S");
     expect(g.containerIds).toEqual(["C", "D", "B"]);
-    expect(
-      essayWriteGuard({ essayId: "E", containerId: "C", bundleContainerId: "Z" } as never)
-        .containerIds
-    ).toEqual(["C"]); // the bundle's closure includes comments and references
-  });
-
-  it("the snapshot bundle declares both containers as children and drops the per-comment member loop", () => {
-    m.getRecord.mockReturnValue({ instanceId: "S", fieldValues: { essay: "E" } });
-    m.createContainer.mockReturnValue({ containerId: "Z" });
-    // biome-ignore lint/suspicious/noExplicitAny: hand-built model
-    const model: any = {
-      essayId: "E",
-      title: "T",
-      containerId: "C",
-      draftContainerId: "D",
-      binContainerId: null,
-      commentsContainerId: "K",
-      referencesContainerId: "F",
-      stateId: "S",
-      canSnapshot: true,
-      bundleContainerId: null,
-      paragraphs: { p1: {} },
-      comments: { p1: [{ id: "c0" }, { id: "c1" }] },
-      attachments: { p1: [{ neighbourId: "prob" }] },
-    };
-    m.getContainerOutline.mockReturnValue({ entries: [{ instanceId: "c0" }], body: [] });
-    refreshBundle({} as never, model);
-    const input = m.createContainer.mock.calls[0][1];
-    expect(input.childContainerIds).toEqual(["C", "D", "K", "F"]);
-    expect(input.memberInstanceIds.map((e: { instanceId: string }) => e.instanceId).sort()).toEqual(
-      ["E", "S", "c1", "prob"] // c0 is filed in K; the unfiled c1 (a read-only doc never sweeps) is a member
-    );
+    // the essay container declares them as children, so its closure covers them: add-only keeps them open to filing
+    expect(g.addOnlyContainerIds).toEqual(["K", "F"]);
   });
 
   it("repair is tried once per essay per repo handle: a failure is reported once and not retried", () => {

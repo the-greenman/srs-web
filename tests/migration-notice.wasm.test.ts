@@ -63,13 +63,13 @@ describe.skipIf(!haveBindings)("in-memory migration notice on the real engine", 
     expect(JSON.parse(client.exportSrsj(repo)).manifest.dataModelRevision).toBe(12);
   });
 
-  it("a current document carries no notice, and the governance seed is 1.2.3 at revision 12", async () => {
+  it("a current document carries no notice, and the governance seed is 1.2.5 at revision 12", async () => {
     const mod = await engine();
     const client = await import("../src/lib/srs-client.js");
     const text = readFileSync(path.join(bindings, "governance-seed.srsj"), "utf8");
     const seed = JSON.parse(text);
     expect(seed.manifest.dataModelRevision).toBe(12);
-    expect(seed.data["package/package.json"].version).toBe("1.2.3");
+    expect(seed.data["package/package.json"].version).toBe("1.2.5");
     expect(client.migrationNotice(mod.SrsRepository.load(text))).toBeNull();
   });
 

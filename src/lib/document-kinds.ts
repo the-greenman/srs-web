@@ -144,6 +144,9 @@ export interface DocumentIds {
   stateId?: string | null;
   draftContainerId?: string | null;
   binContainerId?: string | null;
+  /** The comments and references containers: the essay container declares them as children (srs-web#634), so the guard lists them add-only. */
+  commentsContainerId?: string | null;
+  referencesContainerId?: string | null;
 }
 
 /**
@@ -152,7 +155,10 @@ export interface DocumentIds {
  * add-only: agents add members and write them, but only the writer removes, moves or replaces, so the
  * anchor and editor state stay in place; the anchor and state records themselves stay locked.
  * Fill-only fields apply to locked records only (the engine's rule), so under `agentsWrite` they guard
- * the anchor and state, not members. The comments and references containers are never guarded.
+ * the anchor and state, not members. The comments and references containers are children of the
+ * document container (srs-web#634, so a slice export carries them) and the engine guards a container's
+ * whole closure, so they are listed add-only (srs-rust#1763): agents file into them, and cannot remove,
+ * move or replace what is there.
  * The anchor and container ids are always listed: an empty one makes the engine refuse (fail closed).
  */
 export function documentWriteGuard(ids: DocumentIds, policy: AgentPolicy): AgentWriteGuard {
@@ -160,15 +166,23 @@ export function documentWriteGuard(ids: DocumentIds, policy: AgentPolicy): Agent
     ids.containerId,
     ...[ids.draftContainerId, ids.binContainerId].filter((x): x is string => !!x),
   ];
+  const filing = [ids.commentsContainerId, ids.referencesContainerId].filter(
+    (x): x is string => !!x
+  );
   const instanceIds = [ids.anchorId, ...(ids.stateId ? [ids.stateId] : [])];
   return policy.agentsWrite
     ? {
         containerIds: [],
-        addOnlyContainerIds: areas,
+        addOnlyContainerIds: [...areas, ...filing],
         instanceIds,
         fillOnlyFields: policy.fillOnlyFields,
       }
-    : { containerIds: areas, instanceIds, fillOnlyFields: policy.fillOnlyFields };
+    : {
+        containerIds: areas,
+        ...(filing.length ? { addOnlyContainerIds: filing } : {}),
+        instanceIds,
+        fillOnlyFields: policy.fillOnlyFields,
+      };
 }
 
 /**
