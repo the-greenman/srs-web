@@ -669,7 +669,10 @@ export function loadEssay(
     notes,
     references,
     bundleContainerId: str(state?.fieldValues.bundle_container_id) || null,
-    canSnapshot: !!state,
+    canSnapshot:
+      !!state &&
+      (!!commentsContainerId ||
+        hasField(repo, types, DOCUMENT_STATE_TYPE_ID, "bundle_container_id")),
     canKind: kindsIn(types),
     comments,
     attachments: context.attachments,
@@ -1444,18 +1447,117 @@ export function essayHtml(
   return parts.join("\n");
 }
 
-/** Export snapshot: the core slice of the essay container itself, which declares the whole essay (srs-web#634). Refusals come from the core. */
+/**
+ * (Re)declare the legacy snapshot bundle (srs-web#417), only for essays that predate the comments and references areas (essay 1.7.0): its `childContainerIds` are the essay, draft and
+ * bin, comments and references containers (RFC-034 I-151: their paragraphs, comments and gathered
+ * references come with them) and its own members the essay record, document-state, (on a package
+ * without a comments container) this essay's comments, and the one-hop non-structural
+ * neighbours of its paragraphs (problems, sources, quotations). Created on first use and linked from
+ * document-state; later refreshes apply only the difference. Membership is declared here, never
+ * derived. Returns the bundle's container id.
+ */
+export function refreshBundle(repo: SrsRepository, m: EssayModel): string {
+  if (!m.stateId || !m.canSnapshot)
+    throw new Error("This essay's package cannot record a snapshot bundle.");
+  // The comments and references containers are children: they carry every comment and the gathered
+  // references (linked to a paragraph or not); the attachments loop below stays for older essays.
+  const children = [
+    m.containerId,
+    m.draftContainerId,
+    m.binContainerId,
+    m.commentsContainerId,
+    m.referencesContainerId,
+  ].filter((c): c is string => !!c);
+  const own = new Set<string>([m.essayId, m.stateId]);
+  for (const id of Object.keys(m.paragraphs)) {
+    for (const a of m.attachments[id] ?? []) own.add(a.neighbourId);
+  }
+  // Comments not yet filed in the comments container (a read-only document never sweeps) are members.
+  const filed = new Set(
+    m.commentsContainerId
+      ? getContainerOutline(repo, m.commentsContainerId).entries.map((e) => e.instanceId)
+      : []
+  );
+  for (const c of paragraphComments(m.comments, Object.keys(m.paragraphs)))
+    if (!filed.has(c.id)) own.add(c.id);
+  let bundle = m.bundleContainerId;
+  if (!bundle) {
+    bundle = createContainer(repo, {
+      title: areaTitle(m.title, "snapshot"),
+      childContainerIds: children,
+      memberInstanceIds: [...own].map((instanceId) => ({ instanceId })),
+    }).containerId;
+    // v1 state records upgrade to the installed type in the same write that records the bundle.
+    patchRecord(
+      repo,
+      m.stateId,
+      { bundle_container_id: bundle },
+      typeVersion(repo, DOCUMENT_STATE_TYPE_ID)
+    );
+    return bundle;
+  }
+  const cur = getContainer(repo, bundle);
+  if (children.join() !== (cur.childContainerIds ?? []).join())
+    updateContainer(repo, bundle, { childContainerIds: children });
+  const have = new Set((cur.memberInstanceIds ?? []).map((e) => e.instanceId));
+  for (const id of have) if (!own.has(id)) removeContainerMember(repo, bundle, id);
+  for (const id of own) if (!have.has(id)) addContainerMember(repo, bundle, id);
+  return bundle;
+}
+
+/**
+ * An essay whose package has the comments and references areas (essay 1.7.0) declares everything in
+ * its own container (srs-web#634). Older ones have nowhere to hold their comments and the records
+ * their paragraphs bear on, and keep the snapshot bundle (`refreshBundle`) until they upgrade.
+ */
+const hasAreas = (m: EssayModel): boolean => !!m.commentsContainerId && !!m.referencesContainerId;
+
+/**
+ * File what an export would otherwise miss into the areas that exist for it: comments not yet filed
+ * (a read-only document never sweeps) into the comments container, and the records the paragraphs
+ * bear on (problems, sources, claims) into the references container. Declared, never derived;
+ * only the difference is written.
+ */
+function fileForExport(repo: SrsRepository, m: EssayModel): void {
+  if (!m.stateId) throw new Error("This essay has no document-state record");
+  const state = getRecord(repo, m.stateId);
+  if (state) declareEssayContainment(repo, m.containerId, state);
+  const fileInto = (container: string, ids: Iterable<string>) => {
+    const held = new Set(getContainerOutline(repo, container).entries.map((e) => e.instanceId));
+    for (const id of ids)
+      if (!held.has(id)) {
+        addContainerMember(repo, container, id);
+        held.add(id);
+      }
+  };
+  const paragraphIds = Object.keys(m.paragraphs);
+  fileInto(
+    m.commentsContainerId as string,
+    paragraphComments(m.comments, paragraphIds).map((c) => c.id)
+  );
+  fileInto(
+    m.referencesContainerId as string,
+    paragraphIds.flatMap((id) => (m.attachments[id] ?? []).map((a) => a.neighbourId))
+  );
+}
+
+/** Export snapshot: the core slice of the essay container (which declares the whole essay, srs-web#634), or of the legacy bundle. Refusals come from the core. */
 export function essaySnapshot(
   repo: SrsRepository,
   m: EssayModel
 ): { bundleId: string; bytes: Uint8Array<ArrayBuffer> } {
+  if (!hasAreas(m)) {
+    const bundleId = refreshBundle(repo, m);
+    return { bundleId, bytes: exportSlice(repo, bundleId) };
+  }
+  fileForExport(repo, m);
   return { bundleId: m.containerId, bytes: exportSlice(repo, m.containerId) };
 }
 
 /**
  * Export references (srs-web#278): the core render of the package's
- * `essay-references` composition for the essay container (its sections filter its members
- * by type). The markdown export stays content only; this is the separate referenced-material export.
+ * `essay-references` composition for the container that holds what the essay refers to (its sections
+ * filter its members by type). The markdown export stays content only; this is the separate referenced-material export.
  */
 export function essayReferences(repo: SrsRepository, m: EssayModel): string {
   const view = listDocumentViews(repo, {
@@ -1466,5 +1568,12 @@ export function essayReferences(repo: SrsRepository, m: EssayModel): string {
     throw new Error(
       "This repository's essay package has no references composition (needs essay 1.6.0)."
     );
-  return renderDocumentView(repo, view.id, "markdown", m.containerId).rendered;
+  // A new essay renders over its references container (everything its paragraphs bear on is filed
+  // there, srs-web#634); an older one over its legacy bundle.
+  let source: string;
+  if (hasAreas(m)) {
+    fileForExport(repo, m);
+    source = m.referencesContainerId as string;
+  } else source = refreshBundle(repo, m);
+  return renderDocumentView(repo, view.id, "markdown", source).rendered;
 }

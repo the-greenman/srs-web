@@ -104,6 +104,9 @@ describe.skipIf(!haveBindings)("an essay is exported whole on the real engine", 
     expect(everything).toContain("A comment.");
     expect(everything).toContain("https://example.com/a");
 
+    // the references export renders what the essay refers to, filed in its references container
+    expect(doc.essayReferences(repo, m)).toContain("https://example.com/a");
+
     // a copy gets its own areas and editor state, never the original's
     const copyId = doc.copyEssay(repo, m);
     const copied = doc.loadEssay(repo, copyId);

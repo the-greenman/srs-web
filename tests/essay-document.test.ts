@@ -84,6 +84,7 @@ import {
   moveEntry,
   newEssay,
   declareEssayContainment,
+  refreshBundle,
   removeAttachment,
   removeReference,
   repoBytes,
@@ -609,11 +610,71 @@ describe("declareEssayContainment (srs-web#634)", () => {
   });
 });
 
+describe("refreshBundle, the legacy bundle for essays without areas (srs-web#417)", () => {
+  // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the refresh reads
+  const model = (over: Record<string, unknown> = {}): any => ({
+    essayId: "E",
+    title: "T",
+    containerId: "C",
+    draftContainerId: "D",
+    binContainerId: null,
+    stateId: "S",
+    canSnapshot: true,
+    bundleContainerId: null,
+    paragraphs: { p1: {}, p2: {} },
+    comments: { p1: [{ id: "c1" }] },
+    attachments: { p2: [{ neighbourId: "prob" }] },
+    ...over,
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.getRecord.mockReturnValue({ instanceId: "S", fieldValues: { essay: "E" } });
+  });
+
+  it("first use: creates the bundle declaring the containers as children and the records as members, and links it from the state", () => {
+    m.createContainer.mockReturnValue({ containerId: "B" });
+    expect(refreshBundle({} as never, model())).toBe("B");
+    const input = m.createContainer.mock.calls[0][1];
+    expect(input.childContainerIds).toEqual(["C", "D"]);
+    expect(input.memberInstanceIds.map((e: { instanceId: string }) => e.instanceId).sort()).toEqual(
+      ["E", "S", "c1", "prob"]
+    );
+    expect(m.updateRecord.mock.calls[0][2].fieldValues.bundle_container_id).toBe("B");
+  });
+
+  it("later: applies only the difference with the member ops, and children once", () => {
+    m.getContainer.mockReturnValue({
+      childContainerIds: ["C", "D"],
+      memberInstanceIds: [{ instanceId: "E" }, { instanceId: "S" }, { instanceId: "gone" }],
+    });
+    refreshBundle({} as never, model({ bundleContainerId: "B" }));
+    expect(m.createContainer).not.toHaveBeenCalled();
+    expect(m.updateContainer).not.toHaveBeenCalled();
+    expect(m.removeContainerMember).toHaveBeenCalledWith(expect.anything(), "B", "gone");
+    expect(m.addContainerMember.mock.calls.map((c) => c[2]).sort()).toEqual(["c1", "prob"]);
+  });
+
+  it("a new bin is declared as a child on the next refresh", () => {
+    m.getContainer.mockReturnValue({ childContainerIds: ["C", "D"], memberInstanceIds: [] });
+    refreshBundle({} as never, model({ bundleContainerId: "B", binContainerId: "X" }));
+    expect(m.updateContainer).toHaveBeenCalledWith(expect.anything(), "B", {
+      childContainerIds: ["C", "D", "X"],
+    });
+  });
+
+  it("refuses when the package cannot record a bundle", () => {
+    expect(() => refreshBundle({} as never, model({ canSnapshot: false }))).toThrow();
+  });
+});
+
 describe("essayReferences (srs-web#278)", () => {
-  it("renders the essay-references composition for the essay container", async () => {
+  it("an essay without areas refreshes the bundle, then renders the essay-references composition for it", async () => {
     const { essayReferences } = await import("../src/lib/essay/essay-document.js");
     vi.clearAllMocks();
-    // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the render reads
+    m.getContainer.mockReturnValue({ childContainerIds: ["C"], memberInstanceIds: [] });
+    m.getRecord.mockReturnValue({ instanceId: "S", fieldValues: { essay: "E" } });
+    // biome-ignore lint/suspicious/noExplicitAny: a hand-built model with only what the refresh reads
     const model: any = {
       essayId: "E",
       title: "T",
@@ -632,7 +693,7 @@ describe("essayReferences (srs-web#278)", () => {
       namespace: "com.mudemocracy.essay",
       name: "essay-references",
     });
-    expect(m.renderDocumentView).toHaveBeenCalledWith({}, "V", "markdown", "C");
+    expect(m.renderDocumentView).toHaveBeenCalledWith({}, "V", "markdown", "B");
   });
 
   it("says so when the package predates the composition", async () => {
