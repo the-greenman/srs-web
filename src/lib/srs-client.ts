@@ -65,6 +65,10 @@ export interface SrsRepository {
   /** RFC-046 session actor for this handle's writes (engine stamps `createdBy`; never put in a payload). */
   set_actor(json: string): void;
   clear_actor(): void;
+  /** Set this session actor's attention (srs-rust#1344): `{containerId, recordId?, fieldId?}`; in memory, never written to the corpus. */
+  set_attention(json: string): string;
+  /** Clear this session actor's attention; returns whether it had one. */
+  clear_attention(): boolean;
   validate(): RepositoryValidationReport;
   // biome-ignore lint/suspicious/noExplicitAny: WASM returns `any`; unwrapped from RecordSummary[] ({ instanceId, displayLabel, record }) in listRecords() via normalizeRecordSummary()
   list_records(filter_json: string): any;

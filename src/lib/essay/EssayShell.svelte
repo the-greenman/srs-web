@@ -10,6 +10,7 @@
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import type { Snippet } from "svelte";
   import { copyHtml, copyText } from "$lib/clipboard.js";
+  import { attendTo, leave } from "$lib/attention.js";
   import { attachedBytes, attachmentPolicy, getRecord, repositoryId } from "$lib/srs-client.js";
   import type { AgentWriteGuard, SrsRepository } from "$lib/srs-client.js";
   import AgentFeed from "$lib/components/AgentFeed.svelte";
@@ -1078,6 +1079,8 @@
         class="essay-shell__page"
         aria-label={model.title}
         inert={needsName}
+        onfocusin={readOnly || !model ? undefined : (e) => attendTo(repo, model!.containerId, e.target)}
+        onfocusout={readOnly || !model ? undefined : (e) => leave(repo, e.relatedTarget)}
         ondragover={poolDrop ? (e) => dropKinds(e) && e.preventDefault() : undefined}
         ondrop={poolDrop
           ? (e) => {
