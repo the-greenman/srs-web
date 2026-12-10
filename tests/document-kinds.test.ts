@@ -45,6 +45,18 @@ describe("document kinds: agent policy", () => {
       instanceIds: [""],
     });
   });
+  it("lists the comments and references containers add-only, so they stay open inside the document's closure (srs-rust#1763)", () => {
+    const withAreas = { ...ids, commentsContainerId: "k", referencesContainerId: "f" };
+    expect(documentWriteGuard(withAreas, ESSAY_POLICY)).toEqual({
+      containerIds: ["c", "d", "b"],
+      addOnlyContainerIds: ["k", "f"],
+      instanceIds: ["a", "s"],
+      fillOnlyFields: ["paragraph_title"],
+    });
+    expect(documentWriteGuard(withAreas, { agentsWrite: true, fillOnlyFields: [] })).toMatchObject({
+      addOnlyContainerIds: ["c", "d", "b", "k", "f"],
+    });
+  });
   it("leaves out areas a document does not have yet", () => {
     expect(documentWriteGuard({ anchorId: "a", containerId: "c" }, ESSAY_POLICY)).toEqual({
       containerIds: ["c"],

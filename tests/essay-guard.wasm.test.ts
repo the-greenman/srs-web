@@ -1,8 +1,9 @@
 // @vitest-environment node
 /**
- * The essay write guard against the REAL engine (srs-web#494): with a snapshot bundle present (its
- * children include the comments and references containers) an agent session can still file a comment
- * into the comments container, and still cannot edit a paragraph body.
+ * The essay write guard against the REAL engine (srs-web#494, #634): the essay container declares the
+ * comments and references containers as children, and the guard lists them add-only (srs-rust#1763), so
+ * an agent session can still file a comment into the comments container, still cannot edit a
+ * paragraph body, and cannot remove what is filed there.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +19,7 @@ if (process.env.CI && !haveBindings) {
 const ESSAY_PACKAGE_ID = "5b14a4d4-ec08-4e5b-be75-c183aec90c40";
 
 describe.skipIf(!haveBindings)("essayWriteGuard on the real engine", () => {
-  it("lets an agent file a comment into the comments container but refuses a paragraph body edit, bundle or not", async () => {
+  it("lets an agent file a comment into the comments container but refuses a paragraph body edit and a removal from it", async () => {
     const doc = await import("../src/lib/essay/essay-document.js");
     const { bundledPackage } = await import("../src/lib/packages/bundles.js");
     const dir = path.resolve(__dirname, "../node_modules/.cache/srs-real-bindings");
@@ -38,9 +39,10 @@ describe.skipIf(!haveBindings)("essayWriteGuard on the real engine", () => {
     const p = doc.addParagraph(repo, m);
     doc.setBody(repo, p, "Writer's text.");
     m = doc.loadEssay(repo, essayId);
-    doc.refreshBundle(repo, m); // the bundle now has the comments and references containers as children
-    m = doc.loadEssay(repo, essayId);
-    expect(m.bundleContainerId).toBeTruthy();
+    // srs-web#634: the essay container itself declares the comments and references containers as children
+    const kids = repo.get_container(m.containerId).childContainerIds ?? [];
+    expect(kids).toContain(m.commentsContainerId);
+    expect(kids).toContain(m.referencesContainerId);
 
     const session = repo.open_mcp_session();
     session.set_write_guard(JSON.stringify(doc.essayWriteGuard(m)));
@@ -71,5 +73,15 @@ describe.skipIf(!haveBindings)("essayWriteGuard on the real engine", () => {
     });
     expect(comment.error, JSON.stringify(comment)).toBeUndefined();
     expect(comment.result.isError, JSON.stringify(comment)).not.toBe(true);
+
+    // add-only: a comment can be filed but not removed from the container by an agent
+    const filed = JSON.stringify(comment);
+    const id = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.exec(filed)?.[0];
+    expect(id, filed).toBeTruthy();
+    const remove = tool("container_member_remove", {
+      containerId: m.commentsContainerId,
+      instanceId: id,
+    });
+    expect(JSON.stringify(remove)).toMatch(/Rejected by the session write guard|isError|error/);
   });
 });

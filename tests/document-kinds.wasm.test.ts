@@ -78,6 +78,8 @@ describe.skipIf(!haveBindings)("document kinds on the real engine", () => {
       stateId: m.stateId,
       draftContainerId: m.draftContainerId,
       binContainerId: m.binContainerId,
+      commentsContainerId: m.commentsContainerId,
+      referencesContainerId: m.referencesContainerId,
     };
     expect(kinds.documentWriteGuard(ids, kind.policy)).toEqual(doc.essayWriteGuard(m));
 

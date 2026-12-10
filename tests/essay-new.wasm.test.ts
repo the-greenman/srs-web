@@ -109,7 +109,7 @@ describe.skipIf(!haveBindings)("essay gestures on the real engine (core relative
         placement: "after",
       })
     ).toThrow(Error); // unknown target
-    expect(getContainerOutline(repo, m.containerId).body.length).toBe(4);
+    expect(doc.loadEssay(repo, essayId).entries.length).toBe(4); // the editor state is a member but never an entry
   });
 });
 
