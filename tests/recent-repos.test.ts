@@ -8,8 +8,10 @@ import {
   removeRecent,
   toggleStar,
   workingCopySource,
+  describeHandle,
 } from "../src/lib/recent-repos.js";
 import { GitHubRepoTreeHandle } from "../src/lib/storage/github.js";
+import { LocalTreeHandle, reopenLocalDirectory } from "../src/lib/storage/local.js";
 
 const gh = (n: number) => ({ kind: "github" as const, where: `o/r${n}:main:` });
 const at = (n: number) => new Date(2026, 0, 1, 0, 0, n).toISOString();
@@ -120,11 +122,44 @@ describe("workingCopySource (srs-web#732)", () => {
 
   it("gives a restored handle's source and starting commit, as plain data", () => {
     const handle = new GitHubRepoTreeHandle("i", "r", location, () => "t", "abc");
-    expect(workingCopySource(handle)).toEqual({ kind: "github", where: "o/r:main:gov", commitSha: "abc" });
+    expect(workingCopySource(handle)).toEqual({
+      kind: "github",
+      where: "o/r:main:gov",
+      commitSha: "abc",
+    });
   });
 
   it("gives nothing without a handle or before a base exists", () => {
     expect(workingCopySource(null)).toBeUndefined();
-    expect(workingCopySource(new GitHubRepoTreeHandle("i", "r", location, () => "t"))).toBeUndefined();
+    expect(
+      workingCopySource(new GitHubRepoTreeHandle("i", "r", location, () => "t"))
+    ).toBeUndefined();
+  });
+
+  it("remembers a writable local folder, and not a read-only one", () => {
+    const dir = { name: "mine", kind: "directory" } as unknown as FileSystemDirectoryHandle;
+    const writable = new LocalTreeHandle("local-dir:mine", "mine", {}, dir);
+    expect(describeHandle(writable)).toEqual({
+      source: { kind: "local-folder", where: "mine", handle: dir },
+      label: "mine",
+    });
+    expect(describeHandle(new LocalTreeHandle("local-dir:ro", "ro", {}))).toBeNull();
+  });
+
+  it("reports a refused permission and a folder that has gone", async () => {
+    const denied = {
+      name: "d",
+      requestPermission: async () => "denied",
+    } as unknown as FileSystemDirectoryHandle;
+    await expect(reopenLocalDirectory(denied)).rejects.toThrow(/not granted/);
+    const gone = {
+      name: "g",
+      requestPermission: async () => "granted",
+      // biome-ignore lint/correctness/useYield: throws as a removed folder does
+      entries: async function* () {
+        throw new DOMException("gone", "NotFoundError");
+      },
+    } as unknown as FileSystemDirectoryHandle;
+    await expect(reopenLocalDirectory(gone)).rejects.toThrow(/moved or deleted/);
   });
 });

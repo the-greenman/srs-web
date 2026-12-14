@@ -8,10 +8,14 @@
  */
 import type { WorkingCopySource } from "./browser-cache.js";
 import { GitHubRepoTreeHandle } from "./storage/github.js";
+import { LocalTreeHandle } from "./storage/local.js";
 import type { DocumentHandle } from "./storage/types.js";
 
 /** `where` is `owner/repo:branch:dir`, the form `GitHubProvider.openTree` takes as an entry path. */
-export type RecentSource = { kind: "github"; where: string };
+export type RecentSource =
+  | { kind: "github"; where: string }
+  /** A folder picked on this device (srs-web#662): `where` is its name, `handle` is kept in IndexedDB. */
+  | { kind: "local-folder"; where: string; handle: FileSystemDirectoryHandle };
 
 export interface RecentRepo {
   key: string;
@@ -28,6 +32,7 @@ const DB_NAME = "srs-web-recent";
 const STORE = "lists";
 const KEY = "repos";
 
+// Two local folders with the same name share one entry (the later open wins): a handle has no stable id.
 const keyOf = (s: RecentSource) => `${s.kind}:${s.where}`;
 
 /** The source and label to remember for an opened handle, or null when it cannot be reopened. */
@@ -36,6 +41,12 @@ export function describeHandle(
 ): { source: RecentSource; label: string } | null {
   if (handle instanceof GitHubRepoTreeHandle) {
     return { source: { kind: "github", where: handle.where }, label: handle.repoLabel };
+  }
+  if (handle instanceof LocalTreeHandle && handle.directory) {
+    return {
+      source: { kind: "local-folder", where: handle.name, handle: handle.directory },
+      label: handle.name,
+    };
   }
   return null;
 }
@@ -112,8 +123,11 @@ const isRecent = (r: unknown): r is RecentRepo =>
   typeof (r as RecentRepo).label === "string" &&
   typeof (r as RecentRepo).starred === "boolean" &&
   typeof (r as RecentRepo).lastOpened === "string" &&
-  (r as RecentRepo).source?.kind === "github" &&
-  typeof (r as RecentRepo).source?.where === "string";
+  typeof (r as RecentRepo).source?.where === "string" &&
+  ((r as RecentRepo).source.kind === "github" ||
+    ((r as RecentRepo).source.kind === "local-folder" &&
+      typeof (r as { source: { handle?: unknown } }).source.handle === "object" &&
+      (r as { source: { handle?: unknown } }).source.handle !== null));
 
 export async function loadRecent(): Promise<RecentRepo[]> {
   try {

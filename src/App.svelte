@@ -90,6 +90,7 @@
     downloadArchive,
     isGitBranchAware,
     openLocalFile,
+    reopenLocalDirectory,
     stripSrsExtension,
     toArchiveName,
     StorageError,
@@ -1087,6 +1088,11 @@
     recentError = null;
     recentBusyKey = entry.key;
     try {
+      if (entry.source.kind === "local-folder") {
+        // First await is the permission prompt, which needs this click's user gesture (srs-web#662).
+        await loadDocument(await reopenLocalDirectory(entry.source.handle));
+        return;
+      }
       const github = storageProviders.github as GitHubProvider | undefined;
       if (!github?.configured) throw new Error("GitHub is not configured on this site.");
       await github.authenticate();

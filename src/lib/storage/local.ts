@@ -85,6 +85,7 @@ declare global {
   /** Not in lib.dom yet, though every engine that ships the API implements it. */
   interface FileSystemDirectoryHandle {
     entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
+    requestPermission?(descriptor?: { mode?: "read" | "readwrite" }): Promise<PermissionState>;
   }
   interface Window {
     showDirectoryPicker?(options?: {
@@ -182,6 +183,11 @@ export class LocalTreeHandle implements DocumentHandle, RepoTreeAware {
         : undefined;
   }
 
+  /** The folder handle behind a writable open, which Recent keeps to reopen it (srs-web#662). */
+  get directory(): FileSystemDirectoryHandle | undefined {
+    return this.dir;
+  }
+
   readTree(): Promise<Record<string, Uint8Array>> {
     // A copy, not the base itself: the caller owns and mutates the tree it gets
     // back, and commitTree() has to diff against what was actually on disk.
@@ -263,6 +269,32 @@ export async function pickLocalDirectory(): Promise<LocalTreeHandle | null> {
     throw e;
   }
   const files = await readDirectory(dir);
+  assertRepoTree(files);
+  return new LocalTreeHandle(`local-dir:${dir.name}`, dir.name, files, dir);
+}
+
+/**
+ * Reopen a folder remembered by Recent (srs-web#662). Call it straight from the click: the permission
+ * prompt needs the user gesture. Says why when access is refused or the folder moved or was deleted.
+ */
+export async function reopenLocalDirectory(
+  dir: FileSystemDirectoryHandle
+): Promise<LocalTreeHandle> {
+  if (dir.requestPermission) {
+    const state = await dir.requestPermission({ mode: "readwrite" });
+    if (state !== "granted") {
+      throw new StorageError("unsupported", `Access to the folder "${dir.name}" was not granted.`);
+    }
+  }
+  let files: Record<string, Uint8Array>;
+  try {
+    files = await readDirectory(dir);
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === "NotFoundError") {
+      throw new StorageError("unsupported", `The folder "${dir.name}" was moved or deleted.`);
+    }
+    throw e;
+  }
   assertRepoTree(files);
   return new LocalTreeHandle(`local-dir:${dir.name}`, dir.name, files, dir);
 }
