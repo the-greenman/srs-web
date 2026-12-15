@@ -8,10 +8,14 @@
  */
 import type { WorkingCopySource } from "./browser-cache.js";
 import { GitHubRepoTreeHandle } from "./storage/github.js";
+import type { LocalFileHandle } from "./storage/local.js";
 import type { DocumentHandle } from "./storage/types.js";
 
 /** `where` is `owner/repo:branch:dir`, the form `GitHubProvider.openTree` takes as an entry path. */
-export type RecentSource = { kind: "github"; where: string };
+export type RecentSource =
+  | { kind: "github"; where: string }
+  /** A file picked through `showOpenFilePicker`; `where` is a unique id (names repeat), the label is the name. */
+  | { kind: "local-file"; where: string; handle: LocalFileHandle };
 
 export interface RecentRepo {
   key: string;
@@ -112,8 +116,11 @@ const isRecent = (r: unknown): r is RecentRepo =>
   typeof (r as RecentRepo).label === "string" &&
   typeof (r as RecentRepo).starred === "boolean" &&
   typeof (r as RecentRepo).lastOpened === "string" &&
-  (r as RecentRepo).source?.kind === "github" &&
-  typeof (r as RecentRepo).source?.where === "string";
+  typeof (r as RecentRepo).source?.where === "string" &&
+  ((r as RecentRepo).source.kind === "github" ||
+    ((r as RecentRepo).source.kind === "local-file" &&
+      typeof ((r as RecentRepo).source as { handle?: LocalFileHandle }).handle?.getFile ===
+        "function"));
 
 export async function loadRecent(): Promise<RecentRepo[]> {
   try {

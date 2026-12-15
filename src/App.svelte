@@ -90,6 +90,8 @@
     downloadArchive,
     isGitBranchAware,
     openLocalFile,
+    readRememberedFile,
+    type LocalFileHandle,
     stripSrsExtension,
     toArchiveName,
     StorageError,
@@ -275,7 +277,7 @@
     void recentLoaded.then(() => {
       recent = edit(recent);
       // A snapshot: IndexedDB cannot store a $state proxy (srs-web#728).
-      void saveRecent($state.snapshot(recent));
+      void saveRecent($state.snapshot(recent) as RecentRepo[]);
     });
   }
   let restoreError = $state<string | null>(null);
@@ -1081,12 +1083,40 @@
     }
   }
 
+  /** A file opened through the handle-capable picker joins Recent (srs-web#663). */
+  async function rememberFile(name: string, handle: LocalFileHandle): Promise<void> {
+    await recentLoaded;
+    // The same file picked again refreshes its entry (and keeps its star); a same-named other file is new.
+    let where: string = crypto.randomUUID();
+    for (const r of recent) {
+      if (r.source.kind !== "local-file") continue;
+      const same = await handle.isSameEntry?.(r.source.handle).catch(() => false);
+      if (same) {
+        where = r.source.where;
+        break;
+      }
+    }
+    editRecent((list) =>
+      recordOpened(list, { kind: "local-file", where, handle }, name, new Date().toISOString())
+    );
+  }
+
   /** Reopen a Recent entry (srs-web#661): GitHub as `openRepoLink` does, sign-in first when needed. */
   async function openRecent(entry: RecentRepo): Promise<void> {
     if (recentBusyKey !== null) return;
     recentError = null;
     recentBusyKey = entry.key;
     try {
+      if (entry.source.kind === "local-file") {
+        // Permission is asked from this click; a file that moved or went is said so, not listed dead.
+        const file = await readRememberedFile(entry.source.handle);
+        await openLocalFile(file, {
+          onOpen: (h) => loadDocument(h),
+          onOpenArchive: (bytes, name) => loadArchiveDocument(bytes, name),
+        });
+        editRecent((list) => recordOpened(list, entry.source, entry.label, new Date().toISOString()));
+        return;
+      }
       const github = storageProviders.github as GitHubProvider | undefined;
       if (!github?.configured) throw new Error("GitHub is not configured on this site.");
       await github.authenticate();
@@ -1511,6 +1541,7 @@
       onOpen={loadDocument}
       onOpenArchive={loadArchiveDocument}
       onOpenUrl={openFromUrl}
+      onRememberFile={rememberFile}
     />
   {:else}
     <Landing
@@ -1519,6 +1550,7 @@
       onOpen={loadDocument}
       onOpenArchive={loadArchiveDocument}
       onOpenUrl={openFromUrl}
+      onRememberFile={rememberFile}
       onCreate={createRepository}
       {recents}
       notices={landingNotices}

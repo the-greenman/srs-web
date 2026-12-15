@@ -17,6 +17,9 @@
     openLocalFile,
     canPickLocalDirectory,
     pickLocalDirectory,
+    canPickLocalFile,
+    pickLocalFile,
+    type LocalFileHandle,
     treeFromDirectoryInput,
     type ScanMode,
     type ScanOutcome,
@@ -38,9 +41,11 @@
     onOpenArchive?: (bytes: Uint8Array, name: string) => Promise<void>;
     /** Read-only open of an archive link (the same path as `?open=`); throws the user-facing reason. */
     onOpenUrl?: (url: string) => Promise<void>;
+    /** A file opened through the handle-capable picker, for the caller's Recent list (srs-web#663). */
+    onRememberFile?: (name: string, handle: LocalFileHandle) => void | Promise<void>;
   }
 
-  let { providers, onOpen, onOpenArchive, onOpenUrl }: Props = $props();
+  let { providers, onOpen, onOpenArchive, onOpenUrl, onRememberFile }: Props = $props();
 
   type Busy = "local" | "url" | "dropbox" | "google-drive" | "github";
   /** Providers that browse a folder tree in the shared modal (list + open). */
@@ -172,6 +177,16 @@
     input.value = "";
   }
 
+  /** Chromium: pick a file keeping its handle, so Recent can reopen it (srs-web#663). */
+  function handleRememberedFile(): void {
+    void run("local", async () => {
+      const picked = await pickLocalFile();
+      if (!picked) return;
+      await openLocalFile(picked.file, { onOpen, onOpenArchive });
+      onRememberFile?.(picked.file.name, picked.handle);
+    });
+  }
+
   /** Chromium: File System Access directory picker — opens read + write (srs-web#248). */
   function handleLocalFolder(): void {
     void run("local", async () => {
@@ -294,6 +309,17 @@
   </label>
 
   <div class="source-chooser__rows">
+    {#if canPickLocalFile()}
+      <SourceRow
+        icon={FolderOpen}
+        label="File on this device, remembered"
+        busy={busy === "local"}
+        data-testid="source-local-file-remembered"
+        disabled={busy !== null}
+        title="Open a .srs or .srsj file and list it under Favourites and recent"
+        onclick={handleRememberedFile}
+      />
+    {/if}
     {#if canPickLocalDirectory()}
       <SourceRow
         icon={FolderOpen}
