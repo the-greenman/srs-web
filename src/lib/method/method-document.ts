@@ -38,7 +38,7 @@ export const HELD_BY = "com.semanticops.method/held-by";
 export const CONCERNS = "com.semanticops.method/concerns";
 export const ANSWERS = "com.semanticops.method/answers";
 const DERIVED_FROM = "derived-from";
-/** Relations a fork carries (srs-rust#1354). Revisit with srs-rust#1377 (engine re-pointing). */
+/** Relations a fork carries (srs-rust#1354). The engine re-points a carried end to an existing affirmed counterpart (srs-rust#1377), so a cluster or persona affirmed before or after its problem ends up linked to the affirmed problem (tests/method-affirm.wasm.test.ts); this table only says which relations travel. */
 const CARRY: Record<Entity, "outgoing" | "all"> = {
   problem: "all",
   remedy: "outgoing",
