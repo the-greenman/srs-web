@@ -9,6 +9,7 @@ import {
   toggleStar,
   workingCopySource,
 } from "../src/lib/recent-repos.js";
+import { readRememberedFile } from "../src/lib/storage/local.js";
 import { GitHubRepoTreeHandle } from "../src/lib/storage/github.js";
 
 const gh = (n: number) => ({ kind: "github" as const, where: `o/r${n}:main:` });
@@ -115,16 +116,79 @@ describe("recent-repos persistence", () => {
   });
 });
 
+describe("local-file entries (srs-web#663)", () => {
+  const fileHandle = (name: string) => ({
+    kind: "file" as const,
+    name,
+    getFile: async () => new File([""], name),
+  });
+  const lf = (name: string) => ({
+    kind: "local-file" as const,
+    where: name,
+    handle: fileHandle(name),
+  });
+
+  it("lists a file beside GitHub entries, stars it, and refreshes by id", () => {
+    let l: RecentRepo[] = recordOpened([], gh(1), "o/r1", at(1));
+    l = recordOpened(l, lf("a.srs"), "a.srs", at(2));
+    l = recordOpened(l, lf("a.srs"), "a.srs", at(3));
+    expect(l.map((r) => r.label)).toEqual(["a.srs", "o/r1"]);
+    l = toggleStar(l, l[0]?.key ?? "");
+    expect(l[0]?.starred).toBe(true);
+  });
+
+  it("keeps two same-named files apart by id", () => {
+    let l: RecentRepo[] = [];
+    l = recordOpened(l, { ...lf("a.srs"), where: "1" }, "a.srs", at(1));
+    l = recordOpened(l, { ...lf("a.srs"), where: "2" }, "a.srs", at(2));
+    expect(l).toHaveLength(2);
+  });
+
+  it("reopens a readable file and says so when it is gone or refused", async () => {
+    const h = fileHandle("a.srs");
+    await expect(readRememberedFile(h)).resolves.toBeInstanceOf(File);
+    const gone = {
+      ...h,
+      getFile: async () => {
+        throw new DOMException("x", "NotFoundError");
+      },
+    };
+    await expect(readRememberedFile(gone)).rejects.toThrow(/Remove it from this list/);
+    const denied = {
+      ...h,
+      queryPermission: async () => "prompt" as const,
+      requestPermission: async () => "denied" as const,
+    };
+    await expect(readRememberedFile(denied)).rejects.toThrow(/Permission/);
+  });
+
+  it("keeps a stored file entry that has a handle and drops one without", async () => {
+    const data = stubIndexedDB();
+    const good = recordOpened([], lf("a.srs"), "a.srs", at(1));
+    data.set("repos", [
+      ...good,
+      { ...good[0], key: "local-file:b", source: { kind: "local-file", where: "b" } },
+    ]);
+    expect(await loadRecent()).toHaveLength(1);
+  });
+});
+
 describe("workingCopySource (srs-web#732)", () => {
   const location = { apiBase: "https://x", owner: "o", repo: "r", branch: "main", dir: "gov" };
 
   it("gives a restored handle's source and starting commit, as plain data", () => {
     const handle = new GitHubRepoTreeHandle("i", "r", location, () => "t", "abc");
-    expect(workingCopySource(handle)).toEqual({ kind: "github", where: "o/r:main:gov", commitSha: "abc" });
+    expect(workingCopySource(handle)).toEqual({
+      kind: "github",
+      where: "o/r:main:gov",
+      commitSha: "abc",
+    });
   });
 
   it("gives nothing without a handle or before a base exists", () => {
     expect(workingCopySource(null)).toBeUndefined();
-    expect(workingCopySource(new GitHubRepoTreeHandle("i", "r", location, () => "t"))).toBeUndefined();
+    expect(
+      workingCopySource(new GitHubRepoTreeHandle("i", "r", location, () => "t"))
+    ).toBeUndefined();
   });
 });

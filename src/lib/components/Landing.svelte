@@ -18,6 +18,7 @@
     onOpen,
     onOpenArchive,
     onOpenUrl,
+    onRememberFile,
     onCreate,
     notices,
     recents = {},
@@ -40,7 +41,7 @@
     <RecentRepos {...recents} />
     <section class="landing__section">
       <SectionHeader number="01" label="Open" />
-      <SourceChooser {providers} {onOpen} {onOpenArchive} {onOpenUrl} />
+      <SourceChooser {providers} {onOpen} {onOpenArchive} {onOpenUrl} {onRememberFile} />
     </section>
     <section class="landing__section">
       <SectionHeader number="02" label="Start new" />

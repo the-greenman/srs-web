@@ -24,6 +24,7 @@
     onOpen,
     onOpenArchive,
     onOpenUrl,
+    onRememberFile,
     ...rest
   }: {
     items: HelpItem[];
@@ -83,7 +84,7 @@
     {/if}
     <section class="landing__section">
       <SectionHeader number="03" label="Open" />
-      <SourceChooser {providers} {onOpen} {onOpenArchive} {onOpenUrl} />
+      <SourceChooser {providers} {onOpen} {onOpenArchive} {onOpenUrl} {onRememberFile} />
     </section>
     <section class="landing__section">
       <SectionHeader number="04" label="How it works" />

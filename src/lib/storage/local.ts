@@ -297,3 +297,66 @@ export async function treeFromDirectoryInput(
   assertRepoTree(files);
   return new LocalTreeHandle(`local-dir:${root}`, root, files);
 }
+
+// ---------------------------------------------------------------------------
+// A single file with a handle, so Recent can reopen it (srs-web#663)
+// ---------------------------------------------------------------------------
+
+/** The File System Access handle for one file, as far as srs-web uses it (not in lib.dom everywhere). */
+export interface LocalFileHandle {
+  readonly kind: "file";
+  readonly name: string;
+  isSameEntry?(other: LocalFileHandle): Promise<boolean>;
+  getFile(): Promise<File>;
+  queryPermission?(d: { mode: "read" }): Promise<"granted" | "denied" | "prompt">;
+  requestPermission?(d: { mode: "read" }): Promise<"granted" | "denied" | "prompt">;
+}
+
+declare global {
+  interface Window {
+    showOpenFilePicker?(options?: {
+      multiple?: boolean;
+      types?: { description?: string; accept: Record<string, string[]> }[];
+    }): Promise<LocalFileHandle[]>;
+  }
+}
+
+/** Chromium only: the plain file input gives no handle, so nothing it opens can be remembered. */
+export const canPickLocalFile = (): boolean =>
+  typeof window !== "undefined" && typeof window.showOpenFilePicker === "function";
+
+/** Pick one `.srs`/`.srsj` file keeping its handle; null when the user cancels. */
+export async function pickLocalFile(): Promise<{ file: File; handle: LocalFileHandle } | null> {
+  const picker = window.showOpenFilePicker;
+  if (!picker) return null;
+  try {
+    const [handle] = await picker.call(window, {
+      multiple: false,
+      types: [
+        {
+          description: "SRS files",
+          accept: { "application/octet-stream": [".srs"], "application/json": [".srsj", ".json"] },
+        },
+      ],
+    });
+    return handle ? { file: await handle.getFile(), handle } : null;
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") return null;
+    throw e;
+  }
+}
+
+/** Reopen a remembered file: ask permission (from a click), then read it. Says so when it is gone. */
+export async function readRememberedFile(handle: LocalFileHandle): Promise<File> {
+  if (handle.queryPermission && (await handle.queryPermission({ mode: "read" })) !== "granted") {
+    if ((await handle.requestPermission?.({ mode: "read" })) !== "granted") {
+      throw new Error("Permission to read the file was not given.");
+    }
+  }
+  try {
+    return await handle.getFile();
+  } catch {
+    // Moved, deleted, locked or a stale handle: all mean the entry can no longer open.
+    throw new Error("The file is not available any more. Remove it from this list.");
+  }
+}
