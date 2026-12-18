@@ -66,13 +66,26 @@ describe.skipIf(!haveBindings)("lens board columns on the real engine (srs-spec.
     data = await import("../src/lib/lens/lens-data.js");
   });
 
-  it("type, composition, find and set lenses show label, type and state columns only", () => {
+  it("composition, find and set lenses show label, type and state columns only", () => {
     const all = lens.deriveLenses(repo, [PACKAGE]);
     const pick = (prefix: string) => all.find((l) => l.id.startsWith(prefix))!;
-    for (const l of [pick("type:"), pick("comp:"), pick("find"), pick("set")]) {
+    for (const l of [pick("comp:"), pick("find"), pick("set")]) {
       expect(l, l.id).toBeDefined();
       expect(data.loadCollection(repo, l).columns, l.id).toEqual(FIXED);
     }
+  });
+
+  it("a type lens shows the schema's first short fields in schema order, by field id", () => {
+    const all = lens.deriveLenses(repo, [PACKAGE]);
+    const l = all.find((x) => x.id.startsWith("type:"))!;
+    const { columns, items } = data.loadCollection(repo, l);
+    const fields = columns.filter((c: { kind: string }) => c.kind === "field");
+    expect(columns[0]).toEqual({ kind: "label" });
+    expect(fields.length).toBeLessThanOrEqual(4);
+    const props = client.typeSchema(repo, items[0].typeId, items[0].record.typeVersion).schema.properties;
+    for (const c of fields) expect(props[c.fieldName]["x-srs-field-id"]).toBe(c.fieldId);
+    const orders = fields.map((c: { fieldName: string }) => props[c.fieldName]["x-srs-order"]);
+    expect(orders).toEqual([...orders].sort((a: number, b: number) => a - b));
   });
 
   it("nav lens columns are the ColumnSpec", () => {

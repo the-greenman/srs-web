@@ -28,7 +28,7 @@
 -->
 <script lang="ts" module>
   import type { Address } from "$lib/address.js";
-  import type { SrsRepository } from "$lib/srs-client.js";
+  import type { FieldFacet, SrsRepository } from "$lib/srs-client.js";
 
   /** The last lens address of this session, per loaded repository: memory only, no storage. */
   const lastVisit = new WeakMap<SrsRepository, Address>();
@@ -87,6 +87,7 @@
     containersOf,
     contextGroups,
     expandItem,
+    fieldValueById,
     graphEdges,
     linkCount,
     loadBlocks,
@@ -94,6 +95,7 @@
     loadContainerBlocks,
     loadDocument,
     loadEdges,
+    loadFieldFacets,
     loadRead,
     resolves,
     shownIn,
@@ -212,6 +214,8 @@
   let error = $state<string | null>(null);
   let railOpen = $state(false);
   let collection = $state<CollectionData>(EMPTY);
+  /** The engine's Field facets over the whole set, by Field id (RFC-053); empty where `find` cannot scope. */
+  let fieldFacets = $state<FieldFacet[]>([]);
   let expanded = $state(new Set<string>());
 
   const fail = (e: unknown) => (error = e instanceof Error ? e.message : String(e));
@@ -304,12 +308,14 @@
     expandedFor = l;
     hint = undefined;
     mode = l?.focus.kind ?? "read";
+    fieldFacets = [];
     if (!l) {
       collection = EMPTY;
       return;
     }
     try {
       collection = loadCollection(repo, l);
+      fieldFacets = loadFieldFacets(repo, l);
       error = null;
       restoreExpanded(l);
     } catch (e) {
@@ -407,7 +413,7 @@
 
   // ── Distinctions ──
   const isOutline = $derived(lens?.collection.kind === "outline");
-  const byOptions = $derived(collectionOptions(collection.items, isOutline));
+  const byOptions = $derived(collectionOptions(collection.items, isOutline, fieldFacets));
   const kindBy = $derived(lens ? defaultBy(lens.collection) : "type");
   const chosenBy = $derived(by && byOptions.some((o) => o.value === by) ? by : null);
   /** The board's presentation default (D7): with no choice made, the first option that splits the set. */
@@ -432,6 +438,7 @@
     items: groupItems(collection.items, effectiveBy, {
       containersOf: (id) => containerTitles.get(id) ?? [],
       kindDefault: kindBy,
+      fieldValue: (i, fieldId) => fieldValueById(repo, i, fieldId),
     }),
   });
   /** The board shows one group (or none): it says what splits it. */
