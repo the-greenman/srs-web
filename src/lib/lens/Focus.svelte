@@ -16,10 +16,10 @@
   import MarkdownView from "$lib/components/MarkdownView.svelte";
   import Select from "$lib/components/Select.svelte";
   import Tag from "$lib/components/Tag.svelte";
-  import { humanise } from "$lib/labels.js";
   import SectionForm from "$lib/editor/SectionForm.svelte";
   import type { UpdateRecordInput } from "$lib/srs-client.js";
   import type { Status } from "$lib/types";
+  import NoteProse from "../../rendering/NoteProse.svelte";
   import RecordProse from "../../rendering/RecordProse.svelte";
   import type { FocusData, ReadData } from "./lens-data.js";
 
@@ -103,18 +103,11 @@
 {#snippet read(b: ReadData, heading: "h2" | "h3")}
   {#if b.record}
     <RecordProse record={b.record} fields={b.fields} composites={b.composites} {heading} />
+  {:else if b.note}
+    <NoteProse note={b.note} title={b.label} {heading} />
   {:else}
     <svelte:element this={heading} class="record-prose__title">{b.label}</svelte:element>
-    {#if b.note}
-      {#each b.note.sections ?? [] as s, k (k)}
-        {#if s.content?.trim()}
-          {#if (b.note.sections?.length ?? 0) > 1}<h4 class="record-prose__label">{s.label || humanise(s.name ?? "")}</h4>{/if}
-          <MarkdownView value={s.content} />
-        {/if}
-      {/each}
-    {:else}
-      <p class="lens-empty">A note; its text is not shown here.</p>
-    {/if}
+    <p class="lens-empty">A note; its text is not shown here.</p>
   {/if}
 {/snippet}
 
