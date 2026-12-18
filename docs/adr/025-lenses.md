@@ -225,8 +225,8 @@ These engine gaps limit Lenses. The numbers are canonical: every `ponytail:` in
 2. **No per-record anchors in rendered composition output.** srs-rust#1288. "As
    published" cannot highlight or scroll to the selection, and Document mode builds
    its own blocks one level deep.
-3. **A Tier 0 note cannot be read through WASM.** srs-rust#1379. Focus says "A note;
-   its text is not shown here."
+3. **Closed.** A Tier 0 note could not be read through WASM (srs-rust#1379); `getNote`
+   now reads it, and Focus shows a note's sections.
 4. **`find` hits carry no field values.** srs-rust#1380. The Everything and type
    lenses call `getRecord` once per hit.
 5. **A Composition has no display title.** the-greenman/srs#928 (spec RFC needed).
