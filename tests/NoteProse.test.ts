@@ -25,7 +25,7 @@ describe("NoteProse", () => {
   it("renders the title with an empty sections array", () => {
     const { container } = render(NoteProse, { note: note([]), title: "A note" });
     expect(container.querySelector('[data-part="title"]')?.textContent).toBe("A note");
-    expect(container.textContent).toBe("A note");
+    expect(container.textContent?.trim()).toBe("A note");
   });
 
   it("a blank section is skipped entirely", () => {
@@ -34,7 +34,7 @@ describe("NoteProse", () => {
       title: "A note",
     });
     expect(container.querySelector('[data-part="label"]')).toBeNull();
-    expect(container.textContent).toBe("A note");
+    expect(container.textContent?.trim()).toBe("A note");
   });
 
   it("one non-blank section renders its content with no label", () => {

@@ -75,7 +75,7 @@ No new TS type. `NoteProse` consumes the existing `NoteInstance` type from `$lib
 
 - [x] `npm run typecheck` passes (0 errors, same 4 pre-existing warnings as PR #871's baseline)
 - [x] `npm run lint` passes
-- [x] `npm test` — same 32/33 pre-existing failing files as the unmodified baseline (WASM bindings not built in this cloud session, per #871's own documented gate note); `tests/NoteProse.test.ts` fails identically for the same infra reason, not a logic failure. `tests/ReadPage.test.ts`/`tests/Focus.test.ts` were already in that pre-existing failing set before this change, confirmed by diffing the failing-file list before/after.
+- [x] `npm test` — full suite green: 195/195 files, 1536/1536 tests pass (a `npm run build` part-way through this session fetched/generated the WASM binding artifacts that were initially missing in this cloud sandbox, resolving the ~32-file pre-existing failure set PR #871 had documented). The code-review pass caught a real bug in two of `NoteProse.test.ts`'s own new assertions (exact-equality on `textContent` tripped by a stray whitespace text node from the markup's line break) — fixed with `.trim()`; not a logic bug in `NoteProse.svelte` itself.
 - [x] `npm run build` succeeds; verified in a real browser (pre-installed Chromium, pointed at the dev server) that `/styleguide`'s `sg-read-wall` frame — which exercises `ReadPage`'s note branch through the real WASM engine (not mocked) — renders identically to before: "Findings" title, the single section's content with no label, no console/page errors.
 - [ ] `npm run e2e` — could not run in this environment: the project's pinned Chromium build (`chromium-1194`) and the environment's installed Playwright-core build (`chromium_headless_shell-1223`) are both absent; only `chromium-1243`/`chromium_headless_shell-1243` and a generic `chromium` symlink are installed. Pre-existing environment/tooling version drift, unrelated to this change — not attempted to fix here (out of scope for a presentation refactor). Compensated for with the direct-browser styleguide verification above.
 
@@ -103,7 +103,7 @@ npm run e2e
 - [x] `npm run typecheck` passes
 - [x] `npm run lint` passes
 - [x] `npm run build` succeeds
-- [x] `npm test` — pre-existing failing-file set unchanged (WASM-infra, see Acceptance Criteria above)
+- [x] `npm test` — full suite green (195/195 files, 1536/1536 tests; see Acceptance Criteria above)
 - [x] Diff touches `src/rendering/NoteProse.svelte` (new), `tests/NoteProse.test.ts` (new), `src/lib/read/ReadPage.svelte`, `src/lib/lens/Focus.svelte`
 
 ## Coordination Rules
