@@ -113,7 +113,10 @@ describe.skipIf(!haveBindings)("lens model on the real engine (srs-spec.srs)", (
     expect(d.items.length).toBeLessThanOrEqual(data.PAGE);
     expect(d.items.length).toBe(Math.min(d.total, data.PAGE));
     expect(d.items.every((i) => i.record && i.typeId === CONCEPT_TYPE)).toBe(true);
-    expect(d.columns).toEqual([{ kind: "label" }, { kind: "type" }, { kind: "state" }]);
+    // Schema-order columns by field id (RFC-053), or label/type/state when the Type has no short field.
+    expect(d.columns[0]).toEqual({ kind: "label" });
+    for (const c of d.columns.filter((x) => x.kind === "field")) expect(c.fieldId).toBeTruthy();
+    expect(d.columns.filter((x) => x.kind === "field").length).toBeLessThanOrEqual(4);
   });
 
   it("defaultContext groups only the record's own edges", () => {
