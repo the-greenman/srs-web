@@ -7,6 +7,7 @@
   import Star from '@lucide/svelte/icons/star';
   import X from '@lucide/svelte/icons/x';
   import GitBranch from '@lucide/svelte/icons/git-branch';
+  import Folder from '@lucide/svelte/icons/folder';
   import IconButton from './IconButton.svelte';
   import Notice from './Notice.svelte';
   import SectionHeader from './SectionHeader.svelte';
@@ -32,6 +33,7 @@
 
   /** "main" or "main · sub/dir" from a GitHub `owner/repo:branch:dir`. */
   function recentHint(entry: RecentRepo): string {
+    if (entry.source.kind === 'local-folder') return 'On this device';
     const [, branch = '', ...dir] = entry.source.where.split(':');
     const sub = dir.join(':');
     return sub ? `${branch} · ${sub}` : branch;
@@ -46,7 +48,7 @@
       {#each recent as entry (entry.key)}
         <li class="landing__recent-item" data-testid="recent-item">
           <SourceRow
-            icon={GitBranch}
+            icon={entry.source.kind === 'local-folder' ? Folder : GitBranch}
             label={entry.label}
             hint={recentHint(entry)}
             busy={recentBusyKey === entry.key}
