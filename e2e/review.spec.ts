@@ -44,7 +44,6 @@ test("one queue, origin first, answered in place", async ({ page }) => {
   await expect(origin.getByTestId("review-words").first()).toContainText("Derived from these words");
   await expect(origin).toContainText("The owner, recorded verbatim.");
 
-  if (process.env.REVIEW_SHOT) await page.screenshot({ path: process.env.REVIEW_SHOT, fullPage: true });
   await page.getByTestId("review-tick").click();
   await expect(asks).toHaveCount(total - 1);
 
