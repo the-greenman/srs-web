@@ -1,5 +1,6 @@
 import type { Address } from "$lib/address.js";
 import type { AgentPanelCtx, AgentStatus } from "$lib/agent-activity.js";
+import { COMMENT_TYPE_ID, SO_COMMENT_TYPE_ID } from "$lib/comments.js";
 import { findDocumentKinds } from "$lib/document-kinds.js";
 import DocumentShell from "$lib/essay/DocumentShell.svelte";
 import EssayShell from "$lib/essay/EssayShell.svelte";
@@ -11,6 +12,7 @@ import GuidesShell from "$lib/guides/GuidesShell.svelte";
 import MethodShell from "$lib/method/MethodShell.svelte";
 import { PROBLEM_TYPE_ID } from "$lib/method/method-document.js";
 import { bundledPackage } from "$lib/packages/bundles.js";
+import ReviewShell from "$lib/review/ReviewShell.svelte";
 import SiteShell from "$lib/site/SiteShell.svelte";
 import { newPage } from "$lib/site/site-edit.js";
 import { findSite } from "$lib/site/site-views.js";
@@ -89,6 +91,8 @@ export interface EditorDefinition {
   description: string;
   /** UUID of the type whose presence in the repo's resolved types makes this editor available. */
   entryTypeId: string;
+  /** Other types whose presence also makes the editor available (an editor over several packages). */
+  alsoEntryTypeIds?: string[];
   /**
    * A further test, for an editor a package's definitions offer rather than one type (ADR-033 amends
    * ADR-022): false = not offered at all, not even for install.
@@ -210,6 +214,17 @@ export const EDITORS: EditorDefinition[] = [
     requires: [],
     component: MethodShell,
   },
+  {
+    id: "review",
+    label: "Review",
+    description:
+      "Everything waiting for you in one queue: proposed decisions, suggested records and agents' questions, each with where it came from.",
+    // Offered wherever something can be asked: a decision to ratify, or a comment to answer.
+    entryTypeId: DECISION_TYPE_ID,
+    alsoEntryTypeIds: [SO_COMMENT_TYPE_ID, COMMENT_TYPE_ID],
+    requires: [],
+    component: ReviewShell,
+  },
 ];
 
 /** An unmet requirement and the one human-readable reason (built once; the picker shows it in two places). */
@@ -278,7 +293,9 @@ export function availableEditors(repo: SrsRepository, types: TypeSummary[]): Off
   const offered: OfferedEditor[] = [];
   for (const editor of EDITORS) {
     if (editor.offered && !offeredSafely(editor.offered, repo)) continue;
-    const present = ids.has(editor.entryTypeId);
+    const present = [editor.entryTypeId, ...(editor.alsoEntryTypeIds ?? [])].some((id) =>
+      ids.has(id)
+    );
     if (editor.requires.length === 0) {
       if (present) offered.push({ editor, unmet: null });
       continue;

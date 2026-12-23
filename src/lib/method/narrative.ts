@@ -1,3 +1,4 @@
+import { noteWords } from "$lib/review/review.js";
 /**
  * Narrative affirmation (srs-web#622, remedy 2910ac1e): a conversation's vignettes in order, each
  * with the owner's words verbatim and the records derived from it beside them, so the owner affirms
@@ -36,13 +37,10 @@ export interface DerivedView {
 export interface VignetteView {
   id: string;
   title: string;
-  /** The owner's words, verbatim (the note's `narrative` section). */
+  /** The owner's words, verbatim (the note's `narrative`, `verbatim` or `words` section). */
   words: string;
   derived: DerivedView[];
 }
-
-const section = (n: NoteInstance, name: string) =>
-  n.sections?.find((s) => s.name === name)?.content ?? "";
 
 /** Conversation containers (identity note tagged `conversation`), newest title first (titles start with the date). */
 export function listConversations(repo: SrsRepository): Conversation[] {
@@ -87,7 +85,7 @@ export function loadConversation(
     .map((n) => ({
       id: n.instanceId,
       title: n.title ?? "",
-      words: section(n, "narrative"),
+      words: noteWords(n),
       derived: (derivedFrom.get(n.instanceId) ?? []).map(view).filter((d): d is DerivedView => !!d),
     }));
 }
