@@ -1,7 +1,9 @@
 /**
  * The one URL hash address (ADR-023): the only module that parses, formats or writes the hash.
  * Keys, in order: `e` essay, `p` paragraph (scroll + focus), `z` zoom, `lens` lens id (ADR-025),
- * `read` the container the Read view reads (ADR-029), `id` the shell-neutral selected instance,
+ * `read` the container the Read view reads (ADR-029), `id` the shell-neutral selected instance, `in` the container
+ * that instance is listed in (the explorer's Structure tree: one record sits in several containers, so `id` alone
+ * cannot name the row; with no `id`, the container itself is selected),
  * `by` Collection "Tell apart by", `ctxby` Context "Tell apart by". Ids are instance UUIDs. The query string stays reserved for boot links
  * (ADR-021); the link trail lives in `history.state`.
  */
@@ -39,6 +41,7 @@ export interface Address {
   lens?: LensId; // lens   (dropped unless LENS_ID matches)
   read?: string; // read   (the container the Read view reads, ADR-029)
   instanceId?: string; // id     (shell-neutral selected instance, ADR-023)
+  containerId?: string; // in     (the container `id` is listed in; the explorer's Structure tree)
   by?: CollectionBy; // by     (dropped unless COLLECTION_BY matches)
   ctxBy?: ContextBy; // ctxby  (dropped unless CONTEXT_BY matches)
 }
@@ -50,6 +53,7 @@ const KEYS: [keyof Address, string, RegExp?][] = [
   ["lens", "lens", LENS_ID],
   ["read", "read", READ_CONTAINER],
   ["instanceId", "id"],
+  ["containerId", "in", READ_CONTAINER],
   ["by", "by", COLLECTION_BY],
   ["ctxBy", "ctxby", CONTEXT_BY],
 ];
@@ -65,7 +69,7 @@ export function parseAddress(hash: string): Address {
   return out as Address;
 }
 
-/** "" or "#…"; keys in the order e, p, z, lens, read, id, by, ctxby; empty values omitted; URLSearchParams encoding. */
+/** "" or "#…"; keys in the order e, p, z, lens, read, id, in, by, ctxby; empty values omitted; URLSearchParams encoding. */
 export function formatAddress(a: Address): string {
   const q = new URLSearchParams();
   for (const [field, key] of KEYS) {

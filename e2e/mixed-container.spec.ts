@@ -21,12 +21,14 @@ test("a container with a note and records lists every member, the note marked, a
   await page.locator('input[type="file"]#srsj-file').setInputFiles(FIXTURE);
   await expect(page.getByTestId("generic-srs-shell")).toBeVisible({ timeout: 30000 });
 
+  // The navigation does not reach this container: it sits in the closed "Not in the navigation" group.
+  await page.getByRole("button", { name: "Toggle Not in the navigation" }).click();
   await page.getByRole("button", { name: "Toggle Mixed bag" }).click();
-  await expect(page.locator("[data-part=row]:is([data-kind=record],[data-kind=note])")).toHaveCount(3);
+  await expect(page.locator("[data-part=row]:is([data-kind=record],[data-kind=note])")).toHaveCount(4); // the root identity record, then the three members
   await expect(page.getByTestId("member-note-mark")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /A loose note/ })).toBeVisible();
 
-  await page.getByRole("button", { name: /^Mixed bag container/ }).click();
+  await page.locator("[data-part=label]", { hasText: "Mixed bag" }).click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Inspect A loose note/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Inspect paragraph/ })).toHaveCount(2);
