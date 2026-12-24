@@ -28,6 +28,13 @@ test("a container with a note and records lists every member, the note marked, a
   await expect(page.getByTestId("member-note-mark")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /A loose note/ })).toBeVisible();
 
+  // A note opens as a note, without an error (it has no type to read).
+  await page.locator("[data-part=label]", { hasText: "A loose note" }).click();
+  await expect(
+    page.getByRole("complementary", { name: "Record" }).getByRole("heading", { name: "A loose note" })
+  ).toBeVisible();
+  await expect(page.getByText(/failed to load record/)).toHaveCount(0);
+
   await page.locator("[data-part=label]", { hasText: "Mixed bag" }).click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Inspect A loose note/ })).toBeVisible();

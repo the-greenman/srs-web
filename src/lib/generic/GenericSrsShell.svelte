@@ -9,6 +9,7 @@
   import { onMount, tick, untrack } from "svelte";
   import {
     getContainerOutline,
+    getNote,
     getRecord,
     listContainers,
     listDocumentViews,
@@ -22,6 +23,7 @@
   import type {
     ContainerSummary,
     DocumentViewSummary,
+    NoteInstance,
     RepositoryNavigation,
     SrsRecord,
     SrsRepository,
@@ -29,6 +31,7 @@
     UpdateRecordInput,
   } from "$lib/srs-client.js";
   import PreviewPane from "$lib/components/PreviewPane.svelte";
+  import NoteProse from "../../rendering/NoteProse.svelte";
   import RecordProse from "../../rendering/RecordProse.svelte";
   import { definitionToComposites, definitionToFields } from "$lib/editor/blueprint-fields.js";
   import SectionForm from "$lib/editor/SectionForm.svelte";
@@ -163,6 +166,8 @@
   let selectedCompositionId = $state<string | null>(null);
   let selectedContainerId = $state<string | null>(null);
   let selectedRecord = $state<SrsRecord | null>(null);
+  /** The open Tier 0 note; a note is not a record, so at most one of the two is set. */
+  let selectedNote = $state<NoteInstance | null>(null);
   let renderedDocument = $state<string | null>(null);
   /** The engine's findings for the rendered composition (grouped) and a thrown failure (strong, inline). */
   let documentDiagnostics = $state<string[]>([]);
@@ -295,10 +300,10 @@
 
   function openRecord(instanceId: string): void {
     try {
-      editing = false;
-      editFormDef = null;
-      editError = null;
-      const record = getRecord(repo, instanceId);
+      clearRecordSelection();
+      recordError = null;
+      selectedNote = getNote(repo, instanceId);
+      const record = selectedNote ? null : getRecord(repo, instanceId);
       selectedRecord = record;
       recordSchema = record ? fetchRecordSchema(record) : { fields: [], composites: [] };
       showInspector();
@@ -325,6 +330,7 @@
 
   function clearRecordSelection(): void {
     selectedRecord = null;
+    selectedNote = null;
     recordSchema = { fields: [], composites: [] };
     editing = false;
     editFormDef = null;
@@ -677,6 +683,12 @@
           {#if !readOnly}<InstanceNotes {repo} instanceId={selectedRecord.instanceId} revision={documentRevision} heading />{/if}
         {/key}
       {/if}
+    {:else if selectedNote}
+      <header class="generic-inspector-head"><p>Note</p></header>
+      <NoteProse note={selectedNote} title={selectedNote.title ?? "Untitled note"} />
+      {#key selectedNote.instanceId}
+        {#if !readOnly}<InstanceNotes {repo} instanceId={selectedNote.instanceId} revision={documentRevision} heading />{/if}
+      {/key}
     {:else}
       <p class="generic-muted">Select a record to inspect its fields and relations.</p>
     {/if}
