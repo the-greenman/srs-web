@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => ({
     diagnostics: [],
   })),
   neighbours: vi.fn(() => ({ instanceId: "record-1", total: 0, neighbours: [] })),
+  getNote: () => null,
   getRecord: vi.fn((id: string) => ({
     instanceId: id,
     displayLabel: id === "record-1" ? "First" : "Second",
