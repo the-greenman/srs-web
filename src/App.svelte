@@ -1613,6 +1613,7 @@
      ========================================================================= -->
 {:else if !activeEditor}
   <GenericSrsShell
+    {address}
     repo={repo!}
     packageEditors={offeredEditors}
     repoName={repoName}

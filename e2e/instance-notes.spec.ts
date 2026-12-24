@@ -18,10 +18,19 @@ async function selectFirstRecord(page: Page, fixture: string, container: string)
   await page.goto("/");
   await expect(page.getByTestId("generic-file-picker")).toBeVisible({ timeout: 15000 });
   await page.locator('input[type="file"]#srsj-file').setInputFiles(path.join(FIXTURES, fixture));
+  // A container the navigation does not reach sits in the closed "Not in the navigation" group.
+  await page.locator("[data-part=row]").first().waitFor();
+  const group = page.getByRole("button", { name: "Toggle Not in the navigation" });
+  if ((await group.count()) > 0 && (await page.getByRole("button", { name: `Toggle ${container}` }).count()) === 0) await group.click();
   await page.getByRole("button", { name: `Toggle ${container}` }).click();
-  await page.locator("[data-part=row]:is([data-kind=record],[data-kind=note]) [data-part=label]").first().click();
+  await recordsOf(page).first().click();
   await expect(page.getByTestId("instance-notes")).toBeAttached();
   return errors;
+}
+
+/** The entries of the container just opened: root (level 1) > container (2) > entries (3). */
+function recordsOf(page: Page) {
+  return page.locator("[data-part=row][aria-level='3']:is([data-kind=record],[data-kind=note]) [data-part=label]");
 }
 
 test("gallery (no comment package): relations only, no comment UI, no console error", async ({
@@ -40,7 +49,7 @@ test("a draft reply does not carry over to the next selected instance", async ({
   await selectFirstRecord(page, "essay.srsj", "On small democracy");
   const notes = page.getByTestId("instance-notes");
   await notes.getByLabel("Reply").fill("A draft for the first instance.");
-  await page.locator("[data-part=row]:is([data-kind=record],[data-kind=note]) [data-part=label]").nth(1).click();
+  await recordsOf(page).nth(1).click();
   await expect(page.getByTestId("instance-notes")).toHaveAttribute("data-srs-instance", /./);
   await expect(page.getByTestId("instance-notes").getByLabel("Reply")).toHaveValue("");
   await expect(page.getByTestId("instance-notes").getByTestId("comment")).toHaveCount(0);
