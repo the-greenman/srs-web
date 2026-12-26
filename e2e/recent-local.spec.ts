@@ -111,7 +111,7 @@ test("two folders of one name are two entries, each with its own star, and reope
   await expect(page.getByTestId("generic-srs-shell")).toBeVisible({ timeout: 15000 });
 });
 
-for (const name of ["sample.srsj", "srs-spec.srs"])
+for (const name of ["sample.srsj", "pagetest.srs"])
   test(`${name} opened with the one Open control is remembered; once deleted it says so and can be removed`, async ({
     page,
   }) => {
