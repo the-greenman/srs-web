@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  describeHandle,
   MAX_RECENT,
   type RecentRepo,
   loadRecent,
@@ -10,6 +11,7 @@ import {
   workingCopySource,
 } from "../src/lib/recent-repos.js";
 import { GitHubRepoTreeHandle } from "../src/lib/storage/github.js";
+import { LocalDocumentHandle, LocalTreeHandle, reopenLocal } from "../src/lib/storage/local.js";
 
 const gh = (n: number) => ({ kind: "github" as const, where: `o/r${n}:main:` });
 const at = (n: number) => new Date(2026, 0, 1, 0, 0, n).toISOString();
@@ -126,5 +128,56 @@ describe("workingCopySource (srs-web#732)", () => {
   it("gives nothing without a handle or before a base exists", () => {
     expect(workingCopySource(null)).toBeUndefined();
     expect(workingCopySource(new GitHubRepoTreeHandle("i", "r", location, () => "t"))).toBeUndefined();
+  });
+});
+
+describe("folders and files on this device (srs-web#662, #663)", () => {
+  /** `entry` stands for the thing on disk: two handles on one entry are the same, whatever the name. */
+  const device = (entry: object, over: object = {}) =>
+    ({
+      kind: "directory",
+      name: "context",
+      entry,
+      isSameEntry: async (other: { entry?: object }) => other.entry === entry,
+      ...over,
+    }) as unknown as FileSystemDirectoryHandle;
+  const folder = (dir?: FileSystemDirectoryHandle) => new LocalTreeHandle("i", "context", {}, dir);
+  const remember = async (list: RecentRepo[], dir: FileSystemDirectoryHandle, title: string, n: number) => {
+    const opened = await describeHandle(folder(dir), title, list);
+    return opened ? recordOpened(list, opened.source, opened.label, at(n)) : list;
+  };
+
+  it("keeps two folders of one name apart, and the star with its own folder", async () => {
+    const one = {};
+    let list = await remember([], device(one), "One", 1);
+    list = toggleStar(list, list[0]?.key ?? "");
+    list = await remember(list, device({}), "Two", 2);
+    expect(list.map((r) => [r.label, r.starred])).toEqual([["One", true], ["Two", false]]);
+    list = await remember(list, device(one), "One, renamed", 3);
+    expect(list.map((r) => [r.label, r.starred])).toEqual([["One, renamed", true], ["Two", false]]);
+  });
+
+  it("remembers a file by the same rule, and nothing that has no handle", async () => {
+    const file = device({}, { kind: "file", name: "a.srsj" }) as unknown as FileSystemFileHandle;
+    const opened = await describeHandle(new LocalDocumentHandle(new File([], "a.srsj"), file), "A", []);
+    expect(opened).toMatchObject({ label: "A", source: { kind: "device", handle: file } });
+    expect(await describeHandle(new LocalDocumentHandle(new File([], "a.srsj")), "A", [])).toBeNull();
+    expect(await describeHandle(folder(), "A", [])).toBeNull();
+  });
+
+  it("says why when access is refused or the folder is gone", async () => {
+    const open = { onOpen: async () => {} };
+    for (const state of ["denied", "prompt"])
+      await expect(
+        reopenLocal(device({}, { requestPermission: async () => state }), open)
+      ).rejects.toThrow(/not allowed to open "context"/);
+    const gone = device({}, {
+      requestPermission: async () => "granted",
+      // biome-ignore lint/correctness/useYield: it fails before the first entry
+      async *entries() {
+        throw new DOMException("x", "NotFoundError");
+      },
+    });
+    await expect(reopenLocal(gone, open)).rejects.toThrow(/moved or deleted/);
   });
 });
