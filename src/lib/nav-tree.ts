@@ -21,8 +21,12 @@ export interface NavTreeNode {
   lazy?: boolean;
   /** A kind of its own (a record rather than a container); styling and test hook only. */
   kind?: string;
-  /** A container node that is also a member's own record: selecting it opens that record too. */
+  /** An entry row: the instance it opens. Also set on an entry that anchors a container. */
   recordId?: string;
+  /** An entry row: the container it is listed in (the address's `in`). */
+  inId?: string;
+  /** A container row: the container it opens (an entry that anchors one, the root, a group member). */
+  containerId?: string;
 }
 
 export interface NavRow {
@@ -178,87 +182,169 @@ export function filterOptions<T extends { label: string }>(
   return needle ? options.filter((o) => o.label.toLowerCase().includes(needle)) : [...options];
 }
 
-/** One container entry of the Structure tree, in the engine's depth order. */
-export interface StructureEntry {
-  container: { containerId: string; containerType?: string | null };
-  label: string;
-  depth: number;
+/** One container as the Structure tree needs it: the engine's outline, and the members' labels. */
+export interface StructureContainer {
+  containerId: string;
+  title: string;
+  containerType?: string | null;
+  /** The entry that anchors this container (the engine's `anchorInstanceId`): that entry opens it. */
+  anchorInstanceId?: string | null;
+  /** The engine's container outline, in document order (`getContainerOutline(...).entries`). */
+  entries: { instanceId: string; parentInstanceId?: string | null }[];
+  /** Labels and tier (`resolveContainerView(...).members`); read only for rows that are shown, so it may load late. */
+  members: ReadonlyMap<string, { displayLabel?: string | null; tier?: number }>;
 }
 
-/** A loaded container member, as far as tree assembly needs to know it. */
-export interface StructureMember {
-  instanceId: string;
-  displayLabel?: string | null;
-  tier?: number;
-  /** Set when the member anchors a container of its own. */
-  sectionContainerId?: string | null;
+export const UNREACHED_ID = "unreached";
+export const UNREACHED_LABEL = "Not in the navigation";
+
+/**
+ * The Structure tree as flat nodes. Top is the root container; under a container sit its outline
+ * entries, each under its engine parent at any depth. An entry that anchors a container is one node: its
+ * outline children come first, then (once opened) that container's own entries, never the anchor again.
+ * A container is listed under the first anchor that reaches it; node ids are `container:instance`, so a
+ * record in several containers has one row in each. Containers no anchor reaches from the root go in a
+ * closed last group, in the order given. `expanded` is the open node ids, or "all" (to locate a row).
+ */
+export function buildStructureNodes(
+  rootId: string | null,
+  containers: readonly { containerId: string; title: string; containerType?: string | null }[],
+  load: (containerId: string) => StructureContainer | undefined,
+  expanded: ReadonlySet<string> | "all"
+): NavTreeNode[] {
+  const out: NavTreeNode[] = [];
+  const open = (id: string) => expanded === "all" || expanded.has(id);
+  const known = new Map(containers.map((c) => [c.containerId, c]));
+  // A plain container says nothing about itself: the title needs the room.
+  const typeOf = (id: string) => known.get(id)?.containerType ?? undefined;
+  /** Which row opens each container: its anchor's first row, the root's own entries before any other. */
+  const claimed = new Map<string, string>();
+  const anchoring = new Map<string, string[]>();
+  for (const c of containers) {
+    const a = load(c.containerId)?.anchorInstanceId;
+    if (a) anchoring.set(a, [...(anchoring.get(a) ?? []), c.containerId]);
+  }
+
+  // `build` is false while walking only to learn which containers an anchor reaches.
+  const list = (
+    container: StructureContainer,
+    parentNodeId: string,
+    anchorId: string | null,
+    build: boolean,
+    follow: boolean
+  ): void => {
+    const ids = new Set(container.entries.map((e) => e.instanceId));
+    const kids = new Map<string | null, StructureContainer["entries"]>();
+    for (const e of container.entries) {
+      if (e.instanceId === anchorId) continue;
+      const p =
+        e.parentInstanceId && e.parentInstanceId !== anchorId && ids.has(e.parentInstanceId)
+          ? e.parentInstanceId
+          : null;
+      kids.set(p, [...(kids.get(p) ?? []), e]);
+    }
+    const emit = (key: string | null, parent: string, visible: boolean): void => {
+      for (const e of kids.get(key) ?? []) {
+        const id = `${container.containerId}:${e.instanceId}`;
+        const sc = follow
+          ? anchoring
+              .get(e.instanceId)
+              ?.find((c) => c !== container.containerId && (claimed.get(c) ?? id) === id)
+          : undefined;
+        const anchors = !!sc;
+        if (sc) claimed.set(sc, id);
+        if (visible) {
+          const m = container.members.get(e.instanceId);
+          out.push({
+            id,
+            label: m?.displayLabel || e.instanceId.slice(0, 8),
+            parentId: parent,
+            detail: anchors ? typeOf(sc as string) : m?.tier === 0 ? "note" : undefined,
+            kind: anchors ? "container" : m?.tier === 0 ? "note" : "record",
+            lazy: anchors || undefined,
+            recordId: e.instanceId,
+            inId: container.containerId,
+            containerId: sc,
+          });
+        }
+        const shown = visible && open(id);
+        emit(e.instanceId, id, visible);
+        if (anchors) {
+          const inner = load(sc as string);
+          if (inner) list(inner, id, e.instanceId, shown, true);
+        }
+      }
+    };
+    emit(null, parentNodeId, build);
+  };
+
+  const root = rootId ? load(rootId) : undefined;
+  if (rootId && root) {
+    claimed.set(rootId, `c:${rootId}`);
+    for (const e of root.entries) {
+      const first = anchoring.get(e.instanceId)?.find((c) => !claimed.has(c));
+      if (first) claimed.set(first, `${rootId}:${e.instanceId}`);
+    }
+    const id = `c:${rootId}`;
+    out.push({
+      id,
+      label: root.title,
+      parentId: null,
+      detail: typeOf(rootId),
+      lazy: true,
+      kind: "container",
+      containerId: rootId,
+    });
+    list(root, id, null, open(id), true);
+  }
+  const rest = containers.filter((c) => !claimed.has(c.containerId));
+  if (rest.length > 0) {
+    out.push({
+      id: UNREACHED_ID,
+      label: UNREACHED_LABEL,
+      parentId: null,
+      lazy: true,
+      kind: "group",
+      count: rest.length,
+    });
+    for (const c of rest) {
+      const id = `c:${c.containerId}`;
+      out.push({
+        id,
+        label: c.title,
+        parentId: UNREACHED_ID,
+        detail: typeOf(c.containerId),
+        lazy: true,
+        kind: "container",
+        containerId: c.containerId,
+      });
+    }
+    for (const c of rest) {
+      const data = load(c.containerId);
+      if (data && open(UNREACHED_ID) && open(`c:${c.containerId}`))
+        list(data, `c:${c.containerId}`, null, true, false);
+    }
+  }
+  return out;
 }
 
 /**
- * Assemble the Structure tree as flat nodes: the engine's depth order gives the parent of each
- * container, and an expanded container lists its loaded members before its sub-containers. A member
- * that anchors a container of its own is itself a container node, expandable at any depth.
+ * The row for an address: the entry `instanceId` listed in `containerId` (any container when that has no
+ * such row), else the first row for the instance in tree order; with no instance, the row that opens
+ * `containerId`. `nodes` should be built with everything open so a closed branch can be found.
  */
-export function buildStructureNodes(
-  entries: readonly StructureEntry[],
-  containers: readonly { containerId: string; containerType?: string | null }[],
-  expandedContainerIds: ReadonlySet<string>,
-  expandedMembers: Readonly<Record<string, readonly StructureMember[]>>
-): NavTreeNode[] {
-  const out: NavTreeNode[] = [];
-  const stack: { depth: number; id: string }[] = [];
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    // Two sections may point at one container; the tree shows it once (node ids must be unique).
-    if (seen.has(entry.container.containerId)) continue;
-    seen.add(entry.container.containerId);
-    while (stack.length > 0 && stack[stack.length - 1].depth >= entry.depth) stack.pop();
-    const id = entry.container.containerId;
-    const parentId = stack.length > 0 ? stack[stack.length - 1].id : null;
-    out.push({
-      id,
-      label: entry.label,
-      parentId,
-      detail: entry.container.containerType ?? "container",
-      lazy: true,
-      kind: "container",
-    });
-    stack.push({ depth: entry.depth, id });
+export function locateNode(
+  nodes: readonly NavTreeNode[],
+  at: { instanceId?: string; containerId?: string }
+): NavTreeNode | undefined {
+  const { instanceId, containerId } = at;
+  if (instanceId) {
+    const mine = nodes.filter((n) => n.recordId === instanceId);
+    return mine.find((n) => n.inId === containerId) ?? mine[0];
   }
-  const placed = new Set<string>();
-  const place = (containerId: string): void => {
-    if (!expandedContainerIds.has(containerId) || placed.has(containerId)) return;
-    placed.add(containerId);
-    const members = expandedMembers[containerId] ?? [];
-    const at = out.findIndex((n) => n.id === containerId);
-    if (at < 0) return;
-    const added: NavTreeNode[] = [];
-    for (const member of members) {
-      const anchored = member.sectionContainerId;
-      if (anchored && !seen.has(anchored) && containers.some((c) => c.containerId === anchored)) {
-        seen.add(anchored);
-        added.push({
-          id: anchored,
-          label: member.displayLabel || member.instanceId.slice(0, 8),
-          parentId: containerId,
-          detail: containers.find((c) => c.containerId === anchored)?.containerType ?? "container",
-          lazy: true,
-          kind: "container",
-          recordId: member.instanceId,
-        });
-        continue;
-      }
-      added.push({
-        id: `${containerId}:${member.instanceId}`,
-        label: member.displayLabel || member.instanceId.slice(0, 8),
-        parentId: containerId,
-        detail: member.tier === 0 ? "note" : undefined,
-        kind: member.tier === 0 ? "note" : "record",
-      });
-    }
-    out.splice(at + 1, 0, ...added);
-    for (const node of added) if (node.kind === "container") place(node.id);
-  };
-  for (const entry of entries) place(entry.container.containerId);
-  return out;
+  if (!containerId) return undefined;
+  return (
+    nodes.find((n) => n.containerId === containerId && !n.recordId) ??
+    nodes.find((n) => n.containerId === containerId)
+  );
 }

@@ -90,6 +90,8 @@
     downloadArchive,
     isGitBranchAware,
     openLocalFile,
+    reopenLocal,
+    type OpenArchive,
     stripSrsExtension,
     toArchiveName,
     StorageError,
@@ -277,6 +279,12 @@
       // A snapshot: IndexedDB cannot store a $state proxy (srs-web#728).
       void saveRecent($state.snapshot(recent));
     });
+  }
+  /** Remembered once the read succeeded, whether or not the user then accepts a migration. */
+  async function remember(handle: DocumentHandle, title: string): Promise<void> {
+    await recentLoaded;
+    const opened = await describeHandle(handle, title, recent);
+    if (opened) editRecent((list) => recordOpened(list, opened.source, opened.label, new Date().toISOString()));
   }
   let restoreError = $state<string | null>(null);
 
@@ -648,10 +656,8 @@
           repo = loadRepo(text);
         }
       }
-      // Remembered once the read succeeded, whether or not the user then accepts a migration.
-      const remembered = describeHandle(handle);
-      if (remembered) editRecent((list) => recordOpened(list, remembered.source, remembered.label, new Date().toISOString()));
       const loaded = repo;
+      void remember(handle, resolveRepositoryTitle(loaded, stripSrsExtension(handle.name)));
       gateOnMigration(loaded, handle.name, (migrated) => {
         // A handle that cannot save back (e.g. a folder from <input webkitdirectory>) is never dirty.
         const dirty = migrated && !handle.readOnlyReason;
@@ -998,13 +1004,15 @@
   // Document loading — archive (.srs)
   // ---------------------------------------------------------------------------
 
-  async function loadArchiveDocument(bytes: Uint8Array, name: string, fromHost: string | null = null): Promise<void> {
+  async function loadArchiveDocument(bytes: Uint8Array, name: string, fromHost: string | null = null, handle?: DocumentHandle): Promise<void> {
     errorMsg = null;
+    recentError = null;
     readOnlyHost = fromHost;
     try {
       await preparingLoad();
       const loaded = loadRepoFromArchive(bytes);
       repo = loaded;
+      if (handle) void remember(handle, resolveRepositoryTitle(loaded, stripSrsExtension(name)));
       gateOnMigration(loaded, name, (dirty) => {
         repo = loaded;
         beginDocument({ dirty });
@@ -1081,12 +1089,18 @@
     }
   }
 
+  const openArchive: OpenArchive = (bytes, name, handle) => loadArchiveDocument(bytes, name, null, handle);
+
   /** Reopen a Recent entry (srs-web#661): GitHub as `openRepoLink` does, sign-in first when needed. */
   async function openRecent(entry: RecentRepo): Promise<void> {
     if (recentBusyKey !== null) return;
     recentError = null;
     recentBusyKey = entry.key;
     try {
+      if (entry.source.kind === "device") {
+        await reopenLocal(entry.source.handle, { onOpen: loadDocument, onOpenArchive: openArchive });
+        return;
+      }
       const github = storageProviders.github as GitHubProvider | undefined;
       if (!github?.configured) throw new Error("GitHub is not configured on this site.");
       await github.authenticate();
@@ -1103,6 +1117,7 @@
       recentError = `Could not reopen ${entry.label}: ${e instanceof Error ? e.message : String(e)}`;
     } finally {
       recentBusyKey = null;
+      endLoad(); // a read that failed before reaching loadDocument
     }
   }
 
@@ -1509,7 +1524,7 @@
       {recents}
       providers={storageProviders}
       onOpen={loadDocument}
-      onOpenArchive={loadArchiveDocument}
+      onOpenArchive={openArchive}
       onOpenUrl={openFromUrl}
     />
   {:else}
@@ -1517,7 +1532,7 @@
       data-testid="generic-file-picker"
       providers={storageProviders}
       onOpen={loadDocument}
-      onOpenArchive={loadArchiveDocument}
+      onOpenArchive={openArchive}
       onOpenUrl={openFromUrl}
       onCreate={createRepository}
       {recents}
@@ -1613,6 +1628,7 @@
      ========================================================================= -->
 {:else if !activeEditor}
   <GenericSrsShell
+    {address}
     repo={repo!}
     packageEditors={offeredEditors}
     repoName={repoName}

@@ -37,7 +37,7 @@ describe("SourceChooser — local file routing", () => {
     // Wait a tick for the async run() to complete
     await new Promise((r) => setTimeout(r, 0));
 
-    expect(onOpenArchive).toHaveBeenCalledWith(expect.any(Uint8Array), "my-repo.srs");
+    expect(onOpenArchive).toHaveBeenCalledWith(expect.any(Uint8Array), "my-repo.srs", expect.objectContaining({ kind: "bytes" }));
     expect(onOpen).not.toHaveBeenCalled();
   });
 

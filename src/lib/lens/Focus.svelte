@@ -19,6 +19,7 @@
   import SectionForm from "$lib/editor/SectionForm.svelte";
   import type { UpdateRecordInput } from "$lib/srs-client.js";
   import type { Status } from "$lib/types";
+  import NoteProse from "../../rendering/NoteProse.svelte";
   import RecordProse from "../../rendering/RecordProse.svelte";
   import type { FocusData, ReadData } from "./lens-data.js";
 
@@ -102,9 +103,10 @@
 {#snippet read(b: ReadData, heading: "h2" | "h3")}
   {#if b.record}
     <RecordProse record={b.record} fields={b.fields} composites={b.composites} {heading} />
+  {:else if b.note}
+    <NoteProse note={b.note} title={b.label} {heading} />
   {:else}
     <svelte:element this={heading} class="record-prose__title">{b.label}</svelte:element>
-    <!-- ponytail: ADR-025 gap 3 (srs-rust#1379) — a Tier 0 note cannot be read through WASM. -->
     <p class="lens-empty">A note; its text is not shown here.</p>
   {/if}
 {/snippet}

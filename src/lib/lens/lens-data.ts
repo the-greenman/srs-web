@@ -12,6 +12,7 @@ import { humanise } from "$lib/labels.js";
 import {
   type Actor,
   type DiscoveryHit,
+  type NoteInstance,
   type ProjectedRecord,
   type RelationTypeInfo,
   type SchemaDefinition,
@@ -21,6 +22,7 @@ import {
   documentViewsForContainer,
   find,
   getContainerOutline,
+  getNote,
   getRecord,
   listContainers,
   neighbours,
@@ -91,6 +93,8 @@ export interface ReadData {
   id: string;
   label: string;
   record?: SrsRecord;
+  /** A Tier 0 note, read through getNote when the id is not a record. */
+  note?: NoteInstance;
   fields: FieldFormDef[];
   composites: CompositeFormDef[];
 }
@@ -233,7 +237,6 @@ export function loadCollection(repo: SrsRepository, lens: Lens, offset = 0): Col
 
 /** A record, or undefined for a Tier 0 note (getRecord throws on one). */
 export function tryRecord(repo: SrsRepository, id: string): SrsRecord | undefined {
-  // ponytail: ADR-025 gap 3 (srs-rust#1379) — a Tier 0 note cannot be read through WASM.
   try {
     return getRecord(repo, id) ?? undefined;
   } catch {
@@ -286,7 +289,10 @@ export function loadRead(
   label = "",
   record = tryRecord(repo, id)
 ): ReadData {
-  if (!record) return { id, label: label || id.slice(0, 8), fields: [], composites: [] };
+  if (!record) {
+    const note = getNote(repo, id) ?? undefined;
+    return { id, label: note?.title || label || id.slice(0, 8), note, fields: [], composites: [] };
+  }
   const def = schemaOf(repo, record);
   return {
     id,

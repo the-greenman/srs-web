@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   type NavTreeNode,
+  type StructureContainer,
+  UNREACHED_ID,
   ancestorsOf,
   buildStructureNodes,
   filterOptions,
   keyNavigate,
   loadExpanded,
+  locateNode,
   saveExpanded,
   visibleRows,
 } from "../src/lib/nav-tree";
@@ -98,43 +101,162 @@ describe("filterOptions", () => {
   });
 });
 
+/** A container from `[instanceId, parentInstanceId, label]` rows in outline order, anchored on `anchor`. */
+type Row = [string, string | null, string];
+function box(id: string, title: string, rows: Row[], anchor?: string): StructureContainer {
+  return {
+    containerId: id,
+    title,
+    anchorInstanceId: anchor,
+    entries: rows.map(([instanceId, parent]) => ({ instanceId, parentInstanceId: parent })),
+    members: new Map(rows.map(([i, , label]) => [i, { displayLabel: label, tier: 2 }])),
+  };
+}
+const world = (list: StructureContainer[]) => {
+  const byId = new Map(list.map((c) => [c.containerId, c]));
+  return {
+    containers: list.map(({ containerId, title }) => ({ containerId, title })),
+    load: (id: string) => byId.get(id),
+  };
+};
+const tree = (list: StructureContainer[], root: string | null, open: ReadonlySet<string> | "all") => {
+  const w = world(list);
+  return buildStructureNodes(root, w.containers, w.load, open);
+};
+const shape = (nodes: NavTreeNode[]) => nodes.map((n) => [n.id, n.parentId]);
+
 describe("buildStructureNodes", () => {
-  const containers = [
-    { containerId: "c1", containerType: "part" },
-    { containerId: "c2", containerType: "chapter" },
-    { containerId: "c3", containerType: null },
-  ];
-  const entries = [
-    { container: containers[0], label: "One", depth: 0 },
-    { container: containers[1], label: "Two", depth: 1 },
-    { container: containers[0], label: "Dup", depth: 1 },
-    { container: containers[2], label: "Three", depth: 0 },
-  ];
-
-  it("nests containers by depth and shows a repeated container once", () => {
-    const out = buildStructureNodes(entries, containers, new Set(), {});
-    expect(out.map((n) => [n.id, n.parentId])).toEqual([["c1", null], ["c2", "c1"], ["c3", null]]);
-    expect(out[2].detail).toBe("container");
+  it("puts the root first, closed, and lists nothing under a closed node", () => {
+    const out = tree([box("r", "Root", [["a", null, "A"]])], "r", new Set());
+    expect(shape(out)).toEqual([["c:r", null]]);
+    expect(out[0]).toMatchObject({ label: "Root", containerId: "r", lazy: true });
   });
 
-  it("lists loaded members of an expanded container before its sub-containers", () => {
-    const out = buildStructureNodes(entries, containers, new Set(["c1"]), {
-      c1: [
-        { instanceId: "aaaaaaaa-1", displayLabel: "Rec", tier: 2 },
-        { instanceId: "bbbbbbbb-2", displayLabel: "", tier: 0 },
+  it("nests entries to four levels under their engine parent, in the outline's order", () => {
+    const rows: Row[] = [
+      ["a", null, "A"],
+      ["b", "a", "B"],
+      ["c", "b", "C"],
+      ["d", "c", "D"],
+      ["e", "d", "E"],
+      ["g", "a", "G"],
+      ["f", null, "F"],
+    ];
+    const out = tree([box("r", "Root", rows)], "r", new Set(["c:r"]));
+    expect(shape(out)).toEqual([
+      ["c:r", null],
+      ["r:a", "c:r"],
+      ["r:b", "r:a"],
+      ["r:c", "r:b"],
+      ["r:d", "r:c"],
+      ["r:e", "r:d"],
+      ["r:g", "r:a"],
+      ["r:f", "c:r"],
+    ]);
+    const levels = visibleRows(out, new Set(["c:r", "r:a", "r:b", "r:c", "r:d"])).map((r) => r.level);
+    expect(levels).toEqual([0, 1, 2, 3, 4, 5, 2, 1]);
+  });
+
+  it("gives a record in two containers one row in each, with unique ids", () => {
+    const out = tree(
+      [
+        box("r", "Root", [["x", null, "Shared"], ["y", null, "Other"]]),
+        box("c2", "Two", [["x", null, "Shared"], ["m", "x", "M"]], "x"),
+        box("c3", "Three", [["y", null, "Other"], ["x", "y", "Shared"]], "y"),
       ],
-    });
-    expect(out.map((n) => n.id)).toEqual(["c1", "c1:aaaaaaaa-1", "c1:bbbbbbbb-2", "c2", "c3"]);
-    expect(out[1].kind).toBe("record");
-    expect(out[2]).toMatchObject({ kind: "note", detail: "note", label: "bbbbbbbb" });
+      "r",
+      "all"
+    );
+    const ids = out.map((n) => n.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(out.filter((n) => n.recordId === "x").map((n) => [n.id, n.inId])).toEqual([["r:x", "r"], ["c3:x", "c3"]]);
   });
 
-  it("turns a member that anchors its own container into an expandable container node", () => {
-    const out = buildStructureNodes([entries[0]], containers, new Set(["c1", "c2"]), {
-      c1: [{ instanceId: "m1", displayLabel: "Anchor", tier: 2, sectionContainerId: "c2" }],
-      c2: [{ instanceId: "m2", displayLabel: "Inner", tier: 2 }],
-    });
-    expect(out.map((n) => [n.id, n.parentId])).toEqual([["c1", null], ["c2", "c1"], ["c2:m2", "c2"]]);
-    expect(out[1]).toMatchObject({ kind: "container", recordId: "m1", label: "Anchor", detail: "chapter" });
+  it("shows an anchored entry as one node: its outline children, then its container's entries, never itself", () => {
+    const list = [
+      box("r", "Root", [["s", null, "Section"], ["k", "s", "Child here"]]),
+      box("cs", "Section container", [["s", null, "Section"], ["m", "s", "Inner"], ["n", "m", "Deeper"]], "s"),
+    ];
+    const closed = tree(list, "r", new Set(["c:r"]));
+    expect(shape(closed)).toEqual([["c:r", null], ["r:s", "c:r"], ["r:k", "r:s"]]);
+    expect(closed[1]).toMatchObject({ kind: "container", lazy: true, containerId: "cs", recordId: "s", inId: "r" });
+    const open = tree(list, "r", new Set(["c:r", "r:s"]));
+    expect(shape(open)).toEqual([["c:r", null], ["r:s", "c:r"], ["r:k", "r:s"], ["cs:m", "r:s"], ["cs:n", "cs:m"]]);
+    expect(open.some((n) => n.id === "cs:s")).toBe(false);
+  });
+
+  it("lists a container once, under the first row of its anchor in tree order", () => {
+    const out = tree(
+      [
+        box("r", "Root", [["a", null, "A"], ["b", null, "B"]]),
+        box("ca", "A", [["a", null, "A"], ["p", "a", "P"]], "a"),
+        box("cb", "B", [["b", null, "B"], ["p", "b", "P"]], "b"),
+        box("c2", "Two", [["p", null, "P"], ["m", "p", "M"]], "p"),
+      ],
+      "r",
+      "all"
+    );
+    expect(out.filter((n) => n.containerId === "c2").map((n) => n.id)).toEqual(["ca:p"]);
+    expect(out.find((n) => n.id === "cb:p")).toMatchObject({ kind: "record", recordId: "p" });
+  });
+
+  it("puts containers no anchor reaches in a last, closed group with a count, in the given order", () => {
+    const list = [
+      box("r", "Root", [["a", null, "A"]]),
+      box("z", "Zed", [["z1", null, "Z1"]]),
+      box("y", "Why", [["y1", null, "Y1"]]),
+    ];
+    const closed = tree(list, "r", new Set(["c:r"]));
+    expect(closed.filter((n) => n.parentId === null).map((n) => n.id)).toEqual(["c:r", UNREACHED_ID]);
+    expect(closed.find((n) => n.id === UNREACHED_ID)).toMatchObject({ label: "Not in the navigation", count: 2 });
+    expect(closed.filter((n) => n.parentId === UNREACHED_ID).map((n) => n.label)).toEqual(["Zed", "Why"]);
+    expect(closed.some((n) => n.id === "z:z1")).toBe(false);
+    const open = tree(list, "r", new Set([UNREACHED_ID, "c:z"]));
+    expect(shape(open).filter(([id]) => String(id).startsWith("z:"))).toEqual([["z:z1", "c:z"]]);
+  });
+
+  it("opens a section from the root's own entry, not from a deeper row of the same record", () => {
+    const out = tree(
+      [
+        box("r", "Root", [["i", null, "Identity"], ["s", null, "Section"]]),
+        box("sum", "Summary", [["i", null, "Identity"], ["s", "i", "Section"]], "i"),
+        box("cs", "Section", [["s", null, "Section"], ["m", "s", "Inner"]], "s"),
+      ],
+      "r",
+      "all"
+    );
+    expect(out.filter((n) => n.containerId === "cs").map((n) => n.id)).toEqual(["r:s"]);
+    expect(out.find((n) => n.id === "sum:s")).toMatchObject({ kind: "record" });
+  });
+
+  it("keeps the root's other entries when one of them anchors a container", () => {
+    const out = tree(
+      [
+        box("r", "Root", [["i", null, "Identity"], ["s", null, "Section"], ["t", null, "Plain"]]),
+        box("cs", "Section", [["s", null, "Section"]], "s"),
+      ],
+      "r",
+      new Set(["c:r"])
+    );
+    expect(out.filter((n) => n.parentId === "c:r").map((n) => n.label)).toEqual(["Identity", "Section", "Plain"]);
+    expect(out.some((n) => n.id === UNREACHED_ID)).toBe(false);
+  });
+});
+
+describe("locateNode", () => {
+  const list = [
+    box("r", "Root", [["x", null, "X"], ["y", null, "Y"]]),
+    box("c2", "Two", [["x", null, "X"], ["y", "x", "Y"]], "x"),
+  ];
+  const all = tree(list, "r", "all");
+  it("finds the row of an entry in the named container, else the first in tree order", () => {
+    expect(locateNode(all, { instanceId: "y", containerId: "c2" })?.id).toBe("c2:y");
+    expect(locateNode(all, { instanceId: "y" })?.id).toBe("c2:y");
+    expect(locateNode(all, { instanceId: "y", containerId: "nowhere" })?.id).toBe("c2:y");
+  });
+  it("finds a container row when no instance is named", () => {
+    expect(locateNode(all, { containerId: "r" })?.id).toBe("c:r");
+    expect(locateNode(all, { containerId: "c2" })?.id).toBe("r:x");
+    expect(locateNode(all, { instanceId: "gone" })).toBeUndefined();
   });
 });

@@ -7,9 +7,9 @@
   Parts: kind, inside, item, first.
 -->
 <script lang="ts">
-  import MarkdownView from "$lib/components/MarkdownView.svelte";
   import { humanise } from "$lib/labels.js";
   import { type ReadItem, type ReadPage, opensOnto } from "$lib/read/read-model.js";
+  import NoteProse from "../../rendering/NoteProse.svelte";
   import RecordProse from "../../rendering/RecordProse.svelte";
 
   let {
@@ -60,13 +60,7 @@
     <RecordProse record={page.record.record} fields={page.record.fields} composites={page.record.composites} />
   {:else if page.note}
     <p class="read-page__kind read-page__eyebrow" data-part="kind">Note</p>
-    <h2 class="record-prose__title">{page.title}</h2>
-    {#each page.note.sections ?? [] as s, k (k)}
-      {#if s.content?.trim()}
-        {#if (page.note.sections?.length ?? 0) > 1}<h4 class="record-prose__label">{s.label || humanise(s.name ?? "")}</h4>{/if}
-        <MarkdownView value={s.content} />
-      {/if}
-    {/each}
+    <NoteProse note={page.note} title={page.title} />
   {:else if page.title}
     <h2 class="record-prose__title">{page.title}</h2>
   {/if}

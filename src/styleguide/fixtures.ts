@@ -1618,6 +1618,28 @@ export const recentRepos: RecentRepo[] = [
     starred: false,
     lastOpened: "2026-11-04T09:00:00.000Z",
   },
+  {
+    key: "device:1",
+    source: {
+      kind: "device",
+      where: "1",
+      handle: { kind: "directory", name: "context" } as FileSystemDirectoryHandle,
+    },
+    label: "SRS project context",
+    starred: false,
+    lastOpened: "2026-11-03T09:00:00.000Z",
+  },
+  {
+    key: "device:2",
+    source: {
+      kind: "device",
+      where: "2",
+      handle: { kind: "file", name: "essay.srsj" } as FileSystemFileHandle,
+    },
+    label: "On keeping a record",
+    starred: false,
+    lastOpened: "2026-11-02T09:00:00.000Z",
+  },
 ];
 export const essayHomeItems = [
   helpItem(

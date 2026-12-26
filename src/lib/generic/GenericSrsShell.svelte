@@ -6,13 +6,16 @@
   boundaries. Package-specific editors remain optional entry points.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import {
+    getContainerOutline,
+    getNote,
     getRecord,
     listContainers,
     listDocumentViews,
     renderDocumentView,
     resolveContainerView,
+    repositoryId,
     repositoryNavigation,
     typeSchema,
     updateRecord,
@@ -20,14 +23,15 @@
   import type {
     ContainerSummary,
     DocumentViewSummary,
+    NoteInstance,
     RepositoryNavigation,
     SrsRecord,
     SrsRepository,
     SchemaDefinition,
-    ResolvedMember,
     UpdateRecordInput,
   } from "$lib/srs-client.js";
   import PreviewPane from "$lib/components/PreviewPane.svelte";
+  import NoteProse from "../../rendering/NoteProse.svelte";
   import RecordProse from "../../rendering/RecordProse.svelte";
   import { definitionToComposites, definitionToFields } from "$lib/editor/blueprint-fields.js";
   import SectionForm from "$lib/editor/SectionForm.svelte";
@@ -51,7 +55,15 @@
   import { diagnosticsFromStrings } from "$lib/notices.svelte.js";
   import Nav from "$lib/components/Nav.svelte";
   import NavTree from "$lib/components/NavTree.svelte";
-  import { buildStructureNodes, type NavTreeNode } from "$lib/nav-tree.js";
+  import { type Address, parseAddress, pushAddress } from "$lib/address.js";
+  import {
+    ancestorsOf,
+    buildStructureNodes,
+    locateNode,
+    type NavTreeNode,
+    type StructureContainer,
+    UNREACHED_ID,
+  } from "$lib/nav-tree.js";
   import NavTrigger from "$lib/components/NavTrigger.svelte";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import UnsavedStatus from "$lib/components/UnsavedStatus.svelte";
@@ -96,6 +108,8 @@
     onOpenLenses?: () => void;
     /** Open the built-in Read view (ADR-029); absent = no Explore > Read item. */
     onOpenRead?: () => void;
+    /** The parsed hash, kept by App's one popstate listener (ADR-023). Back and Forward arrive here. */
+    address?: Address;
   }
 
   let {
@@ -120,6 +134,7 @@
     onOpenMerge,
     onOpenLenses,
     onOpenRead,
+    address = parseAddress(location.hash),
   }: Props = $props();
 
   let installing = $state<string | null>(null);
@@ -151,13 +166,20 @@
   let selectedCompositionId = $state<string | null>(null);
   let selectedContainerId = $state<string | null>(null);
   let selectedRecord = $state<SrsRecord | null>(null);
+  /** The open Tier 0 note; a note is not a record, so at most one of the two is set. */
+  let selectedNote = $state<NoteInstance | null>(null);
   let renderedDocument = $state<string | null>(null);
   /** The engine's findings for the rendered composition (grouped) and a thrown failure (strong, inline). */
   let documentDiagnostics = $state<string[]>([]);
   let documentError = $state<string | null>(null);
   let loadingDocument = $state(false);
-  let expandedContainerIds = $state<Set<string>>(new Set());
-  let expandedMembers = $state<Record<string, ResolvedMember[]>>({});
+  /** Open rows of the Structure tree (node ids), remembered per repository id. */
+  let expandedNodeIds = $state<Set<string>>(new Set());
+  /** The Structure row that is current: the exact row, in its container. */
+  let selectedNodeId = $state<string | null>(null);
+  const treeKey = $derived(`srs-web:nav-tree:structure:${repositoryId(repo)}`);
+  /** Containers loaded on first use (outline + labels); plain, so building rows never writes state. */
+  let loaded = new Map<string, StructureContainer | undefined>();
   let recordError = $state<string | null>(null);
   /** Read-only inspector field metadata for the selected record (srs-web#479). */
   let recordSchema = $state<{ fields: FieldFormDef[]; composites: CompositeFormDef[] }>({ fields: [], composites: [] });
@@ -190,8 +212,6 @@
     try {
       compositions = listDocumentViews(repo);
       containers = listContainers(repo);
-      // Open containers reload their members (the effect below) after a mutation.
-      if (refresh) expandedMembers = {};
       try {
         navigation = repositoryNavigation(repo);
       } catch {
@@ -207,6 +227,9 @@
         if (surface === "document" && selectedCompositionId) renderPreview(selectedCompositionId);
         return;
       }
+      if (expandedNodeIds.size === 0 && rootId) expandedNodeIds = new Set([`c:${rootId}`]);
+      lastAddress = address;
+      if (applyAddress(address)) return;
       if (selectedCompositionId) renderComposition(selectedCompositionId);
       else surface = "records";
     } catch (error: unknown) {
@@ -255,27 +278,14 @@
     surface = "structure";
   }
 
-  /** Members of an open container load on demand; this also covers a set restored from storage. */
-  $effect(() => {
-    for (const containerId of expandedContainerIds) {
-      if (expandedMembers[containerId]) continue;
-      // An id remembered from an earlier visit may no longer exist: skip it, silently.
-      if (!containers.some((c) => c.containerId === containerId)) continue;
-      try {
-        expandedMembers[containerId] = resolveContainerView(repo, containerId).members;
-      } catch (error: unknown) {
-        expandedMembers[containerId] = [];
-        recordError = message(error);
-      }
-    }
-  });
-
   function openRecords(): void {
+    pushAddress({});
     clearRecordSelection();
     surface = "records";
   }
 
   function openMap(): void {
+    pushAddress({});
     surface = "map";
   }
 
@@ -290,10 +300,10 @@
 
   function openRecord(instanceId: string): void {
     try {
-      editing = false;
-      editFormDef = null;
-      editError = null;
-      const record = getRecord(repo, instanceId);
+      clearRecordSelection();
+      recordError = null;
+      selectedNote = getNote(repo, instanceId);
+      const record = selectedNote ? null : getRecord(repo, instanceId);
       selectedRecord = record;
       recordSchema = record ? fetchRecordSchema(record) : { fields: [], composites: [] };
       showInspector();
@@ -320,6 +330,7 @@
 
   function clearRecordSelection(): void {
     selectedRecord = null;
+    selectedNote = null;
     recordSchema = { fields: [], composites: [] };
     editing = false;
     editFormDef = null;
@@ -373,39 +384,112 @@
   let observedDocumentRevision = $state<number | null>(null);
   $effect(() => {
     if (documentRevision === observedDocumentRevision) return;
+    // A mutation changed the repository: outlines are read again (the first run is only the initial load).
+    if (observedDocumentRevision !== null) loaded = new Map();
     observedDocumentRevision = documentRevision;
     loadCatalog();
   });
 
-  const structureContainers = $derived.by(() => {
-    const navigationContainers = (navigation?.sections ?? [])
-      .filter((section) => section.sectionContainerId)
-      .map((section) => ({
-        container: containers.find((container) => container.containerId === section.sectionContainerId),
-        label: section.displayLabel,
-        key: section.instanceId,
-        depth: section.depth,
-      }))
-      .filter((entry): entry is { container: ContainerSummary; label: string; key: string; depth: number } => Boolean(entry.container));
-    return navigationContainers.length > 0
-      ? navigationContainers
-      : containers.map((container) => ({ container, label: container.title, key: container.containerId, depth: 0 }));
-  });
+  const rootId = $derived(
+    containers.find((c) => c.containerId === navigation?.rootContainerId)?.containerId ?? containers[0]?.containerId ?? null,
+  );
 
-  /**
-   * The Structure tree as flat nodes: the engine's depth order gives the parent of each container,
-   * and an open container lists its loaded members before its sub-containers.
-   */
-  const structureNodes = $derived(buildStructureNodes(structureContainers, containers, expandedContainerIds, expandedMembers));
-  const activeStructureId = $derived(surface === "structure" ? selectedContainerId : null);
+  /** One container's outline (order, depth, parent: the engine's), loaded once; its labels load when first read. */
+  function loadContainer(containerId: string): StructureContainer | undefined {
+    if (loaded.has(containerId)) return loaded.get(containerId);
+    let out: StructureContainer | undefined;
+    try {
+      const summary = containers.find((c) => c.containerId === containerId);
+      if (summary) {
+        const outline = getContainerOutline(repo, containerId);
+        let members: StructureContainer["members"] | undefined;
+        out = {
+          ...summary,
+          anchorInstanceId: outline.anchorInstanceId,
+          entries: outline.entries,
+          get members() {
+            try {
+              members ??= new Map(resolveContainerView(repo, containerId).members.map((m) => [m.instanceId, m]));
+            } catch {
+              members = new Map();
+            }
+            return members;
+          },
+        };
+      }
+    } catch {
+      // A container that will not load shows no rows; state is never written while rows are derived.
+    }
+    loaded.set(containerId, out);
+    return out;
+  }
+
+  const structureNodes = $derived(buildStructureNodes(rootId, containers, loadContainer, expandedNodeIds));
+  const activeStructureId = $derived(surface === "structure" ? selectedNodeId : null);
+
+  function addressOf(node: NavTreeNode): Address {
+    return node.recordId ? { instanceId: node.recordId, containerId: node.inId } : { containerId: node.containerId };
+  }
+
+  /** Make `node` current. A person's pick is pushed to the history; Back and Forward are not. */
+  function activate(node: NavTreeNode, push: boolean): void {
+    selectedNodeId = node.id;
+    const shown = node.containerId ?? node.inId;
+    if (shown) selectContainer(shown);
+    if (node.recordId) openRecord(node.recordId);
+    if (push) pushAddress(addressOf(node));
+  }
 
   function selectStructureNode(node: NavTreeNode): void {
-    if (node.kind === "container") {
-      selectContainer(node.id);
-      if (node.recordId) openRecord(node.recordId);
+    if (node.id === UNREACHED_ID) {
+      const next = new Set(expandedNodeIds);
+      if (!next.delete(node.id)) next.add(node.id);
+      expandedNodeIds = next;
       return;
     }
-    openRecord(node.id.slice(node.parentId ? node.parentId.length + 1 : 0));
+    activate(node, true);
+  }
+
+  /** The row for an instance or container, found with every branch open, and its ancestors opened. */
+  function reveal(at: { instanceId?: string; containerId?: string }): NavTreeNode | undefined {
+    const all = buildStructureNodes(rootId, containers, loadContainer, "all");
+    const node = locateNode(all, at);
+    if (node) expandedNodeIds = new Set([...expandedNodeIds, ...ancestorsOf(all, node.id)]);
+    return node;
+  }
+
+  /** Show what a hash names; false when it names nothing here. */
+  function applyAddress(a: Address): boolean {
+    if (!a.instanceId && !a.containerId) return false;
+    const node = reveal({ instanceId: a.instanceId, containerId: a.containerId });
+    if (node) activate(node, false);
+    else if (a.instanceId) {
+      selectedNodeId = null;
+      surface = "structure";
+      openRecord(a.instanceId);
+    } else return false;
+    return true;
+  }
+
+  let lastAddress: Address | undefined;
+  $effect(() => {
+    const a = address;
+    untrack(() => {
+      if (a === lastAddress || !catalogLoaded) return;
+      lastAddress = a;
+      if (!applyAddress(a) && surface === "structure" && selectedCompositionId) renderComposition(selectedCompositionId);
+    });
+  });
+
+  /** A record opened from the main pane or a link: mark its row (the container being shown first). */
+  function openFromElsewhere(instanceId: string): void {
+    openRecord(instanceId);
+    if (surface !== "structure") return;
+    const node = reveal({ instanceId, containerId: selectedContainerId ?? undefined });
+    if (!node) return;
+    selectedNodeId = node.id;
+    if (node.inId && node.inId !== selectedContainerId) selectedContainerId = node.inId;
+    pushAddress(addressOf(node));
   }
 
   onMount(loadCatalog);
@@ -458,7 +542,7 @@
         <p class="generic-muted">No compositions declared.</p>
       {:else}
         {#each compositions as composition (composition.id)}
-          <button class="nav__item" class:nav__item--active={surface === "document" && selectedCompositionId === composition.id} onclick={() => renderComposition(composition.id)}>
+          <button class="nav__item" class:nav__item--active={surface === "document" && selectedCompositionId === composition.id} onclick={() => { pushAddress({}); renderComposition(composition.id); }}>
             <span>{composition.name}</span><small class="nav__item-count">{composition.namespace}</small>
           </button>
         {/each}
@@ -467,15 +551,12 @@
 
     <section class="nav__group" data-part="structure">
       <h2 class="nav__group-label">Structure</h2>
-      {#if navigation?.identity}
-        <p class="generic-tree-root">{navigation.identity.displayLabel}</p>
-      {/if}
       <NavTree
         label="Structure"
         nodes={structureNodes}
         activeId={activeStructureId}
-        bind:expanded={expandedContainerIds}
-        storageKey={`srs-web:nav-tree:structure:${repoName}`}
+        bind:expanded={expandedNodeIds}
+        storageKey={treeKey}
         filterable
         onselect={selectStructureNode}
         testid="structure-tree"
@@ -508,7 +589,7 @@
       {#snippet lead()}<NavTrigger />{/snippet}
       {#snippet trail()}<InspectorTrigger />{/snippet}
       {#snippet status()}
-        {#if documentDirty}<UnsavedStatus onOpen={openRecord} canOpen={(id) => !!tryRecord(repo, id)} />{/if}
+        {#if documentDirty}<UnsavedStatus onOpen={openFromElsewhere} canOpen={(id) => !!tryRecord(repo, id)} />{/if}
       {/snippet}
     </Toolbar>
     {/snippet}
@@ -553,7 +634,7 @@
         selected={selectedRecord ? { id: selectedRecord.instanceId, label: selectedRecord.displayLabel ?? selectedRecord.instanceId.slice(0, 8) } : null}
         containerId={selectedContainerId}
         revision={documentRevision + editRevision}
-        onOpen={openRecord}
+        onOpen={openFromElsewhere}
       />
     {:else}
       <header>
@@ -566,7 +647,7 @@
           containerId={surface === "structure" ? selectedContainerId : null}
           revision={documentRevision + editRevision}
           documentKey={`${repoName}:records:${surface === "records" ? "" : selectedContainerId}`}
-          onOpen={openRecord}
+          onOpen={openFromElsewhere}
           onSearchAll={surface === "structure" ? openRecords : undefined}
         />
       {/key}
@@ -602,6 +683,12 @@
           {#if !readOnly}<InstanceNotes {repo} instanceId={selectedRecord.instanceId} revision={documentRevision} heading />{/if}
         {/key}
       {/if}
+    {:else if selectedNote}
+      <header class="generic-inspector-head"><p>Note</p></header>
+      <NoteProse note={selectedNote} title={selectedNote.title ?? "Untitled note"} />
+      {#key selectedNote.instanceId}
+        {#if !readOnly}<InstanceNotes {repo} instanceId={selectedNote.instanceId} revision={documentRevision} heading />{/if}
+      {/key}
     {:else}
       <p class="generic-muted">Select a record to inspect its fields and relations.</p>
     {/if}
