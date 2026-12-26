@@ -12,6 +12,7 @@ import { humanise } from "$lib/labels.js";
 import {
   type Actor,
   type DiscoveryHit,
+  type FieldFacet,
   type NoteInstance,
   type ProjectedRecord,
   type RelationTypeInfo,
@@ -219,7 +220,8 @@ export function loadCollection(repo: SrsRepository, lens: Lens, offset = 0): Col
     }
     case "type": {
       const r = find(repo, { typeId: c.typeId }, { limit: offset + PAGE, offset: 0 });
-      return { items: r.hits.map((h) => hitItem(repo, h)), columns: FIXED_COLUMNS, total: r.total };
+      const items = r.hits.map((h) => hitItem(repo, h));
+      return { items, columns: schemaColumns(repo, items), total: r.total };
     }
     case "find": {
       const r = find(repo, {}, { limit: offset + PAGE, offset: 0 });
@@ -266,6 +268,72 @@ export function expandItem(repo: SrsRepository, parent: Item): Item[] {
     ...i,
     depth: i.depth + parent.depth + 1,
   }));
+}
+
+/** Scalar JSON types short enough for a board cell. */
+const SHORT_TYPES = new Set(["string", "number", "integer", "boolean"]);
+/** How many schema fields a board shows beside the label (the owner's board-columns ruling, ADR-025). */
+const SCHEMA_COLUMNS = 4;
+
+/**
+ * Board columns for a set of one Type: label, then the type schema's first four short fields in schema
+ * order (`x-srs-order`), each addressed by its Field id (`x-srs-field-id`) and read under the property key
+ * the schema itself names. No column is chosen by field name. A set with no record to read a schema from,
+ * or a schema with no short field, keeps label, type and state.
+ */
+function schemaColumns(repo: SrsRepository, items: Item[]): Column[] {
+  const first = items.find((i) => i.record)?.record;
+  const def = first ? schemaOf(repo, first) : null;
+  if (!def) return FIXED_COLUMNS;
+  const fields: Column[] = Object.entries(def.properties)
+    .filter(
+      ([, p]) =>
+        p["x-srs-field-id"] &&
+        typeof p.type === "string" &&
+        SHORT_TYPES.has(p.type) &&
+        p.contentMediaType === undefined
+    )
+    .sort(([, a], [, b]) => (a["x-srs-order"] ?? 0) - (b["x-srs-order"] ?? 0))
+    .slice(0, SCHEMA_COLUMNS)
+    .map(([key, p]) => ({
+      kind: "field" as const,
+      fieldId: p["x-srs-field-id"] as string,
+      fieldName: key,
+      label: p.title ?? humanise(key),
+    }));
+  return fields.length > 0 ? [{ kind: "label" }, ...fields, { kind: "state" }] : FIXED_COLUMNS;
+}
+
+/**
+ * The value `item` holds for the Field `fieldId`: the record's Type schema names the key that Field is
+ * stored under, so identity is by id and a same-named Field of another Type is never matched.
+ */
+export function fieldValueById(
+  repo: SrsRepository,
+  item: Item,
+  fieldId: string
+): string | undefined {
+  const r = item.record;
+  const def = r ? schemaOf(repo, r) : null;
+  if (!r || !def) return undefined;
+  const key = Object.entries(def.properties).find(([, p]) => p["x-srs-field-id"] === fieldId)?.[0];
+  const v = key === undefined ? undefined : r.fieldValues?.[key];
+  return typeof v === "string" && v !== "" ? v : undefined;
+}
+
+/**
+ * The Field facets the engine counts over the whole set (not the loaded page), for the collections
+ * `find` can scope: one Type, or everything. Other collections offer no Field option.
+ */
+export function loadFieldFacets(repo: SrsRepository, lens: Lens): FieldFacet[] {
+  const c = lens.collection;
+  if (c.kind !== "type" && c.kind !== "find") return [];
+  try {
+    return find(repo, c.kind === "type" ? { typeId: c.typeId } : {}, { limit: 1, facets: true })
+      .facets.fields;
+  } catch {
+    return [];
+  }
 }
 
 const schemaCache = new WeakMap<SrsRepository, Map<string, SchemaDefinition | null>>();

@@ -61,10 +61,25 @@ describe("lens distinctions", () => {
     expect(groups(groupItems(items, "created-by"))).toEqual(["u-1:a", "u-1:d", "a-1:b", `${NOT_SET}:c`]);
   });
 
-  it("a field:<fieldId> value falls back to the kind default", () => {
+  it("a field:<fieldId> value without a reader falls back to the kind default", () => {
     const by = "field:00000000-0000-4000-8000-000000000001" as const;
     expect(groups(groupItems(items, by))).toEqual(groups(groupItems(items, "type")));
     expect(groupItems(items, by, { kindDefault: "nesting" })).toBe(items);
+  });
+
+  it("a field:<fieldId> value groups by the reader's value for that id, Not set last", () => {
+    const F1 = "field:f-1" as const;
+    // Two Fields both named `kind`: the reader keys on the id, so only f-1 values group.
+    const read = (i: Item, id: string) => (id === "f-1" ? (i.record?.fieldValues.kind as string | undefined) : undefined);
+    expect(groups(groupItems(items, F1, { fieldValue: read }))).toEqual([
+      "mechanism:a",
+      "mechanism:d",
+      "stance:b",
+      `${NOT_SET}:c`,
+    ]);
+    expect(groups(groupItems(items, "field:f-2", { fieldValue: read }))).toEqual(
+      items.map((i) => `${NOT_SET}:${i.id}`)
+    );
   });
 
   it("splitByBoundary is the one edge-to-set classifier", () => {
@@ -83,13 +98,20 @@ describe("lens distinctions", () => {
     expect(skipped.map((i) => i.id)).toEqual(["owner", "c"]);
   });
 
-  it("collectionOptions: Nesting only for outlines, State and Created by only when present, never a field option", () => {
+  it("collectionOptions: Nesting only for outlines, State and Created by only when present, and one option per engine Field facet, by id", () => {
     const values = (xs: Item[], outline: boolean) => collectionOptions(xs, outline).map((o) => o.value);
     expect(values(items, true)).toEqual(["none", "type", "nesting", "container", "state", "created-by"]);
     expect(values(items, false)).toEqual(["none", "type", "container", "state", "created-by"]);
     const bare = items.map((i) => ({ ...i, lifecycle: undefined, createdBy: undefined }));
     expect(values(bare, false)).toEqual(["none", "type", "container"]);
     expect(collectionOptions(items, true).some((o) => o.value.startsWith("field:"))).toBe(false);
+    const facet = (fieldId: string, field: string) => ({ fieldId, field, values: [], other: 0 });
+    const twins = collectionOptions(items, false, [facet("aaaaaaaa-1", "kind"), facet("bbbbbbbb-2", "kind"), facet("cccccccc-3", "stance")]);
+    expect(twins.filter((o) => o.value.startsWith("field:"))).toEqual([
+      { value: "field:aaaaaaaa-1", label: "kind (aaaaaaaa)" },
+      { value: "field:bbbbbbbb-2", label: "kind (bbbbbbbb)" },
+      { value: "field:cccccccc-3", label: "stance" },
+    ]);
   });
 
   it("board defaults to the first option that splits the set", () => {

@@ -2211,6 +2211,18 @@ export interface DiscoveryFacets {
   otherTypes: number;
   /** Tier 0 notes in the filtered set; they have no type, so they are not in `byType`. */
   notes: number;
+  /** One facet per closed string Field, by Field id (RFC-053 [R3]); two Fields that share a name are two facets. */
+  fields: FieldFacet[];
+}
+
+/** One Field's value counts in `facets.fields` (RFC-053 [R3]): addressed by `fieldId`, labelled by `field`. */
+export interface FieldFacet {
+  fieldId: string;
+  /** The Field's name, the key records store its values under. A label here, never an identity. */
+  field: string;
+  values: { value: string; count: number }[];
+  /** Occurrences under values the engine left out of `values`. */
+  other: number;
 }
 
 /** Full result from the `find` binding. */
@@ -2279,6 +2291,13 @@ export function find(
       byType: raw.facets?.byType?.values ?? [],
       otherTypes: raw.facets?.byType?.other ?? 0,
       notes: raw.facets?.notes ?? 0,
+      // biome-ignore lint/suspicious/noExplicitAny: raw WASM FieldFacet, flattened FacetCounts
+      fields: (raw.facets?.fields ?? []).map((f: any) => ({
+        fieldId: f.fieldId,
+        field: f.field,
+        values: f.values ?? [],
+        other: f.other ?? 0,
+      })),
     },
     diagnostics: raw.diagnostics ?? [],
   };
