@@ -22,6 +22,7 @@
   import X from "@lucide/svelte/icons/x";
   import FieldInput from "$lib/components/FieldInput.svelte";
   import StoredValue from "$lib/components/StoredValue.svelte";
+  import { isLocked, isOpaque } from "$lib/editor/stored-values.js";
   import SaveBar from "$lib/components/SaveBar.svelte";
 
   let {
@@ -97,9 +98,6 @@
     return typeof v === "string" ? v : "";
   }
 
-  /** A stored value the text inputs cannot edit (a number, a list, an object): shown, never an empty box (srs-web#880). */
-  const isOpaque = (v: unknown) => v != null && typeof v !== "string";
-
   function addEntry(c: CompositeFormDef) {
     compositeValues[c.name] = [...(compositeValues[c.name] ?? []), {}];
   }
@@ -157,7 +155,7 @@
     for (const def of fields) {
       const strVal = fieldValues[def.name];
       const orig = record?.fieldValues[def.name];
-      if (isOpaque(orig)) {
+      if (strVal === "" && isOpaque(orig)) {
         fvs[def.name] = orig;
       } else if (def.required || strVal !== "") {
         fvs[def.name] = strVal;
@@ -186,12 +184,15 @@
   <form onsubmit={handleSubmit} class="record-form__fields">
     {#each fields as def (def.name)}
       {@const inputId = `rf-${def.name}`}
-      {#if isOpaque(record?.fieldValues[def.name])}
+      {@const stored = record?.fieldValues[def.name]}
+      {#if isLocked(def, stored)}
+        <!-- Not editable here: shown as stored and saved back unchanged (srs-web#880). -->
         <Field label={def.label} typeHint="read-only" description={def.description}>
-          <StoredValue value={record?.fieldValues[def.name]} />
+          <StoredValue value={stored} />
         </Field>
       {:else}
         <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
+          {#if isOpaque(stored)}<StoredValue value={stored} />{/if}
           <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
           <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required} />
         </Field>
@@ -267,12 +268,13 @@
           {#each compositeValues[c.name] ?? [] as entry, i (i)}
             <div class="group-entry" data-testid="group-entry">
               {#each c.fields as f (f.name)}
-                {#if isOpaque(entry[f.name])}
+                {#if isLocked(f, entry[f.name])}
                   <Field label={f.label} typeHint="read-only" description={f.description}>
                     <StoredValue value={entry[f.name]} />
                   </Field>
                 {:else}
                   <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
+                    {#if isOpaque(entry[f.name])}<StoredValue value={entry[f.name]} />{/if}
                     <FieldInput
                       def={f}
                       bind:value={() => strOf(entry, f.name), (v) => { entry[f.name] = v; }}

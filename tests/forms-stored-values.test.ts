@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import RecordForm from "../src/lib/components/RecordForm.svelte";
 import SectionForm from "../src/lib/editor/SectionForm.svelte";
 import type { FieldFormDef } from "../src/lib/governance/types.js";
-import type { SrsRecord } from "../src/lib/srs-client.js";
+import { definitionToFields } from "../src/lib/editor/blueprint-fields.js";
+import type { SchemaDefinition, SrsRecord } from "../src/lib/srs-client.js";
 
 const f = (name: string): FieldFormDef => ({ name, label: name, valueType: "string", required: true });
 const fields = ["name", "tracings", "made_of", "number", "fresh"].map(f);
@@ -83,5 +84,31 @@ describe("a value a form cannot edit (srs-web#880)", () => {
     });
     expect(container.querySelector('[data-testid="stored-value"]')).toBeNull();
     expect(container.querySelectorAll("input")).toHaveLength(5);
+  });
+
+  it("a wrongly typed value in a text field is shown beside its input, and can be put right", async () => {
+    const text = { ...f("name"), isText: true };
+    const schema = { typeId: "t", typeVersion: 1, typeNamespace: "ns", typeName: "garment", label: "Garment", fields: [text] };
+    const wrong = { ...record(), fieldValues: { name: ["Top 1"] } };
+    for (const [form, props] of [
+      [SectionForm, { label: "garment", fields: [text], composites: [] }],
+      [RecordForm, { schema }],
+    ] as const) {
+      const onSave = vi.fn();
+      // biome-ignore lint/suspicious/noExplicitAny: two components, one check
+      const { container, unmount } = render(form as any, { props: { ...props, record: wrong, onSave, onCancel: () => {} } });
+      expect(container.querySelector('[data-testid="stored-value"]')?.textContent).toContain("Top 1");
+      await rename(container);
+      expect(onSave).toHaveBeenCalledWith({ fieldValues: { name: "Top 2" } });
+      unmount();
+    }
+  });
+
+  it("the schema's declared type decides which fields hold text", () => {
+    const def = {
+      type: "object",
+      properties: { a: { type: "string" }, b: { type: "number" }, c: { type: "object", properties: {} }, d: { type: "array", items: { type: "string" } } },
+    };
+    expect(definitionToFields(def as unknown as SchemaDefinition).filter((x) => x.isText).map((x) => x.name)).toEqual(["a"]);
   });
 });

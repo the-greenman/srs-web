@@ -16,6 +16,7 @@
   import FieldInput from "$lib/components/FieldInput.svelte";
   import Button from "$lib/components/Button.svelte";
   import StoredValue from "$lib/components/StoredValue.svelte";
+  import { isLocked, isOpaque } from "$lib/editor/stored-values.js";
   import SaveBar from "$lib/components/SaveBar.svelte";
 
   let {
@@ -116,13 +117,15 @@
   <form onsubmit={handleSubmit} class="record-form__fields">
     {#each schema.fields as def (def.name)}
       {@const inputId = `rf-${def.name}`}
-      {#if originalNonStringValues.has(def.name)}
+      {@const stored = originalNonStringValues.get(def.name)}
+      {#if isLocked(def, stored)}
         <!-- Not editable here: shown as stored and saved back unchanged, never an empty required box (srs-web#880). -->
         <Field label={def.label} typeHint="read-only" description={def.description}>
-          <StoredValue value={originalNonStringValues.get(def.name)} />
+          <StoredValue value={stored} />
         </Field>
       {:else}
         <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
+          {#if isOpaque(stored)}<StoredValue value={stored} />{/if}
           <FieldInput def={def} bind:value={fieldValues[def.name]} id={inputId} disabled={saving} required={def.required} />
         </Field>
       {/if}

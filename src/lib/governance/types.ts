@@ -16,6 +16,8 @@ export interface FieldFormDef {
    * SRS Field's `fieldType` object. */
   valueType: "string" | "text" | "select" | "url" | "markdown";
   required: boolean;
+  /** The schema declares a single text value (`type: "string"`): only then may text typed in a form replace a stored value that is not text. */
+  isText?: boolean;
   options?: string[];
   /** Schema property name — the RFC-039 carrier key into `fieldValues`. Always set. */
   name: string;

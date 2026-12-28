@@ -63,6 +63,7 @@ function propertyToField(name: string, prop: SchemaProperty, required: boolean):
     label: fieldLabel({ name, title: prop.title }),
     valueType,
     required,
+    ...(prop.type === "string" && { isText: true }),
     options: prop.enum,
     name,
     aiGuidance: prop["x-srs-ai-guidance"]?.purpose || undefined,

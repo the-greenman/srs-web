@@ -128,7 +128,7 @@ describe("RecordProse", () => {
     });
     const nested = container.querySelector('[data-part="nested"]');
     expect(nested?.querySelector('[data-part="label"]')?.textContent).toBe("Made of");
-    expect([...(nested?.querySelectorAll("dt") ?? [])].map((e) => e.textContent)).toEqual(["Cloth", "Colour", "Amount"]);
+    expect([...(nested?.querySelectorAll("dt") ?? [])].map((e) => e.textContent)).toEqual(["cloth", "colour", "amount"]);
     expect([...(nested?.querySelectorAll("dd") ?? [])].map((e) => e.textContent?.trim())).toEqual(["cotton", "#24305e", "0"]);
     expect(container.querySelector('[data-part="meta"]')?.textContent?.trim()).toBe("top");
   });
@@ -143,7 +143,7 @@ describe("RecordProse", () => {
     expect(container.querySelector('[data-part="body"]')).toBeNull();
     expect(container.textContent).not.toContain("{");
     const table = container.querySelector('[data-part="nested"] table');
-    expect([...(table?.querySelectorAll("th") ?? [])].map((e) => e.textContent)).toEqual(["Pin id", "X", "Y"]);
+    expect([...(table?.querySelectorAll("th") ?? [])].map((e) => e.textContent)).toEqual(["pin_id", "x", "y"]);
     expect(table?.querySelectorAll("tbody tr")).toHaveLength(6);
   });
 
