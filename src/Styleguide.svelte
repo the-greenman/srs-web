@@ -13,7 +13,7 @@
     ActionBar, ActionMenu, HelpDialog, UiSpot, ActorChip, ActorMark, ActorStack, AgentFeed, AttachmentGlyph, AttachmentPreview, BinTray, Block, BlockStack, Button, Checkbox, Modal,
     CommentBadge, Count, CommentThread, LinkProposals, DraftTray, EyeToggle, Field, HoverCard, IconButton, InlineText, Input,
     LayersPanel, LinkedRecord, RemedyCard, MarkdownHelp, MarkdownText, MethodBoard, AgentPanel, McpConnection, ChangesPanel, UnsavedStatus, Panel, ProblemCard, AnnotationMargin, PinnedPane, ReferencesTray, NotesTray, TrayEntry, Select, Tag,
-    TagChip, Textarea, Notice, LoadProgress, SectionHeader, SourceRow, AttachDrop, RepoSize, Diagnostics, Toast, ToastHost, SrsMark, Wordmark,
+    TagChip, StoredValue, Textarea, Notice, LoadProgress, SectionHeader, SourceRow, AttachDrop, RepoSize, Diagnostics, Toast, ToastHost, SrsMark, Wordmark,
   } from "$lib/components";
   import UpgradePlan from "$lib/components/UpgradePlan.svelte";
   import MemberFields from "$lib/components/MemberFields.svelte";
@@ -982,6 +982,9 @@
 
   <section id="forms">
     <h2>Form controls</h2>
+    <Frame width="100%" caption="StoredValue: a value a form or reader has no better way to show, read-only (#880)" testid="sg-stored-value">
+      <StoredValue value={{ cloth: "cotton", weight: 0.4, washed: true, sizes: ["S", "M"], edge: [{ at: "hem", x: 0.12, y: 0.8 }, { at: "waist", x: 0.1 }] }} />
+    </Frame>
     <div class="sg__grid">
       <Field label="Input" id="sg-input" typeHint="string" help="Helper text"><Input id="sg-input" bind:value={input} /></Field>
       <Field label="Select" id="sg-select" typeHint="select"><Select id="sg-select" bind:value={choice} options={["one", "two"]} /></Field>

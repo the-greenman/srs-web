@@ -15,6 +15,7 @@
   import Field from "$lib/components/Field.svelte";
   import FieldInput from "$lib/components/FieldInput.svelte";
   import Button from "$lib/components/Button.svelte";
+  import StoredValue from "$lib/components/StoredValue.svelte";
   import SaveBar from "$lib/components/SaveBar.svelte";
 
   let {
@@ -115,9 +116,16 @@
   <form onsubmit={handleSubmit} class="record-form__fields">
     {#each schema.fields as def (def.name)}
       {@const inputId = `rf-${def.name}`}
-      <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
-        <FieldInput def={def} bind:value={fieldValues[def.name]} id={inputId} disabled={saving} required={def.required} />
-      </Field>
+      {#if originalNonStringValues.has(def.name)}
+        <!-- Not editable here: shown as stored and saved back unchanged, never an empty required box (srs-web#880). -->
+        <Field label={def.label} typeHint="read-only" description={def.description}>
+          <StoredValue value={originalNonStringValues.get(def.name)} />
+        </Field>
+      {:else}
+        <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
+          <FieldInput def={def} bind:value={fieldValues[def.name]} id={inputId} disabled={saving} required={def.required} />
+        </Field>
+      {/if}
     {/each}
 
     {#if saveError}

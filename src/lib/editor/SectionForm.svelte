@@ -21,6 +21,7 @@
   import Plus from "@lucide/svelte/icons/plus";
   import X from "@lucide/svelte/icons/x";
   import FieldInput from "$lib/components/FieldInput.svelte";
+  import StoredValue from "$lib/components/StoredValue.svelte";
   import SaveBar from "$lib/components/SaveBar.svelte";
 
   let {
@@ -96,6 +97,9 @@
     return typeof v === "string" ? v : "";
   }
 
+  /** A stored value the text inputs cannot edit (a number, a list, an object): shown, never an empty box (srs-web#880). */
+  const isOpaque = (v: unknown) => v != null && typeof v !== "string";
+
   function addEntry(c: CompositeFormDef) {
     compositeValues[c.name] = [...(compositeValues[c.name] ?? []), {}];
   }
@@ -153,7 +157,7 @@
     for (const def of fields) {
       const strVal = fieldValues[def.name];
       const orig = record?.fieldValues[def.name];
-      if (strVal === "" && orig != null && typeof orig !== "string") {
+      if (isOpaque(orig)) {
         fvs[def.name] = orig;
       } else if (def.required || strVal !== "") {
         fvs[def.name] = strVal;
@@ -182,10 +186,16 @@
   <form onsubmit={handleSubmit} class="record-form__fields">
     {#each fields as def (def.name)}
       {@const inputId = `rf-${def.name}`}
-      <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
-        <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
-        <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required} />
-      </Field>
+      {#if isOpaque(record?.fieldValues[def.name])}
+        <Field label={def.label} typeHint="read-only" description={def.description}>
+          <StoredValue value={record?.fieldValues[def.name]} />
+        </Field>
+      {:else}
+        <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
+          <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
+          <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required} />
+        </Field>
+      {/if}
     {/each}
 
     {#each composites as c (c.name)}
@@ -257,15 +267,21 @@
           {#each compositeValues[c.name] ?? [] as entry, i (i)}
             <div class="group-entry" data-testid="group-entry">
               {#each c.fields as f (f.name)}
-                <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
-                  <FieldInput
-                    def={f}
-                    bind:value={() => strOf(entry, f.name), (v) => { entry[f.name] = v; }}
-                    id={`g-${c.name}-${i}-${f.name}`}
-                    disabled={saving}
-                    rows={3}
-                  />
-                </Field>
+                {#if isOpaque(entry[f.name])}
+                  <Field label={f.label} typeHint="read-only" description={f.description}>
+                    <StoredValue value={entry[f.name]} />
+                  </Field>
+                {:else}
+                  <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
+                    <FieldInput
+                      def={f}
+                      bind:value={() => strOf(entry, f.name), (v) => { entry[f.name] = v; }}
+                      id={`g-${c.name}-${i}-${f.name}`}
+                      disabled={saving}
+                      rows={3}
+                    />
+                  </Field>
+                {/if}
               {/each}
               <Button type="button" size="sm" variant="danger" data-testid="group-remove-entry" onclick={() => removeEntry(c, i)}>Remove</Button>
             </div>
