@@ -8,7 +8,8 @@ import type { FieldFormDef } from "$lib/governance/types.js";
 export const isOpaque = (v: unknown): boolean => v != null && typeof v !== "string";
 
 /**
- * Shown read-only, with no input. A field declared as text keeps its input beside a wrongly typed value, so the
+ * Shown read-only, with no input. A field that may hold text keeps its input beside a wrongly typed value, so the
  * value can be put right; otherwise the engine would refuse every save of the record.
  */
-export const isLocked = (def: FieldFormDef, v: unknown): boolean => isOpaque(v) && !def.isText;
+export const isLocked = (def: FieldFormDef, v: unknown): boolean =>
+  isOpaque(v) && def.notText === true;

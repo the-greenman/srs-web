@@ -9,7 +9,7 @@ import type { FieldFormDef } from "../src/lib/governance/types.js";
 import { definitionToFields } from "../src/lib/editor/blueprint-fields.js";
 import type { SchemaDefinition, SrsRecord } from "../src/lib/srs-client.js";
 
-const f = (name: string): FieldFormDef => ({ name, label: name, valueType: "string", required: true });
+const f = (name: string): FieldFormDef => ({ name, label: name, valueType: "string", required: true, ...(name !== "name" && name !== "shape" && { notText: true }) });
 const fields = ["name", "tracings", "made_of", "number", "fresh"].map(f);
 const stored = {
   name: "Top 1",
@@ -87,7 +87,7 @@ describe("a value a form cannot edit (srs-web#880)", () => {
   });
 
   it("a wrongly typed value in a text field is shown beside its input, and can be put right", async () => {
-    const text = { ...f("name"), isText: true };
+    const text = f("name");
     const schema = { typeId: "t", typeVersion: 1, typeNamespace: "ns", typeName: "garment", label: "Garment", fields: [text] };
     const wrong = { ...record(), fieldValues: { name: ["Top 1"] } };
     for (const [form, props] of [
@@ -104,11 +104,11 @@ describe("a value a form cannot edit (srs-web#880)", () => {
     }
   });
 
-  it("the schema's declared type decides which fields hold text", () => {
+  it("the schema's declared type decides which fields can never hold text", () => {
     const def = {
       type: "object",
-      properties: { a: { type: "string" }, b: { type: "number" }, c: { type: "object", properties: {} }, d: { type: "array", items: { type: "string" } } },
+      properties: { a: { type: "string" }, b: { type: "number" }, c: { type: "object", properties: {} }, d: { type: "array", items: { type: "string" } }, e: { enum: ["x", "y"] }, f: {} },
     };
-    expect(definitionToFields(def as unknown as SchemaDefinition).filter((x) => x.isText).map((x) => x.name)).toEqual(["a"]);
+    expect(definitionToFields(def as unknown as SchemaDefinition).filter((x) => x.notText).map((x) => x.name)).toEqual(["b", "c", "d"]);
   });
 });
