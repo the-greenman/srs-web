@@ -119,4 +119,41 @@ describe("RecordProse", () => {
     expect(container.querySelector('[data-part="label"]')?.textContent).toBe("Source kind");
     expect(container.querySelector('[data-part="meta"] [title]')?.getAttribute("title")).toBe("Short code");
   });
+
+  it("shows a single inline object whole, however short its JSON (#880)", () => {
+    const { container } = render(RecordProse, {
+      record: record({ kind: "top", made_of: { cloth: "cotton", colour: "#24305e", amount: 0 } }),
+      fields: [f("kind", "Kind", "string"), f("made_of", "Made of", "string")],
+      composites: [],
+    });
+    const nested = container.querySelector('[data-part="nested"]');
+    expect(nested?.querySelector('[data-part="label"]')?.textContent).toBe("Made of");
+    expect([...(nested?.querySelectorAll("dt") ?? [])].map((e) => e.textContent)).toEqual(["cloth", "colour", "amount"]);
+    expect([...(nested?.querySelectorAll("dd") ?? [])].map((e) => e.textContent?.trim())).toEqual(["cotton", "#24305e", "0"]);
+    expect(container.querySelector('[data-part="meta"]')?.textContent?.trim()).toBe("top");
+  });
+
+  it("shows a long nested value as tables, never as raw JSON (#880)", () => {
+    const right = Array.from({ length: 6 }, (_, i) => ({ pin_id: `p${i}`, x: i / 10, y: 1 }));
+    const { container } = render(RecordProse, {
+      record: record({ edge: { right } }),
+      fields: [f("edge", "Edge", "string")],
+      composites: [],
+    });
+    expect(container.querySelector('[data-part="body"]')).toBeNull();
+    expect(container.textContent).not.toContain("{");
+    const table = container.querySelector('[data-part="nested"] table');
+    expect([...(table?.querySelectorAll("th") ?? [])].map((e) => e.textContent)).toEqual(["pin_id", "x", "y"]);
+    expect(table?.querySelectorAll("tbody tr")).toHaveLength(6);
+  });
+
+  it("without a schema, a list of objects is still shown (#880)", () => {
+    const { container } = render(RecordProse, {
+      record: record({ steps: [{ who: "Ann" }, { who: "Bo", when: "May" }] }),
+      fields: [],
+      composites: [],
+    });
+    expect(container.querySelectorAll('[data-part="nested"] tbody tr')).toHaveLength(2);
+    expect(container.textContent).toContain("May");
+  });
 });

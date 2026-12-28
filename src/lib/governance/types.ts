@@ -16,6 +16,9 @@ export interface FieldFormDef {
    * SRS Field's `fieldType` object. */
   valueType: "string" | "text" | "select" | "url" | "markdown";
   required: boolean;
+  /** The schema declares a type other than text (a number, a boolean, a list, an object), so typed text can never be right.
+   * Unset when it declares none: a closed list (`enum`) or a dependent field may hold text. */
+  notText?: boolean;
   options?: string[];
   /** Schema property name — the RFC-039 carrier key into `fieldValues`. Always set. */
   name: string;
