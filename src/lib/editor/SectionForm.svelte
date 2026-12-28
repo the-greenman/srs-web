@@ -194,7 +194,7 @@
         <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
           {#if isOpaque(stored)}<StoredValue value={stored} />{/if}
           <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
-          <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required} />
+          <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required && !isOpaque(stored)} />
         </Field>
       {/if}
     {/each}

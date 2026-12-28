@@ -111,4 +111,22 @@ describe("a value a form cannot edit (srs-web#880)", () => {
     };
     expect(definitionToFields(def as unknown as SchemaDefinition).filter((x) => x.notText).map((x) => x.name)).toEqual(["b", "c", "d"]);
   });
+
+  it("a required field of no declared type that holds a number does not block the save", async () => {
+    // A dependent field: its engine schema has neither `type` nor `enum`.
+    const untyped: FieldFormDef = { name: "value", label: "Value", valueType: "string", required: true };
+    const schema = { typeId: "t", typeVersion: 1, typeNamespace: "ns", typeName: "x", label: "X", fields: [f("name"), untyped] };
+    const five = { ...record(), fieldValues: { name: "Top 1", value: 5 } };
+    for (const [form, props] of [
+      [SectionForm, { label: "x", fields: schema.fields, composites: [] }],
+      [RecordForm, { schema }],
+    ] as const) {
+      const onSave = vi.fn();
+      // biome-ignore lint/suspicious/noExplicitAny: two components, one check
+      const { container, unmount } = render(form as any, { props: { ...props, record: five, onSave, onCancel: () => {} } });
+      await rename(container);
+      expect(onSave).toHaveBeenCalledWith({ fieldValues: { name: "Top 2", value: 5 } });
+      unmount();
+    }
+  });
 });

@@ -126,7 +126,7 @@
       {:else}
         <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
           {#if isOpaque(stored)}<StoredValue value={stored} />{/if}
-          <FieldInput def={def} bind:value={fieldValues[def.name]} id={inputId} disabled={saving} required={def.required} />
+          <FieldInput def={def} bind:value={fieldValues[def.name]} id={inputId} disabled={saving} required={def.required && !isOpaque(stored)} />
         </Field>
       {/if}
     {/each}

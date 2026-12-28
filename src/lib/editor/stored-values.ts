@@ -9,7 +9,8 @@ export const isOpaque = (v: unknown): boolean => v != null && typeof v !== "stri
 
 /**
  * Shown read-only, with no input. A field that may hold text keeps its input beside a wrongly typed value, so the
- * value can be put right; otherwise the engine would refuse every save of the record.
+ * value can be put right; otherwise the engine would refuse every save of the record. That input is not `required`:
+ * left empty, the stored value is saved back, which is right for a dependent field that holds a number.
  */
 export const isLocked = (def: FieldFormDef, v: unknown): boolean =>
   isOpaque(v) && def.notText === true;
