@@ -98,6 +98,15 @@
     return typeof v === "string" ? v : "";
   }
 
+  // The value an entry held before text was typed over it: shown beside the input, and put back when the text is cleared.
+  const replaced = new WeakMap<Entry, Entry>();
+  const storedOf = (entry: Entry, name: string): unknown => (isOpaque(entry[name]) ? entry[name] : replaced.get(entry)?.[name]);
+  function setText(entry: Entry, name: string, text: string) {
+    const stored = storedOf(entry, name);
+    if (isOpaque(stored)) replaced.set(entry, { ...replaced.get(entry), [name]: stored });
+    entry[name] = text === "" && isOpaque(stored) ? stored : text;
+  }
+
   function addEntry(c: CompositeFormDef) {
     compositeValues[c.name] = [...(compositeValues[c.name] ?? []), {}];
   }
@@ -274,10 +283,10 @@
                   </Field>
                 {:else}
                   <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
-                    {#if isOpaque(entry[f.name])}<StoredValue value={entry[f.name]} />{/if}
+                    {#if isOpaque(storedOf(entry, f.name))}<StoredValue value={storedOf(entry, f.name)} />{/if}
                     <FieldInput
                       def={f}
-                      bind:value={() => strOf(entry, f.name), (v) => { entry[f.name] = v; }}
+                      bind:value={() => strOf(entry, f.name), (v) => setText(entry, f.name, v)}
                       id={`g-${c.name}-${i}-${f.name}`}
                       disabled={saving}
                       rows={3}

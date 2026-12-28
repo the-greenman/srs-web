@@ -129,4 +129,30 @@ describe("a value a form cannot edit (srs-web#880)", () => {
       unmount();
     }
   });
+
+  it("inside an entry, text typed over a stored value and cleared again gives the value back", async () => {
+    const onSave = vi.fn();
+    const untyped: FieldFormDef = { name: "value", label: "Value", valueType: "string", required: false };
+    const { container } = render(SectionForm, {
+      props: {
+        label: "x",
+        fields: [f("name")],
+        composites: [{ name: "parts", label: "Parts", order: 1, fields: [untyped] }],
+        record: { ...record(), fieldValues: { name: "Top 1", parts: [{ value: 4 }, { value: 5 }] } },
+        onSave,
+        onCancel: () => {},
+      },
+    });
+    // The first entry goes, so the second must be known by itself and not by its place.
+    await fireEvent.click(container.querySelector('[data-testid="group-remove-entry"]') as HTMLElement);
+    const input = () => container.querySelector("#g-parts-0-value") as HTMLInputElement;
+    await fireEvent.input(input(), { target: { value: "6" } });
+    expect(container.querySelector('[data-testid="stored-value"]')?.textContent).toBe("5");
+    const save = () => fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    await save();
+    expect(onSave).toHaveBeenLastCalledWith({ fieldValues: { name: "Top 1", parts: [{ value: "6" }] } });
+    await fireEvent.input(input(), { target: { value: "" } });
+    await save();
+    expect(onSave).toHaveBeenLastCalledWith({ fieldValues: { name: "Top 1", parts: [{ value: 5 }] } });
+  });
 });
