@@ -491,7 +491,11 @@
       paragraphs: r.paragraphIds.map((id) => ({ id, label: label(id), relation: relationsTo(id, r.id) })),
     })),
   );
-  const paragraphChoices = $derived((model?.entries ?? []).map((e) => ({ id: e.instanceId, label: label(e.instanceId) })));
+  /** What a reference can be linked to: the text's paragraphs, then the draft area's (points not in the essay yet, #626). */
+  const paragraphChoices = $derived([
+    ...(model?.entries ?? []).map((e) => ({ id: e.instanceId, label: label(e.instanceId) })),
+    ...(model?.draftEntries ?? []).map((e) => ({ id: e.instanceId, label: label(e.instanceId), draft: true })),
+  ]);
   /** The pinned item to bring into view; a new object each time, so asking again works. */
   let reveal = $state.raw<{ id: string } | null>(null);
   /** Pin a reference or note by its own id, linked to a paragraph or not (#499), and show where it went. */

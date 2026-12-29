@@ -217,3 +217,37 @@ it("shows the opening words, opens the whole text in place, and names the relati
   await fireEvent.click(title);
   expect(queryByTestId("entry-full")).toBeNull();
 });
+
+it("a long pool opens in groups: paragraphs in order, draft points, then what is not placed; a short one stays flat (#626)", async () => {
+  const at = (id: string) => [{ id, label: id }];
+  const many = [
+    { id: "s1", label: "Second A", type: "source", paragraphs: at("p2") },
+    { id: "s2", label: "Quoted", type: "source", paragraphs: [] },
+    { id: "q", label: "words", type: "quotation", sourceId: "s2", paragraphs: at("p1") }, // places its source
+    { id: "s3", label: "Both", type: "source", paragraphs: [...at("p1"), ...at("p2")], foundBy: "Research loop" },
+    { id: "s4", label: "New point", type: "source", paragraphs: at("d1") },
+    { id: "s5", label: "Binned", type: "source", paragraphs: at("gone") },
+    ...Array.from({ length: 6 }, (_, i) => ({ id: `u${i}`, label: `Loose ${i}`, type: "source", paragraphs: [] })),
+  ];
+  const paragraphs = [
+    { id: "p1", label: "Opening" },
+    { id: "p2", label: "Closing" },
+    { id: "p3", label: "Bare" },
+    { id: "d1", label: "A point to make", draft: true },
+  ];
+  const props = { paragraphs, read, onpin: vi.fn(), onfocus: vi.fn(), onremove: vi.fn() };
+  const { getAllByTestId, queryAllByTestId, getByText, rerender } = render(ReferencesTray, { ...props, items: many });
+  expect(getAllByTestId("reference-group").map((g) => g.textContent?.trim())).toEqual([
+    "Opening (2, 1 to check)",
+    "Closing (2, 1 to check)",
+    "A point to make (1)",
+    "No paragraph (7)",
+  ]);
+  expect(getByText("Not in the essay yet")).toBeTruthy();
+  expect(queryAllByTestId("reference-row")).toHaveLength(0); // closed until opened
+  await fireEvent.click(getAllByTestId("reference-group")[0]);
+  expect(getAllByTestId("reference-row")).toHaveLength(2);
+  await rerender({ ...props, items: many.slice(0, 5) });
+  expect(queryAllByTestId("reference-group")).toHaveLength(0);
+  expect(getAllByTestId("reference-row")).toHaveLength(4);
+});

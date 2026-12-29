@@ -421,6 +421,25 @@ export const referenceItems = [
     paragraphs: [{ id: "p1", label: "Opening" }],
   },
 ];
+/** #626: a pool long enough to open in groups. */
+export const manyReferences = [
+  ...referenceItems.filter((r) => !r.context),
+  ...["Vestry minutes, 1662", "The covenant at Norwich", "Records kept in hiding"].map(
+    (label, i) => ({
+      id: `d-${i}`,
+      label,
+      type: "source",
+      paragraphs: [{ id: "d1", label: "What the practice cost" }],
+      foundBy: "Research loop",
+    })
+  ),
+  ...["A pamphlet", "A reading list", "An interview", "A map"].map((label, i) => ({
+    id: `u-${i}`,
+    label,
+    type: "source",
+    paragraphs: [],
+  })),
+];
 /** Paragraphs the tray can link a reference to (#519). */
 export const referenceParagraphs = [
   { id: "p1", label: "Opening" },

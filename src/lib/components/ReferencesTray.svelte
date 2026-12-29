@@ -9,8 +9,10 @@
   takes it out of the collection, never deleting the record. Shares the tray stylesheet (draft-tray.css).
   With `oncontext`, context documents (the call the essay answers) are listed first with a form to add
   one by file, URL or pasted text; the rest are the ordinary references.
+  Past GROUP_FROM references the list opens in groups (owner, vignette 679c8087, #626): the essay's
+  `paragraphs` in order, then those marked `draft` (points not in the essay yet), then what is not placed.
   With `onsearch` and `onadd`, a search adds a record the repository already holds, such as a claim.
-  Issues: https://github.com/the-greenman/srs-web/issues/495, #519, #568, #754, #787
+  Issues: https://github.com/the-greenman/srs-web/issues/495, #519, #568, #626, #754, #787
 -->
 <script lang="ts">
   import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -23,6 +25,7 @@
   import type { AttachFile, AttachPolicy } from './attach-check.js';
   import { BROWSER_BUDGET } from './attach-check.js';
   import Button from './Button.svelte';
+  import Disclosure from './Disclosure.svelte';
   import IconButton from './IconButton.svelte';
   import Input from './Input.svelte';
   import RepoSize from './RepoSize.svelte';
@@ -74,8 +77,9 @@
     onadd,
   }: {
     items: ReferenceItem[];
-    /** Every paragraph a reference can be linked to. Absent/empty: no link action. */
-    paragraphs?: { id: string; label: string }[];
+    /** Every paragraph a reference can be linked to, in order; `draft` = in the draft area, not in the text.
+     *  Absent/empty: no link action and no groups. */
+    paragraphs?: { id: string; label: string; draft?: boolean }[];
     /** The whole repository's bytes, against `maxBytes` (the browser budget) on the meter: a warning only. */
     usedBytes?: number;
     maxBytes?: number;
@@ -110,6 +114,29 @@
   /** Top-level rows: a quotation whose source is present nests under it instead. */
   const topItems = $derived(otherItems.filter((r) => !(r.sourceId && ids.has(r.sourceId))));
   const quotesOf = (id: string) => otherItems.filter((r) => r.sourceId === id);
+
+  /** A short list reads well flat; past this many rows it opens in groups. */
+  const GROUP_FROM = 10;
+  const grouped = $derived(paragraphs.length > 0 && topItems.length > GROUP_FROM);
+  /** Where a reference sits: its own links and those of its quotations. */
+  const placesOf = (r: ReferenceItem) => new Set([r, ...quotesOf(r.id)].flatMap((x) => x.paragraphs.map((p) => p.id)));
+  const groups = $derived.by(() => {
+    if (!grouped) return { text: [], draft: [], unplaced: [] as ReferenceItem[] };
+    const places = topItems.map((r) => ({ r, at: placesOf(r) }));
+    const all = paragraphs
+      .map((p) => ({ ...p, items: places.filter((x) => x.at.has(p.id)).map((x) => x.r) }))
+      .filter((g) => g.items.length > 0);
+    return {
+      text: all.filter((g) => !g.draft),
+      draft: all.filter((g) => g.draft),
+      unplaced: places.filter((x) => !paragraphs.some((p) => x.at.has(p.id))).map((x) => x.r),
+    };
+  });
+  /** "Opening (6, 2 to check)": how many, and how many of an agent's finds still wait for an answer. */
+  const groupLabel = (name: string, list: ReferenceItem[]) => {
+    const waiting = list.filter((r) => r.foundBy && !r.verdict).length;
+    return `${name} (${list.length}${waiting ? `, ${waiting} to check` : ''})`;
+  };
   let ctxTitle = $state('');
   let ctxUrl = $state('');
   let ctxText = $state('');
@@ -222,5 +249,20 @@
     </div>
     <h3 class="tray__subhead">References</h3>
   {/if}
-  {@render rows(topItems)}
+  {#if grouped}
+    {#snippet group(name: string, list: ReferenceItem[])}
+      <Disclosure label={groupLabel(name, list)} testid="reference-group">{@render rows(list)}</Disclosure>
+    {/snippet}
+    {#each groups.text as g (g.id)}{@render group(g.label, g.items)}{/each}
+    {#if groups.draft.length}
+      <h3 class="tray__subhead">Not in the essay yet</h3>
+      {#each groups.draft as g (g.id)}{@render group(g.label, g.items)}{/each}
+    {/if}
+    {#if groups.unplaced.length}
+      <h3 class="tray__subhead">Not placed</h3>
+      {@render group('No paragraph', groups.unplaced)}
+    {/if}
+  {:else}
+    {@render rows(topItems)}
+  {/if}
 </section>

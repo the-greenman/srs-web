@@ -35,6 +35,14 @@
   padding-left: var(--space-xs);
   border-left: 2px solid var(--color-line-soft);
 }
+.refs-tray [data-part="disclosure"] {
+  margin-block: var(--space-xs);
+}
+.refs-tray [data-part="disclosure"] > [data-part="body"] {
+  margin-left: var(--space-xs);
+  padding: var(--space-xs) 0 0 var(--space-xs);
+  border-left: 2px solid var(--color-line-soft);
+}
 .tray__row {
   display: flex;
   flex-wrap: wrap;
