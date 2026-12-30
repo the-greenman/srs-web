@@ -399,7 +399,10 @@ it.each(Object.entries(READS_FOREIGN_ENDS))("only the listed files call %s", (na
     });
   const users = walk(lib)
     .filter((p) => /\.(ts|svelte)$/.test(p) && !p.includes("srs_bindings"))
-    .filter((p) => new RegExp(`\\b${name}\\(`).test(readFileSync(p, "utf8")))
+    // A call, or the name in an import or export list, where it may be renamed.
+    .filter((p) =>
+      new RegExp(`\\b${name}\\(|\\b(im|ex)port\\s*\\{[^}]*\\b${name}\\b`).test(readFileSync(p, "utf8"))
+    )
     .map((p) => path.relative(lib, p));
   expect(users.filter((p) => !(p in files))).toEqual([]);
 });

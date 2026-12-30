@@ -887,9 +887,9 @@
     </div>
     <h3>Landing frame (boot, error and migrate screens)</h3>
     <div class="sg__landing" data-testid="sg-landing-frame">
-      <LandingFrame title="Update needed" standfirst="This repository uses an older SRS data model and cannot be opened as-is.">
-        <p class="landing__status">Migrating updates the working copy. Nothing is saved until you press Save.</p>
-        <div class="landing__actions"><Button variant="primary" onclick={noop}>Migrate and open</Button><Button onclick={noop}>Cancel</Button></div>
+      <LandingFrame title="Update this document?" standfirst="It is in an older format.">
+        <p class="landing__status">To change it, update it first. Nothing is saved until you press Save.</p>
+        <div class="landing__actions"><Button variant="primary" onclick={noop}>Update and open</Button><Button onclick={noop}>Cancel</Button></div>
       </LandingFrame>
     </div>
     <h3>Landing</h3>

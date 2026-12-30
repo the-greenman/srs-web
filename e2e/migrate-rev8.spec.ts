@@ -83,7 +83,7 @@ test("a rev-8 essay asks, migrates on consent, takes an attributed reply and sav
     "rfc046-actor-provenance, rfc052-root-container, rfc051-container-entries, rfc006-lifecycle-state-identity, rfc062-cross-repository-relations"
   );
   await page.getByTestId("migration-apply").click();
-  await expect(page.getByTestId("save-status")).toContainText("Unsaved");
+  await expect(page.getByTestId("save-status")).toContainText("not saved yet");
   await expect(page.getByTestId("document-dirty-status")).toHaveText("Unsaved changes");
 
   await page.getByTestId("package-editor-essay").click();
@@ -115,7 +115,7 @@ test("a declined rev-8 essay saved as a copy becomes editable, with no second pr
     buffer: Buffer.from(FIXTURE),
   });
   await page.getByTestId("migration-read-only").click();
-  await expect(page.getByTestId("read-only-note")).toContainText("Not migrated");
+  await expect(page.getByTestId("read-only-note")).toContainText("Not updated");
   await expect(page.getByTestId("package-editor-essay")).toHaveCount(0);
 
   await openMenu(page, "Document");
