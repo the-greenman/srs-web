@@ -1,0 +1,22 @@
+{
+  "instanceId": "35ad561c-70e5-4155-8fd7-b4c91807426c",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "lenses.switcher",
+    "placement": "ui",
+    "title": "Lenses",
+    "summary": "Each lens is a different way to look at the same repository: tabs for the main ones, and more under More lenses.",
+    "ai_guidance": "Highlight the tabs, then switch lens to show the same records read another way."
+  },
+  "createdAt": "2026-12-30T00:15:34.350669924+00:00",
+  "updatedAt": "2026-12-30T00:15:34.350682613+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

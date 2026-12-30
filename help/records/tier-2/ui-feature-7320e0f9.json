@@ -1,0 +1,22 @@
+{
+  "instanceId": "7320e0f9-d2aa-4de4-9f11-fb38580589c2",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "lenses.my-set",
+    "placement": "ui",
+    "title": "My set",
+    "summary": "Check records and choose Show as a set to keep them together as My set. It stays in this browser, and Remove My set clears it.",
+    "ai_guidance": "Select a few records, show the set bar, then explain My set is kept per repository in the browser only."
+  },
+  "createdAt": "2026-12-30T00:15:34.589141765+00:00",
+  "updatedAt": "2026-12-30T00:15:34.589152320+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

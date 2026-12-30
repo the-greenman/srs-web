@@ -1,0 +1,22 @@
+{
+  "instanceId": "7e8dab82-4930-4b0b-b01c-35decb73f3ca",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "lenses.context",
+    "placement": "ui",
+    "title": "Context",
+    "summary": "What links to the thing you selected: the containers it is in and the views that show it. Use it to move to a neighbour.",
+    "ai_guidance": "Select a record first, then highlight Context and open one link."
+  },
+  "createdAt": "2026-12-30T00:15:34.514942154+00:00",
+  "updatedAt": "2026-12-30T00:15:34.514961898+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

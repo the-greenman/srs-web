@@ -59,7 +59,7 @@
   ];
 </script>
 
-<div class="lens-context" data-testid="lens-context" data-by={by}>
+<div class="lens-context" data-testid="lens-context" data-by={by} data-feature="lenses.context">
   {#if onBy || onAddAll}
     <div class="lens-pane-head" data-part="head">
       {#if onBy}

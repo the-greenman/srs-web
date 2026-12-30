@@ -101,6 +101,8 @@
   } from "./lens-data.js";
   import { GRAPH_LINKS, collectionOptions, groupItems, skipHubs, splittingBy } from "./lens-distinctions.js";
   import { type Layout, type Lens, defaultBy, deriveLenses } from "./lens.js";
+  import HelpDialog from "$lib/components/HelpDialog.svelte";
+  import { type HelpItem, helpFor } from "$lib/help/help.js";
   import { lensActions } from "./toolbar-actions.js";
   import {
     type SetState,
@@ -671,6 +673,16 @@
     { value: "board", label: "Board" },
     { value: "graph", label: "Graph" },
   ];
+  // The view's help (decision 9441693e, srs-web#672): from Go > Editor help…, never unprompted.
+  const help: HelpItem[] = (() => {
+    try {
+      return helpFor("lenses");
+    } catch (e) {
+      console.warn("Lenses help is unavailable:", e); // a broken help repository: no help, never a broken shell
+      return [];
+    }
+  })();
+  let helpOpen = $state(false);
   const barActions = $derived(
     lensActions(
       {
@@ -683,6 +695,7 @@
         onopenpackages: readOnly ? undefined : onOpenPackages,
         onopenmerge: readOnly ? undefined : onOpenMerge,
         onopenexplorer: openExplorer,
+        oneditorhelp: help.length ? () => { helpOpen = true; } : undefined,
         editors: usableEditors(offeredEditors),
         onopeneditor: onOpenEditor ? (id) => onOpenEditor(id) : undefined,
       },
@@ -876,3 +889,6 @@
     inspectorLabel="Context"
   />
 </div>
+{#if helpOpen}
+  <HelpDialog items={help} title="Lenses help" onclose={() => (helpOpen = false)} />
+{/if}

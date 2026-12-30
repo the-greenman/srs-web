@@ -53,7 +53,7 @@
   const activeMore = $derived(more.find((l) => l.id === active));
 </script>
 
-<div class="lens-switcher" data-testid="lens-switcher">
+<div class="lens-switcher" data-testid="lens-switcher" data-feature="lenses.switcher">
   <nav class="lens-switcher__tabs" aria-label="Lenses">
     {#each tabs as lens (lens.id)}
       <Button
