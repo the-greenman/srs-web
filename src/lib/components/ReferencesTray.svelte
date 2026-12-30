@@ -9,10 +9,16 @@
   takes it out of the collection, never deleting the record. Shares the tray stylesheet (draft-tray.css).
   With `oncontext`, context documents (the call the essay answers) are listed first with a form to add
   one by file, URL or pasted text; the rest are the ordinary references.
+  Past GROUP_FROM references the list opens in groups (owner, vignette 679c8087, #626): the essay's
+  `paragraphs` in order, then those marked `draft` (points not in the essay yet), then what is not placed.
+  Nothing the writer is working on moves out of sight: what they add opens its group, a list that grows past
+  the limit keeps its groups open, and a reference they place stays under "Not placed" until that group closes.
   With `onsearch` and `onadd`, a search adds a record the repository already holds, such as a claim.
-  Issues: https://github.com/the-greenman/srs-web/issues/495, #519, #568, #754, #787
+  Issues: https://github.com/the-greenman/srs-web/issues/495, #519, #568, #626, #754, #787
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import LinkIcon from '@lucide/svelte/icons/link';
   import Pin from '@lucide/svelte/icons/pin';
@@ -23,6 +29,7 @@
   import type { AttachFile, AttachPolicy } from './attach-check.js';
   import { BROWSER_BUDGET } from './attach-check.js';
   import Button from './Button.svelte';
+  import Disclosure from './Disclosure.svelte';
   import IconButton from './IconButton.svelte';
   import Input from './Input.svelte';
   import RepoSize from './RepoSize.svelte';
@@ -56,6 +63,7 @@
 
   let {
     items,
+    essayId,
     paragraphs = [],
     usedBytes = 0,
     maxBytes = BROWSER_BUDGET,
@@ -74,8 +82,11 @@
     onadd,
   }: {
     items: ReferenceItem[];
-    /** Every paragraph a reference can be linked to. Absent/empty: no link action. */
-    paragraphs?: { id: string; label: string }[];
+    /** The essay these belong to: another one starts with its groups closed. */
+    essayId?: string;
+    /** Every paragraph a reference can be linked to, in order; `draft` = in the draft area, not in the text.
+     *  Absent/empty: no link action and no groups. */
+    paragraphs?: { id: string; label: string; draft?: boolean }[];
     /** The whole repository's bytes, against `maxBytes` (the browser budget) on the meter: a warning only. */
     usedBytes?: number;
     maxBytes?: number;
@@ -110,6 +121,66 @@
   /** Top-level rows: a quotation whose source is present nests under it instead. */
   const topItems = $derived(otherItems.filter((r) => !(r.sourceId && ids.has(r.sourceId))));
   const quotesOf = (id: string) => otherItems.filter((r) => r.sourceId === id);
+
+  /** A short list reads well flat; past this many rows it opens in groups. */
+  const GROUP_FROM = 10;
+  const grouped = $derived(paragraphs.length > 0 && topItems.length > GROUP_FROM);
+  /** Where a reference sits: its own links and those of its quotations. */
+  const placesOf = (r: ReferenceItem) => new Set([r, ...quotesOf(r.id)].flatMap((x) => x.paragraphs.map((p) => p.id)));
+  const groups = $derived.by(() => {
+    if (!grouped) return { text: [], draft: [], unplaced: [] as ReferenceItem[] };
+    const places = topItems.map((r) => ({ r, at: placesOf(r) }));
+    const all = paragraphs
+      .map((p) => ({ ...p, items: places.filter((x) => x.at.has(p.id)).map((x) => x.r) }))
+      .filter((g) => g.items.length > 0);
+    return {
+      text: all.filter((g) => !g.draft),
+      draft: all.filter((g) => g.draft),
+      unplaced: places.filter((x) => !paragraphs.some((p) => x.at.has(p.id))).map((x) => x.r),
+    };
+  });
+
+  const UNPLACED = '';
+  /** Open groups, by paragraph id (UNPLACED for "No paragraph"): view state, not essay data. */
+  const opened = new SvelteSet<string>();
+  /** References placed while "No paragraph" is open, by anyone: they keep their row there until it closes. */
+  const held = new SvelteSet<string>();
+  const unplacedRows = $derived(topItems.filter((r) => held.has(r.id) || groups.unplaced.includes(r)));
+  function setGroup(key: string, open: boolean) {
+    if (open) opened.add(key);
+    else opened.delete(key);
+    if (key === UNPLACED && !open) held.clear();
+  }
+  /** Records the writer added from the search: theirs, even when an agent made the record. */
+  const picked = new Set<string>();
+  let seen: { ids: Set<string>; grouped: boolean; all: { id: string; items: ReferenceItem[] }[]; essayId?: string } | undefined;
+  $effect.pre(() => {
+    const all = [...groups.text, ...groups.draft, { id: UNPLACED, items: groups.unplaced }];
+    const now = { ids, grouped, all, essayId };
+    untrack(() => {
+      const before = seen;
+      seen = now;
+      if (before && before.essayId !== now.essayId) {
+        opened.clear();
+        held.clear();
+        return;
+      }
+      if (!before || !now.grouped) return;
+      const inSight = new Set(before.all.filter((g) => opened.has(g.id)).flatMap((g) => g.items.map((r) => r.id)));
+      if (opened.has(UNPLACED)) for (const r of before.all.find((g) => g.id === UNPLACED)?.items ?? []) held.add(r.id);
+      else if (groups.unplaced.some((r) => inSight.has(r.id))) opened.add(UNPLACED); // it lost its last place
+      // An agent's find opens nothing: its group's label counts it as "to check".
+      const added = (r: ReferenceItem) => !before.ids.has(r.id) && (!r.foundBy || picked.has(r.id));
+      for (const g of all) {
+        if (g.items.length && (!before.grouped || g.items.some((r) => [r, ...quotesOf(r.id)].some(added)))) opened.add(g.id);
+      }
+    });
+  });
+  /** "Opening (6, 2 to check)": how many, and how many of an agent's finds, quotations included, still wait for an answer. */
+  const groupLabel = (name: string, list: ReferenceItem[]) => {
+    const waiting = list.flatMap((r) => [r, ...quotesOf(r.id)]).filter((r) => r.foundBy && !r.verdict).length;
+    return `${name} (${list.length}${waiting ? `, ${waiting} to check` : ''})`;
+  };
   let ctxTitle = $state('');
   let ctxUrl = $state('');
   let ctxText = $state('');
@@ -150,7 +221,7 @@
     {#each found as f (f.id)}
       <TrayRow label={`${f.label} (${f.type})`} data-testid="references-found">
         {#snippet actions()}
-          <Button size="sm" aria-label={`Add ${f.label} to references`} onclick={() => { onadd(f.id); query = ''; }}>Add</Button>
+          <Button size="sm" aria-label={`Add ${f.label} to references`} onclick={() => { picked.add(f.id); onadd(f.id); query = ''; }}>Add</Button>
         {/snippet}
       </TrayRow>
     {/each}
@@ -222,5 +293,20 @@
     </div>
     <h3 class="tray__subhead">References</h3>
   {/if}
-  {@render rows(topItems)}
+  {#if grouped}
+    {#snippet group(key: string, name: string, list: ReferenceItem[], shown = list)}
+      <Disclosure label={groupLabel(name, list)} testid="reference-group" bind:open={() => opened.has(key), (v) => setGroup(key, v)}>{@render rows(shown)}</Disclosure>
+    {/snippet}
+    {#each groups.text as g (g.id)}{@render group(g.id, g.label, g.items)}{/each}
+    {#if groups.draft.length}
+      <h3 class="tray__subhead">Not in the essay yet</h3>
+      {#each groups.draft as g (g.id)}{@render group(g.id, g.label, g.items)}{/each}
+    {/if}
+    {#if unplacedRows.length}
+      <h3 class="tray__subhead">Not placed</h3>
+      {@render group(UNPLACED, 'No paragraph', groups.unplaced, unplacedRows)}
+    {/if}
+  {:else}
+    {@render rows(topItems)}
+  {/if}
 </section>

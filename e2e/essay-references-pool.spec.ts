@@ -133,3 +133,21 @@ test("the writer finds a record the repository already holds, adds it back and l
   await expect(row.getByTestId("reference-chip")).toHaveCount(1);
   await expect(page.getByTestId("essay-error")).toHaveCount(0);
 });
+
+test("a reference linked to a set-aside paragraph: its chip opens the Draft panel and focuses the paragraph there (srs-web#626)", async ({ page }) => {
+  await open(page);
+  await page.getByTestId("references-drop").dispatchEvent("drop", { dataTransfer: await fileDrop(page, "point.md", "A point.") });
+  await items(page).nth(0).hover();
+  await items(page).nth(0).getByTestId("paragraph-menu").click();
+  await page.getByTestId("paragraph-menu-draft").click();
+  const draft = page.locator('.draft-tray [data-focus-key^="body:"]').last();
+  await expect(draft).toBeVisible();
+  const row = rows(page).filter({ hasText: "point.md" });
+  await row.getByTestId("reference-link").click();
+  await page.locator('[data-testid^="reference-link-"]').last().click(); // draft paragraphs come last
+  await page.locator("details.panel", { has: page.locator(".draft-tray") }).locator("summary").click();
+  await expect(draft).toBeHidden();
+  await row.getByTestId("reference-chip").click();
+  await expect(draft).toBeFocused();
+  await expect(page.getByTestId("essay-error")).toHaveCount(0);
+});

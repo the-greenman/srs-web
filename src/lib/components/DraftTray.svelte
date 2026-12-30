@@ -61,7 +61,7 @@
       {#snippet row(item, handle)}
         {@const d = byId.get(item.id)}
         {#if d}
-          <TrayRow label={d.label} labelProps={{ 'aria-roledescription': 'drag handle', ...handle }}>
+          <TrayRow label={d.label} labelProps={{ tabindex: -1, 'data-focus-key': `body:${d.id}`, 'aria-roledescription': 'drag handle', ...handle }}>
             {#snippet actions()}
               {#if d.body}
                 <IconButton

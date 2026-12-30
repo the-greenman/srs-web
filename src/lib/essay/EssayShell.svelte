@@ -491,7 +491,14 @@
       paragraphs: r.paragraphIds.map((id) => ({ id, label: label(id), relation: relationsTo(id, r.id) })),
     })),
   );
-  const paragraphChoices = $derived((model?.entries ?? []).map((e) => ({ id: e.instanceId, label: label(e.instanceId) })));
+  /** What a reference can be linked to: the text's paragraphs, then the draft area's (points not in the essay yet, #626). */
+  const paragraphChoices = $derived([
+    ...(model?.entries ?? []).map((e) => ({ id: e.instanceId, label: label(e.instanceId) })),
+    // An agent moving a paragraph can leave it in both for a while: the text wins, and no id appears twice.
+    ...(model?.draftEntries ?? [])
+      .filter((d) => !model?.entries.some((e) => e.instanceId === d.instanceId))
+      .map((e) => ({ id: e.instanceId, label: label(e.instanceId), draft: true })),
+  ]);
   /** The pinned item to bring into view; a new object each time, so asking again works. */
   let reveal = $state.raw<{ id: string } | null>(null);
   /** Pin a reference or note by its own id, linked to a paragraph or not (#499), and show where it went. */
@@ -571,9 +578,12 @@
     void run(() => respond(repo, commentId, kind, text, model?.commentsContainerId));
   }
 
-  /** Focus a paragraph (agent feed, deep link); leave zoom first when it is hidden by it. */
+  let draftOpen = $state(true);
+  /** Focus a paragraph (agent feed, deep link, reference chip); leave zoom first when it is hidden by it.
+   *  One in the draft area is focused there, its panel opened. */
   async function focusParagraph(id: string, key = "body"): Promise<void> {
-    if (zoomId && !items.some((i) => i.id === id)) setZoom(null);
+    if (model?.draftEntries.some((e) => e.instanceId === id)) draftOpen = true;
+    else if (zoomId && !items.some((i) => i.id === id)) setZoom(null);
     await tick();
     const el = document.querySelector<HTMLElement>(`[data-focus-key="${key}:${id}"]`);
     el?.focus();
@@ -1279,7 +1289,7 @@
             onkey={onKey}
           />
         </Panel>
-        <Panel title="Draft" aside={draftItems.length} persistKey="essay.draft" collapseWhen={NARROW}>
+        <Panel title="Draft" aside={draftItems.length} persistKey="essay.draft" collapseWhen={NARROW} bind:open={draftOpen}>
           <DraftTray
             items={draftItems}
             available={!!model.draftContainerId}
@@ -1321,6 +1331,7 @@
         {#if model.referencesContainerId}
           <Panel title="References" data-feature="essay.sources" aside={referenceItems.length} persistKey="essay.references" collapseWhen={NARROW}>
             <ReferencesTray
+              essayId={essayId ?? undefined}
               items={referenceItems}
               paragraphs={paragraphChoices}
               {usedBytes}
