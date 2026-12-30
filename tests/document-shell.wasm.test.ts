@@ -49,7 +49,7 @@ function kindBundle() {
   return {
     $schema: "https://srs.semanticops.com/schema/2.0/package-bundle.json",
     schemaVersion: "2.0",
-    dataModelRevision: 12,
+    dataModelRevision: 13,
     mode: "bundled",
     packageId: ID.pkg,
     packageNamespace: NS,

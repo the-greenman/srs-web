@@ -59,6 +59,10 @@ export const MUTATING_METHODS: ReadonlySet<string> = new Set([
 
 /** Methods that do not change repository data (reads, exports, session/actor plumbing, `free`). */
 export const NON_MUTATING_METHODS: ReadonlySet<string> = new Set([
+  "comment_state", // one comment's current state; a read (srs-rust#1527)
+  "comments_on", // an instance's comments, each with its state; a read (srs-rust#1527)
+  "get_theme", // a read (srs-rust#1558)
+  "list_themes", // a read (srs-rust#1558)
   "ai_guidance", // manifest.aiGuidance; a read (srs-rust#1668)
   "get_type_subtypes", // a Type's subtypes; a read (srs-rust#1147)
   "navigation_coverage", // what the outline does not reach; a read (srs-rust#1490)
