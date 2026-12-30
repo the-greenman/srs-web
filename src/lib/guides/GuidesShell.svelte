@@ -171,6 +171,8 @@
 
   let formSaving = $state(false);
   let formError = $state<string | null>(null);
+  /** Why the last section removal was refused (the removal is undone). */
+  let removeError = $state<string | null>(null);
 
   /** Whether the section-type picker popover is open. */
   let sectionPickerOpen = $state(false);
@@ -456,9 +458,15 @@
   /** Remove a section: unlink it from the chain + container membership, then delete it (srs-web#322). */
   function removeSection(section: SrsRecord) {
     if (!selectedContainerId) return;
-    removeComponent(repo, { instanceId: section.instanceId, containerId: selectedContainerId }, () => {
-      reload();
-    });
+    removeError = null;
+    try {
+      removeComponent(repo, { instanceId: section.instanceId, containerId: selectedContainerId }, () => {
+        reload();
+      });
+    } catch (e) {
+      // removeComponent has already undone the removal (srs-web#885); tell the person why.
+      removeError = e instanceof Error ? e.message : String(e);
+    }
   }
 
   async function handleSave(input: CreateRecordInput | UpdateRecordInput) {
@@ -726,6 +734,11 @@
                   </div>
                 </div>
 
+                {#if removeError}
+                  <Notice kind="error" testid="guides-section-remove-error">
+                    Could not remove the section: {removeError}
+                  </Notice>
+                {/if}
                 <ul class="guides-section-list" data-testid="guides-section-list">
                   {#each orderedSections as section, index (section.instanceId)}
                     <li class="guides-section-row" data-testid="guides-section-item">

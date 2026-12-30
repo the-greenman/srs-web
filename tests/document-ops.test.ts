@@ -26,6 +26,8 @@ function fakeRepo(overrides: Partial<SrsRepository> = {}): SrsRepository {
     move_in_precedes_chain: notMocked("move_in_precedes_chain"),
     remove_container_member: notMocked("remove_container_member"),
     delete_record: notMocked("delete_record"),
+    get_container: () => ({ containerId: "c1", title: "c1", memberInstanceIds: [] }),
+    add_container_member: notMocked("add_container_member"),
   };
   return { ...base, ...overrides } as unknown as SrsRepository;
 }
@@ -254,5 +256,51 @@ describe("removeComponent", () => {
     removeComponent(repo, { instanceId: "child-1", containerId: "c1", cascade: true });
 
     expect(calls).toEqual(["delete:child-1:true"]);
+  });
+
+  it("undoes the removal and rethrows when the engine refuses the delete (srs-web#885)", () => {
+    const calls: string[] = [];
+    const rel = (s: string, t: string) => ({ relationId: `${s}-${t}`, relationType: "precedes", sourceInstanceId: s, targetInstanceId: t });
+    const repo = fakeRepo({
+      get_container: () => ({
+        containerId: "c1",
+        title: "c1",
+        memberInstanceIds: [{ instanceId: "p" }, { instanceId: "a", depth: 1 }, { instanceId: "n" }],
+      }),
+      remove_from_precedes_chain: () => {
+        calls.push("chain-remove");
+        return { created: [rel("p", "n")], removed: [rel("p", "a"), rel("a", "n")] };
+      },
+      remove_container_member: (containerId: string, instanceId: string) => {
+        calls.push(`member-remove:${containerId}:${instanceId}`);
+        return [];
+      },
+      delete_record: () => {
+        calls.push("delete");
+        throw new Error("record has inbound relations");
+      },
+      add_container_member: (containerId: string, instanceId: string, position: number, depth: number) => {
+        calls.push(`member-add:${containerId}:${instanceId}:${position}:${depth}`);
+        return { members: [] };
+      },
+      insert_into_precedes_chain: (inputJson: string) => {
+        calls.push(`chain-insert:${inputJson}`);
+        return { created: [], removed: [] };
+      },
+    });
+    const onMutation = vi.fn();
+
+    expect(() => removeComponent(repo, { instanceId: "a", containerId: "c1" }, onMutation)).toThrow(
+      "record has inbound relations"
+    );
+
+    expect(calls).toEqual([
+      "chain-remove",
+      "member-remove:c1:a",
+      "delete",
+      "member-add:c1:a:1:1",
+      'chain-insert:{"instanceId":"a","afterId":"p"}',
+    ]);
+    expect(onMutation).not.toHaveBeenCalled();
   });
 });
