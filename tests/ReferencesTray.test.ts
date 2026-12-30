@@ -319,3 +319,12 @@ it("a row being read stays when someone else places it (#626)", async () => {
   expect(getAllByTestId("reference-row")[0]).toBe(row);
   expect(row.querySelector('[data-testid="entry-full"]')).toBeTruthy();
 });
+
+it("a row in an open group that loses its last place is shown under 'No paragraph' (#626)", async () => {
+  const props = calls();
+  const quote = { id: "q", label: "words", type: "quotation", sourceId: "u0", paragraphs: [two[0]] };
+  const { getAllByTestId, rerender } = render(ReferencesTray, { ...props, items: [...pool(12), quote] });
+  await fireEvent.click(getAllByTestId("reference-group")[0]); // Opening
+  await rerender({ ...props, items: pool(12) });
+  expect(getAllByTestId("reference-row")).toHaveLength(12);
+});

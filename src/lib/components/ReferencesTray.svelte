@@ -153,10 +153,10 @@
   }
   /** Records the writer added from the search: theirs, even when an agent made the record. */
   const picked = new Set<string>();
-  let seen: { ids: Set<string>; grouped: boolean; unplaced: ReferenceItem[]; essayId?: string } | undefined;
+  let seen: { ids: Set<string>; grouped: boolean; all: { id: string; items: ReferenceItem[] }[]; essayId?: string } | undefined;
   $effect.pre(() => {
-    const now = { ids, grouped, unplaced: groups.unplaced, essayId };
     const all = [...groups.text, ...groups.draft, { id: UNPLACED, items: groups.unplaced }];
+    const now = { ids, grouped, all, essayId };
     untrack(() => {
       const before = seen;
       seen = now;
@@ -166,7 +166,9 @@
         return;
       }
       if (!before || !now.grouped) return;
-      if (opened.has(UNPLACED)) for (const r of before.unplaced) held.add(r.id);
+      const inSight = new Set(before.all.filter((g) => opened.has(g.id)).flatMap((g) => g.items.map((r) => r.id)));
+      if (opened.has(UNPLACED)) for (const r of before.all.find((g) => g.id === UNPLACED)?.items ?? []) held.add(r.id);
+      else if (groups.unplaced.some((r) => inSight.has(r.id))) opened.add(UNPLACED); // it lost its last place
       // An agent's find opens nothing: its group's label counts it as "to check".
       const added = (r: ReferenceItem) => !before.ids.has(r.id) && (!r.foundBy || picked.has(r.id));
       for (const g of all) {
