@@ -11,6 +11,7 @@ import { commentsAvailable, isCommentsOn, loadComments } from "$lib/comments.js"
 import type { Comment } from "$lib/comments.js";
 import { PROPOSES_LINK_TO, loadProposals } from "$lib/link-proposals.js";
 import type { ProposalView } from "$lib/link-proposals.js";
+import { farIsForeign, foreignLabel } from "$lib/relation-ends.js";
 import { contextRecord, listRelationTypes, listTypes } from "$lib/srs-client.js";
 import type { ContextRelation, SrsRepository } from "$lib/srs-client.js";
 
@@ -53,6 +54,7 @@ const farEndId = (r: ContextRelation): string =>
     : (r.sourceInstanceId ?? r.sourceId ?? "");
 
 const neighbourTitle = (r: ContextRelation): string => {
+  if (farIsForeign(r)) return foreignLabel(farEndId(r));
   const outgoing = r.direction === "out";
   const n = r.neighbour;
   return (
@@ -65,12 +67,13 @@ const neighbourTitle = (r: ContextRelation): string => {
 export function loadInstanceNotes(repo: SrsRepository, instanceId: string): InstanceNotes {
   const labels = new Map(listRelationTypes(repo).map((t) => [t.key, t.label]));
   const related: Related[] = contextRecord(repo, instanceId, undefined, STRUCTURAL_CATEGORIES)
-    .relations.filter((r) => !isCommentsOn(r.relationType))
+    // A comment in another repository is not in the thread, so it is named here.
+    .relations.filter((r) => farIsForeign(r) || !isCommentsOn(r.relationType))
     .map((r) => ({
       id: r.relationId,
       relationType: labels.get(r.relationType) || r.relationType,
       direction: r.direction,
-      otherId: farEndId(r),
+      otherId: farIsForeign(r) ? undefined : farEndId(r),
       label: neighbourTitle(r),
       actor: r.createdBy,
     }));

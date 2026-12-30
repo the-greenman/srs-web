@@ -57,16 +57,17 @@
         {@const side = n.direction === "in" ? -1 : 1}
         {@const e = edge(n, layout.center)}
         {@const lines = wrapLabel(n.label)}
+        <!-- A record in another repository is drawn, with nothing to open. -->
         <g
           class="neighbour"
           data-direction={n.direction}
           data-relation={n.relationType}
           data-tone={n.tone}
-          role="button"
-          tabindex="0"
+          data-foreign={n.foreign}
           aria-label={`${n.direction === "in" ? "Inbound" : "Outbound"} ${named(n)}: ${plainLabel(n.label)}`}
-          onclick={() => onOpen(n.id)}
-          onkeydown={(e) => activate(e, n.id, onOpen)}
+          {...n.foreign
+            ? { role: "img" }
+            : { role: "button", tabindex: 0, onclick: () => onOpen(n.id), onkeydown: (e: KeyboardEvent) => activate(e, n.id, onOpen) }}
         >
           <title>{named(n)} ({n.direction === "in" ? "inbound" : "outbound"}): {plainLabel(n.label)}</title>
           <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} marker-end="url(#generic-graph-arrow)" />

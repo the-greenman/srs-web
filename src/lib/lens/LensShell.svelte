@@ -89,6 +89,7 @@
     expandItem,
     graphEdges,
     linkCount,
+    oneHop,
     loadBlocks,
     loadCollection,
     loadContainerBlocks,
@@ -525,12 +526,9 @@
   function addAll(): void {
     const from = working.length > 0 ? working : selectedId ? [selectedId] : [];
     const have = new Set([...working, ...from]);
-    const found = new Map<string, { id: string; label: string }>();
     try {
-      for (const id of from)
-        for (const e of id === selectedId ? edges : loadEdges(repo, id))
-          if (!have.has(e.id) && !found.has(e.id)) found.set(e.id, { id: e.id, label: e.label });
-      const { add: adding, skipped: hubs } = skipHubs([...found.values()], (id) => linkCount(repo, id));
+      const found = oneHop(from, have, (id) => (id === selectedId ? edges : loadEdges(repo, id)));
+      const { add: adding, skipped: hubs } = skipHubs(found, (id) => linkCount(repo, id));
       addToSet([...from, ...adding.map((m) => m.id)]);
       skipped = hubs;
     } catch (e) {
@@ -645,6 +643,7 @@
             direction: e.direction,
             relationType: e.relationType,
             edgeLabel: e.edgeLabel,
+            foreign: e.foreign,
             tone: e.leaves ? ("leaving" as const) : ("inside" as const),
           }))
         )

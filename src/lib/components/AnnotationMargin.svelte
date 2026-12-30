@@ -36,7 +36,7 @@
     active?: string[];
     /** Marks shown before "+N". Comments always count toward it but sort first. */
     max?: number;
-    /** Without it the relation marks are non-interactive (a focusable mark with a hover card, no button). */
+    /** Without it, or without a `targetId` (the other end is in another repository), the relation marks are non-interactive (a focusable mark with a hover card, no button). */
     onopen?: (a: Annotation) => void;
     /** Attachments only: remove the link (a human action). */
     onremove?: (a: Annotation) => void;
@@ -119,7 +119,7 @@
     <AttachmentGlyph kind="file" title={a.label} text={a.text} ondownload={ondownload && (() => ondownload(a))} />
   {:else if a.kind === "shared"}
     <button type="button" class="margin__relation hue-pill hue-pill--neutral" data-part="mark" data-testid="shared-badge" aria-label={a.label} title={`${a.label} - make a local copy`} onclick={() => onopen?.(a)}><Copy size={14} aria-hidden="true" /></button>
-  {:else if onopen}
+  {:else if onopen && a.targetId}
     <button
       type="button"
       class="margin__relation hue-pill"

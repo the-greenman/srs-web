@@ -7,13 +7,8 @@
  * whose identity record is a note tagged `conversation`, vignettes are notes tagged `vignette`, and a
  * derived record points at its vignette with `derived-from`.
  */
-import {
-  getContainer,
-  getNote,
-  getRecord,
-  listContainers,
-  listRelations,
-} from "$lib/srs-client.js";
+import { localRelations } from "$lib/relation-ends.js";
+import { getContainer, getNote, getRecord, listContainers } from "$lib/srs-client.js";
 import type { NoteInstance, SrsRepository } from "$lib/srs-client.js";
 import type { Entity, MethodModel, ProblemStatus } from "./method-document.js";
 
@@ -60,7 +55,7 @@ export function loadConversation(
   m: MethodModel
 ): VignetteView[] {
   const derivedFrom = new Map<string, string[]>();
-  for (const r of listRelations(repo, { relationType: "derived-from" }))
+  for (const r of localRelations(repo, { relationType: "derived-from" }))
     derivedFrom.set(r.targetInstanceId, [
       ...(derivedFrom.get(r.targetInstanceId) ?? []),
       r.sourceInstanceId,

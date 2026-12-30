@@ -1,5 +1,6 @@
 import { loadComments } from "$lib/comments.js";
 import type { Comment } from "$lib/comments.js";
+import { localRelations } from "$lib/relation-ends.js";
 /**
  * Method board reads (srs-web#526): a thin composition of srs-client calls over the
  * com.semanticops.method package. The engine owns records, relations and membership; this file
@@ -12,7 +13,6 @@ import {
   getContainer,
   listContainers,
   listRecords,
-  listRelations,
   listTypes,
   removeContainerMember,
 } from "$lib/srs-client.js";
@@ -368,11 +368,11 @@ export function loadMethod(repo: SrsRepository): MethodModel {
   const value = buildBoard({
     records: listRecords(repo).filter((r) => r.typeNamespace === METHOD_NAMESPACE),
     relations: [
-      ...listRelations(repo, { relationType: "contains" }),
-      ...listRelations(repo, { relationType: HELD_BY }),
-      ...listRelations(repo, { relationType: CONCERNS }),
-      ...listRelations(repo, { relationType: ANSWERS }),
-      ...listRelations(repo, { relationType: DERIVED_FROM }),
+      ...localRelations(repo, { relationType: "contains" }),
+      ...localRelations(repo, { relationType: HELD_BY }),
+      ...localRelations(repo, { relationType: CONCERNS }),
+      ...localRelations(repo, { relationType: ANSWERS }),
+      ...localRelations(repo, { relationType: DERIVED_FROM }),
     ],
     containers,
     members,

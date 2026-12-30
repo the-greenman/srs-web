@@ -43,8 +43,8 @@ export interface Related {
   id: string;
   relationType: string;
   direction: "out" | "in";
-  /** The other end's instance id. */
-  otherId: string;
+  /** The other end's instance id; absent when it is in another repository, so there is nothing to open. */
+  otherId?: string;
   label: string;
   /** Who asserted it: the relation's engine-stamped `createdBy` (RFC-046). */
   actor?: Actor;

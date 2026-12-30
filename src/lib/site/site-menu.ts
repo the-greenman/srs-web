@@ -6,6 +6,7 @@
  * with neither is a dropdown heading. Headless and generic: no site is named here.
  */
 import { shiftEntry } from "$lib/document.js";
+import { foreignLabel, isLocal } from "$lib/relation-ends.js";
 import {
   type OutlineShift,
   type SrsRepository,
@@ -17,11 +18,12 @@ import {
   getRecordOrNull,
   listContainers,
   listRelationTypes,
+  listRelations,
   listTypes,
 } from "$lib/srs-client.js";
 import { typeVersion } from "$lib/type-version.js";
 import { setField } from "./site-edit.js";
-import { type PageRef, listPages, outgoing, pageSettings } from "./site-model.js";
+import { type PageRef, listPages, pageSettings } from "./site-model.js";
 import type { Site } from "./site-views.js";
 
 export const MENU_TAG = "site-menu";
@@ -37,6 +39,8 @@ export interface MenuItem {
   pageKey?: string;
   /** The page's address, or the item's `nav_href`; none for a dropdown heading. */
   href?: string;
+  /** Set when the item `uses` a record in another repository: what to say in place of an address. */
+  elsewhere?: string;
 }
 
 export interface ExportedMenuItem {
@@ -70,14 +74,20 @@ export function ensureMenu(repo: SrsRepository): string {
   );
 }
 
+/** What an item goes to, a record in another repository included: with none, its address is its own. */
+const usedBy = (repo: SrsRepository, id: string) =>
+  listRelations(repo, { source: id, relationType: "uses" });
+
 /** The menu's entries in order, with where each goes. A note in the menu container is not an item. */
 export function menuItems(repo: SrsRepository, menuId: string): MenuItem[] {
   const items: MenuItem[] = [];
   for (const { instanceId, depth } of getContainerOutline(repo, menuId).entries) {
     const rec = getRecordOrNull(repo, instanceId);
     if (!rec) continue;
-    const used = outgoing(repo, instanceId, "uses")[0];
-    const key = used ? getRecordOrNull(repo, used)?.fieldValues.page_key : undefined;
+    const used = usedBy(repo, instanceId);
+    const here = used.find(isLocal)?.targetInstanceId;
+    const away = used.find((r) => !isLocal(r))?.targetInstanceId;
+    const key = here ? getRecordOrNull(repo, here)?.fieldValues.page_key : undefined;
     const pageKey = typeof key === "string" && key ? key : undefined;
     const href = pageKey ? pageHref(pageKey) : String(rec.fieldValues.nav_href ?? "") || undefined;
     items.push({
@@ -86,6 +96,7 @@ export function menuItems(repo: SrsRepository, menuId: string): MenuItem[] {
       depth,
       pageKey,
       href,
+      ...(away ? { elsewhere: foreignLabel(away) } : {}),
     });
   }
   return items;
@@ -136,7 +147,7 @@ export function renameMenuItem(repo: SrsRepository, id: string, label: string): 
 
 /** A link item's code route; a page item's address follows its page. */
 export function setMenuHref(repo: SrsRepository, id: string, href: string): void {
-  if (outgoing(repo, id, "uses").length)
+  if (usedBy(repo, id).length)
     throw new Error("This item goes to a page: its address follows the page's key");
   setField(repo, id, "nav_href", href.trim());
 }
@@ -177,10 +188,11 @@ export function exportMenu(repo: SrsRepository, site: Site): ExportedMenuItem[] 
     const fail = (why: string) => {
       throw new Error(`menu item "${item.label}": ${why}`);
     };
-    const used = outgoing(repo, item.id, "uses");
+    const used = usedBy(repo, item.id);
     if (used.length > 1) fail("uses more than one record");
+    if (item.elsewhere) fail("goes to a page in another repository");
     if (used.length && !(item.pageKey && published.has(item.pageKey)))
-      fail(`uses ${used[0]}, which is not a published page`);
+      fail(`uses ${used[0].targetInstanceId}, which is not a published page`);
     if (item.depth === 0) menu.push({ label: item.label, href: item.href, children: [] });
     else if (item.depth > 1)
       fail(`is at depth ${item.depth}; the menu has the bar and one dropdown level`);

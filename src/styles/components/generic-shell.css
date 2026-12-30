@@ -162,6 +162,10 @@
 .generic-graph g {
   cursor: pointer;
 }
+/* A record in another repository: nothing to open. */
+.generic-graph g[data-foreign] {
+  cursor: default;
+}
 .generic-graph circle {
   fill: var(--generic-graph-node-fill);
   stroke: var(--generic-graph-node-stroke);

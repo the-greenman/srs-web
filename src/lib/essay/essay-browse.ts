@@ -5,13 +5,8 @@
  * or that derive from it (a copy), plus every essay it shares a paragraph with; shared paragraphs are the
  * strongest link, so each link carries its count.
  */
-import {
-  getRecord,
-  listContainers,
-  listRecords,
-  listRelations,
-  listTypes,
-} from "$lib/srs-client.js";
+import { localRelations } from "$lib/relation-ends.js";
+import { getRecord, listContainers, listRecords, listTypes } from "$lib/srs-client.js";
 import type { SrsRepository } from "$lib/srs-client.js";
 import { recordsOfType } from "$lib/type-version.js";
 import { NARROWS, WITHIN_BOUNDARY } from "./essay-domain.js";
@@ -66,7 +61,7 @@ export function essayFamilies(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID)
   );
   const paragraphs = new Map(records.map((r) => [r.instanceId, paragraphsOf(repo, r.instanceId)]));
   const parentOf = new Map<string, Set<string>>();
-  for (const r of listRelations(repo, { relationType: DERIVED_FROM }))
+  for (const r of localRelations(repo, { relationType: DERIVED_FROM }))
     if (title.has(r.sourceInstanceId) && title.has(r.targetInstanceId)) {
       const set = parentOf.get(r.sourceInstanceId) ?? new Set<string>();
       set.add(r.targetInstanceId);
@@ -117,7 +112,7 @@ export function browseEssays(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID):
   const byBoundary = new Map<string, BrowsedEssay[]>();
   const none: BrowsedEssay[] = [];
   for (const e of essays) {
-    const b = listRelations(repo, { source: e.id, relationType: WITHIN_BOUNDARY })[0]
+    const b = localRelations(repo, { source: e.id, relationType: WITHIN_BOUNDARY })[0]
       ?.targetInstanceId;
     if (!b) none.push(e);
     else byBoundary.set(b, [...(byBoundary.get(b) ?? []), e]);
@@ -128,7 +123,7 @@ export function browseEssays(repo: SrsRepository, anchorTypeId = ESSAY_TYPE_ID):
   };
   // A boundary's parent is the first boundary it `narrows` that also holds essays or is itself a parent of one.
   const parentOf = (id: string): string | null =>
-    listRelations(repo, { source: id, relationType: NARROWS })[0]?.targetInstanceId ?? null;
+    localRelations(repo, { source: id, relationType: NARROWS })[0]?.targetInstanceId ?? null;
   const all = new Set(byBoundary.keys());
   for (const b of [...all])
     for (let p = parentOf(b), n = 0; p && n < 16; p = parentOf(p), n++) all.add(p);

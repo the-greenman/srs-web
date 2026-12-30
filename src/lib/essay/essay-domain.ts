@@ -5,13 +5,13 @@
  * essay editor and, later, the muDemocracy site editor use it; no SRS semantics here, only
  * compositions of srs-client reads and the core's relation create / delete.
  */
+import { localRelations } from "$lib/relation-ends.js";
 import {
   createRelation,
   deleteRelation,
   getRecord,
   listContainers,
   listRecords,
-  listRelations,
 } from "$lib/srs-client.js";
 import type { SrsRepository } from "$lib/srs-client.js";
 import { isParagraphType } from "./type-registry.js";
@@ -62,14 +62,14 @@ const unique = (ids: string[]): string[] => [...new Set(ids)];
 /** The boundary the essay is within (its `within-boundary` target), or null. */
 export function boundaryOf(repo: SrsRepository, essayId: string): string | null {
   return (
-    listRelations(repo, { source: essayId, relationType: WITHIN_BOUNDARY })[0]?.targetInstanceId ??
+    localRelations(repo, { source: essayId, relationType: WITHIN_BOUNDARY })[0]?.targetInstanceId ??
     null
   );
 }
 
 /** Set the essay's boundary (replacing any earlier one); null removes it. Unchanged when already set. */
 export function setBoundary(repo: SrsRepository, essayId: string, boundaryId: string | null): void {
-  const current = listRelations(repo, { source: essayId, relationType: WITHIN_BOUNDARY });
+  const current = localRelations(repo, { source: essayId, relationType: WITHIN_BOUNDARY });
   if (boundaryId && current.length === 1 && current[0].targetInstanceId === boundaryId) return;
   for (const r of current) deleteRelation(repo, r.relationId);
   if (boundaryId)
@@ -89,9 +89,9 @@ export function listBoundaries(repo: SrsRepository): DomainItem[] {
 }
 
 const outgoing = (repo: SrsRepository, from: string, type: string): string[] =>
-  listRelations(repo, { source: from, relationType: type }).map((r) => r.targetInstanceId);
+  localRelations(repo, { source: from, relationType: type }).map((r) => r.targetInstanceId);
 const incoming = (repo: SrsRepository, to: string, type: string): string[] =>
-  listRelations(repo, { target: to, relationType: type }).map((r) => r.sourceInstanceId);
+  localRelations(repo, { target: to, relationType: type }).map((r) => r.sourceInstanceId);
 
 /** Every paragraph of the essay, in its container, its draft or its bin. */
 function essayParagraphs(repo: SrsRepository, essayId: string): Set<string> {
@@ -134,7 +134,7 @@ export function domainMap(repo: SrsRepository, essayId: string): DomainMap | nul
   if (!boundaryId) return null;
   const paragraphs = essayParagraphs(repo, essayId);
   const touchedIds = new Set<string>();
-  for (const r of listRelations(repo, { relationType: BEARS_ON }))
+  for (const r of localRelations(repo, { relationType: BEARS_ON }))
     if (paragraphs.has(r.sourceInstanceId)) touchedIds.add(r.targetInstanceId);
 
   const own = level(repo, boundaryId, touchedIds);
