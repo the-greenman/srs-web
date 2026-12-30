@@ -11,6 +11,7 @@ import { SO_COMMENTS_ON, SO_COMMENT_TYPE_ID, latestByKind } from "$lib/comments.
  * that `comments-on` the proposal (ruling ff946eb1); the current answer is the latest one by that
  * author, and changing one's mind is a new response.
  */
+import { localRelations } from "$lib/relation-ends.js";
 import {
   createRecord,
   createRecordInContainer,
@@ -88,12 +89,12 @@ export function loadProposals(
       (r) => [r.instanceId, r] as [string, SrsRecord]
     )
   );
-  const on = listRelations(repo, { relationType: SO_COMMENTS_ON });
+  const on = localRelations(repo, { relationType: SO_COMMENTS_ON });
+  // The proposal is a record here; what it proposes to link to may be in another repository.
   const to = new Map(
-    listRelations(repo, { relationType: PROPOSES_LINK_TO }).map((r) => [
-      r.sourceInstanceId,
-      r.targetInstanceId,
-    ])
+    listRelations(repo, { relationType: PROPOSES_LINK_TO })
+      .filter((r) => !r.sourceRepositoryId)
+      .map((r) => [r.sourceInstanceId, r.targetInstanceId])
   );
   const out: Proposal[] = [];
   for (const rel of on) {

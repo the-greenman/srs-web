@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { neighbours, resolveContainerView } from "$lib/srs-client.js";
+  import { neighbourEnd } from "$lib/relation-ends.js";
   import type { Neighbour, SrsRepository } from "$lib/srs-client.js";
   import Button from "$lib/components/Button.svelte";
   import Notice from "$lib/components/Notice.svelte";
@@ -59,8 +60,7 @@
   const layout = $derived(
     focusLayout(
       loaded.map((n) => ({
-        id: n.neighbour.instanceId,
-        label: n.neighbour.label,
+        ...neighbourEnd(n.neighbour),
         relationType: n.relationType,
         direction: n.direction,
       })),
@@ -78,7 +78,7 @@
       const kept = new Set(members.slice(0, CONTAINER_NODE_CAP).map((m) => m.id));
       const edges = [...kept].flatMap((id) =>
         neighbours(repo, id, { direction: "out", limit: 100 })
-          .neighbours.filter((n) => kept.has(n.neighbour.instanceId))
+          .neighbours.filter((n) => !n.neighbour.repositoryId && kept.has(n.neighbour.instanceId))
           .map((n) => ({ relationId: n.relationId, relationType: n.relationType, source: id, target: n.neighbour.instanceId })),
       );
       return { graph: containerGraph(members, edges), error: null };

@@ -57,6 +57,7 @@
   import NavGroup from "$lib/components/NavGroup.svelte";
   import NavItem from "$lib/components/NavItem.svelte";
   import Panel from "$lib/components/Panel.svelte";
+  import { foreignLabel, isLocal } from "$lib/relation-ends.js";
   import Inspector from "$lib/components/Inspector.svelte";
   import Card from "$lib/components/Card.svelte";
   import CardField from "$lib/components/CardField.svelte";
@@ -1184,13 +1185,15 @@
           {:else}
             <ul class="inspector__relations" data-testid="decision-relations-list">
               {#each decisionRelations as rel (rel.relationId)}
-                {@const peerId = rel.sourceInstanceId === selectedRecord.instanceId ? rel.targetInstanceId : rel.sourceInstanceId}
-                {@const peerLabel = peerDisplayLabel(peerId)}
-                {@const direction = rel.sourceInstanceId === selectedRecord.instanceId ? "→" : "←"}
+                {@const foreign = !isLocal(rel)}
+                {@const isSource = !rel.sourceRepositoryId && rel.sourceInstanceId === selectedRecord.instanceId}
+                {@const peerId = isSource ? rel.targetInstanceId : rel.sourceInstanceId}
+                {@const peerLabel = foreign ? foreignLabel(peerId) : peerDisplayLabel(peerId)}
+                {@const direction = isSource ? "→" : "←"}
                 <li class="inspector__relation-item" data-testid="relation-item">
                   <span class="inspector__relation-type">{rel.relationType}</span>
                   <span class="inspector__relation-dir">{direction}</span>
-                  {#if containerIdForRecord(peerId) !== null}
+                  {#if !foreign && containerIdForRecord(peerId) !== null}
                     <button
                       class="inspector__relation-peer inspector__relation-peer--link"
                       data-testid="relation-peer-link"
@@ -1199,13 +1202,15 @@
                   {:else}
                     <span class="inspector__relation-peer">{peerLabel}</span>
                   {/if}
-                  <button
-                    class="inspector__relation-delete"
-                    data-testid="delete-relation-btn"
-                    aria-label="Delete relation"
-                    onclick={() => handleDeleteRelation(rel.relationId)}
-                    disabled={saving}
-                  >✕</button>
+                  {#if !foreign}
+                    <button
+                      class="inspector__relation-delete"
+                      data-testid="delete-relation-btn"
+                      aria-label="Delete relation"
+                      onclick={() => handleDeleteRelation(rel.relationId)}
+                      disabled={saving}
+                    >✕</button>
+                  {/if}
                 </li>
               {/each}
             </ul>

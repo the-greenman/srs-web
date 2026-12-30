@@ -4,13 +4,13 @@
  * (`commentsAvailable`, owner decision D4). Loading and creation are pass-through (ADR-001): the
  * engine stamps `createdBy` (RFC-046); everything here is grouping and presentation.
  */
+import { localRelations } from "$lib/relation-ends.js";
 import {
   createRecord,
   createRecordInContainer,
   createRelation,
   deleteRecord,
   listRelationTypes,
-  listRelations,
   listTypes,
   renderMarkdown,
 } from "$lib/srs-client.js";
@@ -174,7 +174,7 @@ const commentCache = new WeakMap<object, { key: string; comments: Record<string,
 export function loadComments(repo: SrsRepository, types: TypeSummary[]): Record<string, Comment[]> {
   // ponytail: read old essay comment ids until essays depend on com.semanticops.comments, muDemocracy.org#305
   const rels = [SO_COMMENTS_ON, COMMENTS_ON].flatMap((relationType) =>
-    listRelations(repo, { relationType })
+    localRelations(repo, { relationType })
   );
   const key = rels.map((r) => r.relationId).join(",");
   const hit = commentCache.get(repo);

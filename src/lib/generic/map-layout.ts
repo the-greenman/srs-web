@@ -11,6 +11,8 @@ export interface MapNeighbour {
   /** The relation key the engine returned; never rewritten. */
   relationType: string;
   direction: "in" | "out";
+  /** The neighbour is in another repository: drawn, but nothing to open. */
+  foreign?: boolean;
   /** Optional display name for the edge (Lenses: the Context group label); defaults to `relationType`. */
   edgeLabel?: string;
   /** Optional presentation tone for the edge (Lenses: inside vs leaving the shown set). */

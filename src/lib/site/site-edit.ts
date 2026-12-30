@@ -12,6 +12,7 @@ import {
   snapshotDocument,
   transfer,
 } from "$lib/document.js";
+import { localRelations } from "$lib/relation-ends.js";
 import {
   type SrsRepository,
   containersForInstance,
@@ -113,7 +114,7 @@ function exists(repo: SrsRepository, containerId: string): boolean {
 
 /** The group that `contains` an id, if any: the relation, not the outline. */
 const groupOf = (repo: SrsRepository, id: string): string | undefined =>
-  listRelations(repo, { target: id, relationType: "contains" })[0]?.sourceInstanceId;
+  localRelations(repo, { target: id, relationType: "contains" })[0]?.sourceInstanceId;
 
 /**
  * Nest every item at depth 1 under the group that `contains` it, keeping the container's order.
@@ -131,7 +132,7 @@ export function nestItems(repo: SrsRepository, containerId: string): boolean {
   const last = new Map<string, string>(); // each group's last nested item so far
   let moved = false;
   for (const e of entries) {
-    const group = listRelations(repo, { target: e.instanceId, relationType: "contains" })
+    const group = localRelations(repo, { target: e.instanceId, relationType: "contains" })
       .map((r) => r.sourceInstanceId)
       .find((g) => ids.has(g) && g !== e.instanceId);
     if (!group) continue;
@@ -196,10 +197,10 @@ export function swapIn(repo: SrsRepository, page: PageRef, draftId: string, slot
   const group = groupOf(repo, slotId);
   if (groupOf(repo, draftId) !== group) {
     // the draft leaves any group it was in; an item's alternative takes the item's place in its group
-    for (const r of listRelations(repo, { target: draftId, relationType: "contains" }))
+    for (const r of localRelations(repo, { target: draftId, relationType: "contains" }))
       deleteRelation(repo, r.relationId);
     if (group) {
-      for (const r of listRelations(repo, { target: slotId, relationType: "contains" }))
+      for (const r of localRelations(repo, { target: slotId, relationType: "contains" }))
         deleteRelation(repo, r.relationId);
       createRelation(repo, {
         relationType: "contains",
@@ -230,7 +231,8 @@ export function fromBin(repo: SrsRepository, page: PageRef, id: string): void {
 
 /**
  * Delete a block and its items for good, from the Bin only. A record another container holds, or that
- * another record derives from (an alternative's lineage), only leaves the Bin.
+ * another record derives from (an alternative's lineage, or a record in another repository), only leaves
+ * the Bin.
  */
 export function deleteForever(repo: SrsRepository, page: PageRef, id: string): void {
   const bin = binIdFor(page);

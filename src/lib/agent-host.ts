@@ -100,8 +100,11 @@ export function openAgentSession(
   const observed = observeSession(session, conn.id, {
     onWrite: o.onWrite,
     onClientName: o.onClientName,
-    relationTarget: (id) =>
-      listRelations(repo, {}).find((r) => r.relationId === id)?.targetInstanceId,
+    // A link to a record in another repository touches the one here that it starts from.
+    relationTarget: (id) => {
+      const r = listRelations(repo, {}).find((x) => x.relationId === id);
+      return r?.targetRepositoryId ? r.sourceInstanceId : r?.targetInstanceId;
+    },
     initStore: {
       load: () => connections.loadInit(conn.id),
       save: (i) => connections.saveInit(conn.id, i),

@@ -423,6 +423,10 @@ export interface SrsRelation {
   relationType: string;
   sourceInstanceId: string;
   targetInstanceId: string;
+  /** The repository holding the source, when it is not this one (RFC-062); read ends through relation-ends.ts. */
+  sourceRepositoryId?: string;
+  /** The repository holding the target, when it is not this one. */
+  targetRepositoryId?: string;
   createdAt?: string;
   /** RFC-046: read-only to clients, stamped by the engine from the session actor. */
   createdBy?: { kind: "human" | "ai"; id: string; name?: string };
@@ -442,6 +446,8 @@ export interface CreateRelationInput {
   relationType: string;
   sourceInstanceId: string;
   targetInstanceId: string;
+  sourceRepositoryId?: string;
+  targetRepositoryId?: string;
   notes?: string;
   meta?: Record<string, unknown>;
 }
@@ -913,35 +919,14 @@ export function repositoryId(repo: SrsRepository): string {
 export function listRelations(repo: SrsRepository, filter: RelationListFilter = {}): SrsRelation[] {
   // biome-ignore lint/suspicious/noExplicitAny: WASM boundary
   const raw: any[] = repo.list_relations(JSON.stringify(filter));
-  // list_relations returns RelationSummary: sourceInstanceId / targetInstanceId since
-  // srs-rust#1697, sourceId / targetId before it — accept both until the pin passes it.
-  return raw.map((r) => ({
-    relationId: r.relationId,
-    relationType: r.relationType,
-    sourceInstanceId: r.sourceInstanceId ?? r.sourceId,
-    targetInstanceId: r.targetInstanceId ?? r.targetId,
-    createdAt: r.createdAt,
-    createdBy: r.createdBy,
-    notes: r.notes,
-    meta: r.meta,
-  }));
+  return raw.map(normalizeRelationRaw);
 }
 
 /**
  * Create a relation between two instances.
  */
 export function createRelation(repo: SrsRepository, input: CreateRelationInput): SrsRelation {
-  const raw = repo.create_relation(JSON.stringify(input));
-  return {
-    relationId: raw.relationId,
-    relationType: raw.relationType,
-    sourceInstanceId: raw.sourceInstanceId,
-    targetInstanceId: raw.targetInstanceId,
-    createdAt: raw.createdAt,
-    createdBy: raw.createdBy,
-    notes: raw.notes,
-    meta: raw.meta,
-  };
+  return normalizeRelationRaw(repo.create_relation(JSON.stringify(input)));
 }
 
 /**
@@ -996,13 +981,17 @@ export function setLifecycleState(
   return normalizeRecord(raw.record ?? raw);
 }
 
+// The engine names the ends sourceInstanceId / targetInstanceId since srs-rust#1697, sourceId / targetId
+// before it: accept both until the pin passes it.
 // biome-ignore lint/suspicious/noExplicitAny: WASM boundary; normalised field-by-field
 function normalizeRelationRaw(raw: any): SrsRelation {
   return {
     relationId: raw.relationId,
     relationType: raw.relationType,
-    sourceInstanceId: raw.sourceInstanceId,
-    targetInstanceId: raw.targetInstanceId,
+    sourceInstanceId: raw.sourceInstanceId ?? raw.sourceId,
+    targetInstanceId: raw.targetInstanceId ?? raw.targetId,
+    sourceRepositoryId: raw.sourceRepositoryId,
+    targetRepositoryId: raw.targetRepositoryId,
     createdAt: raw.createdAt,
     createdBy: raw.createdBy,
     notes: raw.notes,
@@ -2293,7 +2282,14 @@ export interface Neighbour {
   direction: "in" | "out";
   relationId: string;
   relationType: string;
-  neighbour: { instanceId: string; label: string; typeNamespace?: string; typeName?: string };
+  /** `repositoryId`: the repository holding it, when it is not this one; it then has no label. */
+  neighbour: {
+    instanceId: string;
+    repositoryId?: string;
+    label: string;
+    typeNamespace?: string;
+    typeName?: string;
+  };
 }
 
 export interface NeighboursResult {
@@ -2663,6 +2659,8 @@ export interface RelationSummary {
   relationType: string;
   sourceInstanceId: string;
   targetInstanceId: string;
+  sourceRepositoryId?: string;
+  targetRepositoryId?: string;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: raw WASM RelationSummary has two field generations (srs-rust#1697)
@@ -2672,6 +2670,8 @@ function normalizeRelationSummary(raw: any): RelationSummary {
     relationType: raw.relationType,
     sourceInstanceId: raw.sourceInstanceId ?? raw.sourceId,
     targetInstanceId: raw.targetInstanceId ?? raw.targetId,
+    sourceRepositoryId: raw.sourceRepositoryId,
+    targetRepositoryId: raw.targetRepositoryId,
   };
 }
 
@@ -2860,13 +2860,15 @@ export type ContextNeighbour =
       sections: { name: string; label?: string; content: string }[];
     };
 
-/** One edge touching the record; `neighbour` is null when the other end does not resolve. */
+/** One edge touching the record; `neighbour` is null when the other end does not resolve or is in another repository. */
 export interface ContextRelation {
   direction: "out" | "in";
   relationId: string;
   relationType: string;
   sourceInstanceId: string;
   targetInstanceId: string;
+  sourceRepositoryId?: string;
+  targetRepositoryId?: string;
   /** Pre srs-rust#1697 names of the two endpoints; read only as a fallback, gone once the pin passes it. */
   sourceId?: string;
   targetId?: string;
