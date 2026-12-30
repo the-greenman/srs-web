@@ -9,12 +9,15 @@ import { describe, expect, it, vi } from "vitest";
 import { removeComponent } from "../src/lib/editor/document-ops.js";
 import {
   type SrsRepository,
+  addContainerMember,
   addContainerMemberRelative,
+  createContainer,
   createRelation,
   getContainerOutline,
   listContainers,
   listRecords,
   listRelations,
+  updateContainer,
 } from "../src/lib/srs-client.js";
 import { ELSEWHERE, withForeignLinks } from "./foreign-links";
 
@@ -95,6 +98,66 @@ describe.skipIf(!haveBindings)("remove a block another record links to", () => {
       );
       expect(everything(repo)).toEqual(before);
     }
+  });
+
+  /** Remove the block: nothing stored may change. Answers what the person is told. */
+  function refuse(repo: SrsRepository, block: string, container: string, cascade = false): string {
+    const before = everything(repo);
+    let refusal = "";
+    try {
+      removeComponent(repo, { instanceId: block, containerId: container, cascade });
+    } catch (e) {
+      refusal = (e as Error).message;
+    }
+    expect(everything(repo)).toEqual(before);
+    return refusal;
+  }
+
+  it("changes nothing when the block is the anchor of another container, nested or not", async () => {
+    const { repo, container, block } = await load();
+    const { containerId } = createContainer(repo, { title: "Its own page" });
+    addContainerMember(repo, containerId, block);
+    updateContainer(repo, containerId, { anchorInstanceId: block });
+    for (const cascade of [false, true])
+      expect(refuse(repo, block, container, cascade)).toContain("main record of “Its own page”");
+  });
+
+  it("changes nothing when the block is the identity of its document's container", async () => {
+    const { repo, container, block } = await load();
+    updateContainer(repo, container, { identityInstanceId: block });
+    expect(refuse(repo, block, container)).toContain("it is the main record of");
+  });
+
+  it("changes nothing when two blocks come before it: only one is taken out of the chain", async () => {
+    const { repo, container, block, next } = await load();
+    const after = listRelations(repo, { relationType: "precedes", source: next })[0];
+    const other = listRecords(repo).find(
+      (r) =>
+        ![block, next, after?.targetInstanceId].includes(r.instanceId) &&
+        !listRelations(repo, { source: r.instanceId }).length
+    )?.instanceId as string;
+    createRelation(repo, {
+      relationType: "precedes",
+      sourceInstanceId: other,
+      targetInstanceId: block,
+    });
+    expect(refuse(repo, block, container).match(/\(precedes\)/g)).toHaveLength(2);
+  });
+
+  it("names the first three links and counts the rest", async () => {
+    const { repo, container, block } = await load();
+    const others = listRecords(repo)
+      .filter((r) => r.instanceId !== block)
+      .slice(0, 5);
+    for (const r of others)
+      createRelation(repo, {
+        relationType: "derived-from",
+        sourceInstanceId: r.instanceId,
+        targetInstanceId: block,
+      });
+    const refusal = refuse(repo, block, container);
+    expect(refusal.match(/\(derived-from\)/g)).toHaveLength(3);
+    expect(refusal).toMatch(/ and 2 more$/);
   });
 
   it("still removes a block that only its own chain points at", async () => {

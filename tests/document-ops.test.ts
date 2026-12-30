@@ -26,6 +26,7 @@ function fakeRepo(overrides: Partial<SrsRepository> = {}): SrsRepository {
     move_in_precedes_chain: notMocked("move_in_precedes_chain"),
     remove_container_member: notMocked("remove_container_member"),
     delete_record: notMocked("delete_record"),
+    containers_for_instance: () => [],
     neighbours: () => ({ instanceId: "a", total: 0, neighbours: [] }),
   };
   return { ...base, ...overrides } as unknown as SrsRepository;
