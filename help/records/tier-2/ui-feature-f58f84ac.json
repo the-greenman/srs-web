@@ -1,0 +1,22 @@
+{
+  "instanceId": "f58f84ac-7f59-4b27-a488-678540920913",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "read.trail",
+    "placement": "ui",
+    "title": "The trail",
+    "summary": "Back and the path you took to get here. Back goes one page back, and the browser's Back button does the same.",
+    "ai_guidance": "Open an item first so the trail shows, then highlight it."
+  },
+  "createdAt": "2026-12-30T00:15:34.267054597+00:00",
+  "updatedAt": "2026-12-30T00:15:34.267069377+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

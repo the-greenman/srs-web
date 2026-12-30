@@ -54,7 +54,7 @@
   </ul>
 {/snippet}
 
-<article class="read-page" data-testid="read-page">
+<article class="read-page" data-testid="read-page" data-feature="read.page">
   {#if page.record?.record}
     <p class="read-page__kind read-page__eyebrow" data-part="kind">{humanise(page.record.record.typeName ?? "")}</p>
     <RecordProse record={page.record.record} fields={page.record.fields} composites={page.record.composites} />
@@ -66,12 +66,12 @@
   {/if}
 
   {#if page.items.length > 0}
-    <section class="read-page__inside" data-part="inside" aria-label="Inside">
+    <section class="read-page__inside" data-part="inside" aria-label="Inside" data-feature="read.inside">
       <h3>Inside</h3>
       {#if page.groupedBy}
         <p class="read-page__note">{page.items.length} items, grouped by {page.groupedBy === "type" ? "kind" : humanise(page.groupedBy)}.</p>
         {#each groups as [g, items] (g)}
-          <details class="read-page__group" data-testid="read-group">
+          <details class="read-page__group" data-testid="read-group" data-feature="read.groups">
             <summary>{g || "Other"} <span class="read-page__count">{items.length}</span></summary>
             {@render list(items)}
           </details>

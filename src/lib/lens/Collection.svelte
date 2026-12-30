@@ -225,7 +225,7 @@
   {#if onBy || onPicking}
     <div class="lens-pane-head" data-part="head">
       {#if onBy && byOptions.length > 0}
-        <label class="lens-by" data-part="by">
+        <label class="lens-by" data-part="by" data-feature="lenses.tell-apart">
           <span>Tell the set apart by</span>
           <Select
             value={by}
@@ -241,7 +241,7 @@
     </div>
   {/if}
   {#if canShow || (picking && checkedCount > 0) || onRemoveSet}
-    <div class="lens-pane-head lens-set-bar" data-part="set-bar" data-testid="lens-set-bar">
+    <div class="lens-pane-head lens-set-bar" data-part="set-bar" data-testid="lens-set-bar" data-feature="lenses.my-set">
       {#if canShow}
         <Button size="sm" variant="primary" {onDark} data-testid="lens-show-set" onclick={onShowSet}>{setShown ? "Replace My set with these" : "Show as a set"} ({checkedCount})</Button>
       {/if}

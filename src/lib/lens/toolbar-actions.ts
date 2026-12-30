@@ -29,6 +29,8 @@ export interface LensHandlers {
   /** Absent while read-only. */
   onopenmerge?: () => void;
   onopenexplorer: () => void;
+  /** Go > Editor help…: the view's help (absent when it has none). */
+  oneditorhelp?: () => void;
   /** Every usable editor, listed in Go beside Explorer (srs-web#691). */
   editors?: { id: string; label: string }[];
   onopeneditor?: (id: string) => void;
@@ -60,6 +62,15 @@ export function lensActions(
       label: "Explorer",
       run: h.onopenexplorer,
       enabled: true,
+    },
+    !!h.oneditorhelp && {
+      id: "editor-help",
+      group: "go",
+      kind: "action",
+      label: "Editor help…",
+      run: h.oneditorhelp,
+      enabled: true,
+      testid: "editor-help",
     },
     ...(h.onopeneditor
       ? (h.editors ?? []).map(

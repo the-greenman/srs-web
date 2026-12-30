@@ -50,6 +50,19 @@ describe.skipIf(!haveBindings)("helpFor on the real engine", () => {
       "essay-home.where-it-lives",
       "essay-home.examples",
     ]);
+    // The built-in views' help is named by their editorMode (srs-web#672).
+    expect(helpFor("read", repo).map((i) => i.featureId)).toEqual([
+      "read.page",
+      "read.inside",
+      "read.groups",
+      "read.trail",
+    ]);
+    expect(helpFor("lenses", repo).map((i) => i.featureId)).toEqual([
+      "lenses.switcher",
+      "lenses.tell-apart",
+      "lenses.context",
+      "lenses.my-set",
+    ]);
     const essayIds = helpFor("essay", repo).map((i) => i.featureId);
     expect(essayIds).toContain("essay-home.human-in-charge");
     expect(essayIds).toContain("essay-home.where-it-lives");
