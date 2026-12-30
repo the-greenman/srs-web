@@ -11,10 +11,14 @@
   one by file, URL or pasted text; the rest are the ordinary references.
   Past GROUP_FROM references the list opens in groups (owner, vignette 679c8087, #626): the essay's
   `paragraphs` in order, then those marked `draft` (points not in the essay yet), then what is not placed.
+  Nothing the writer is working on moves out of sight: what they add opens its group, a list that grows past
+  the limit keeps its groups open, and a reference they place stays under "Not placed" until that group closes.
   With `onsearch` and `onadd`, a search adds a record the repository already holds, such as a claim.
   Issues: https://github.com/the-greenman/srs-web/issues/495, #519, #568, #626, #754, #787
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import LinkIcon from '@lucide/svelte/icons/link';
   import Pin from '@lucide/svelte/icons/pin';
@@ -132,9 +136,41 @@
       unplaced: places.filter((x) => !paragraphs.some((p) => x.at.has(p.id))).map((x) => x.r),
     };
   });
-  /** "Opening (6, 2 to check)": how many, and how many of an agent's finds still wait for an answer. */
+
+  const UNPLACED = '';
+  /** Open groups, by paragraph id (UNPLACED for "No paragraph"): view state, not essay data. */
+  const opened = new SvelteSet<string>();
+  /** References placed from "No paragraph" while it is open: they keep their row there until it closes. */
+  const held = new SvelteSet<string>();
+  const unplacedRows = $derived(topItems.filter((r) => held.has(r.id) || groups.unplaced.includes(r)));
+  function setGroup(key: string, open: boolean) {
+    if (open) opened.add(key);
+    else opened.delete(key);
+    if (key === UNPLACED && !open) held.clear();
+  }
+  function link(r: ReferenceItem, paragraphId: string) {
+    const top = r.sourceId && ids.has(r.sourceId) ? r.sourceId : r.id;
+    if (groups.unplaced.some((x) => x.id === top)) held.add(top);
+    onlink?.(r.id, paragraphId);
+  }
+  let seen: { ids: Set<string>; grouped: boolean } | undefined;
+  $effect.pre(() => {
+    const now = { ids, grouped };
+    const all = [...groups.text, ...groups.draft, { id: UNPLACED, items: groups.unplaced }];
+    untrack(() => {
+      const before = seen;
+      seen = now;
+      if (!before || !now.grouped) return;
+      // An agent's find opens nothing: its group's label counts it as "to check".
+      const added = (r: ReferenceItem) => !before.ids.has(r.id) && !r.foundBy;
+      for (const g of all) {
+        if (g.items.length && (!before.grouped || g.items.some((r) => [r, ...quotesOf(r.id)].some(added)))) opened.add(g.id);
+      }
+    });
+  });
+  /** "Opening (6, 2 to check)": how many, and how many of an agent's finds, quotations included, still wait for an answer. */
   const groupLabel = (name: string, list: ReferenceItem[]) => {
-    const waiting = list.filter((r) => r.foundBy && !r.verdict).length;
+    const waiting = list.flatMap((r) => [r, ...quotesOf(r.id)]).filter((r) => r.foundBy && !r.verdict).length;
     return `${name} (${list.length}${waiting ? `, ${waiting} to check` : ''})`;
   };
   let ctxTitle = $state('');
@@ -201,7 +237,7 @@
               title="Link to paragraph"
               triggerIcon={LinkIcon}
               label={r.label}
-              actions={free.map((p) => ({ id: p.id, label: p.label, enabled: true, run: () => onlink(r.id, p.id) }))}
+              actions={free.map((p) => ({ id: p.id, label: p.label, enabled: true, run: () => link(r, p.id) }))}
               itemTestid={(a) => `reference-link-${a.id}`}
             />
           {/if}
@@ -250,17 +286,17 @@
     <h3 class="tray__subhead">References</h3>
   {/if}
   {#if grouped}
-    {#snippet group(name: string, list: ReferenceItem[])}
-      <Disclosure label={groupLabel(name, list)} testid="reference-group">{@render rows(list)}</Disclosure>
+    {#snippet group(key: string, name: string, list: ReferenceItem[], shown = list)}
+      <Disclosure label={groupLabel(name, list)} testid="reference-group" bind:open={() => opened.has(key), (v) => setGroup(key, v)}>{@render rows(shown)}</Disclosure>
     {/snippet}
-    {#each groups.text as g (g.id)}{@render group(g.label, g.items)}{/each}
+    {#each groups.text as g (g.id)}{@render group(g.id, g.label, g.items)}{/each}
     {#if groups.draft.length}
       <h3 class="tray__subhead">Not in the essay yet</h3>
-      {#each groups.draft as g (g.id)}{@render group(g.label, g.items)}{/each}
+      {#each groups.draft as g (g.id)}{@render group(g.id, g.label, g.items)}{/each}
     {/if}
-    {#if groups.unplaced.length}
+    {#if unplacedRows.length}
       <h3 class="tray__subhead">Not placed</h3>
-      {@render group('No paragraph', groups.unplaced)}
+      {@render group(UNPLACED, 'No paragraph', groups.unplaced, unplacedRows)}
     {/if}
   {:else}
     {@render rows(topItems)}

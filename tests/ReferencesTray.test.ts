@@ -251,3 +251,46 @@ it("a long pool opens in groups: paragraphs in order, draft points, then what is
   expect(queryAllByTestId("reference-group")).toHaveLength(0);
   expect(getAllByTestId("reference-row")).toHaveLength(4);
 });
+
+const pool = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `u${i}`, label: `Loose ${i}`, type: "source", paragraphs: [] as { id: string; label: string }[] }));
+const two = [{ id: "p1", label: "Opening" }, { id: "p2", label: "Closing" }];
+const calls = () => ({ paragraphs: two, read, onpin: vi.fn(), onfocus: vi.fn(), onremove: vi.fn() });
+
+it("a list that grows past the limit stays in sight, and only what the writer adds opens its group (#626)", async () => {
+  const props = calls();
+  const { getAllByTestId, queryAllByTestId, rerender, unmount } = render(ReferencesTray, { ...props, items: pool(10) });
+  await rerender({ ...props, items: pool(11) });
+  expect(getAllByTestId("reference-row")).toHaveLength(11);
+  unmount();
+
+  const long = render(ReferencesTray, { ...props, items: pool(12) });
+  const find = { id: "a", label: "Found", type: "source", foundBy: "Research loop", paragraphs: [two[0]] };
+  await long.rerender({ ...props, items: [...pool(12), find] });
+  expect(queryAllByTestId("reference-row")).toHaveLength(0);
+  await long.rerender({ ...props, items: [...pool(12), find, { id: "w", label: "Mine", type: "source", paragraphs: [two[1]] }] });
+  expect(getAllByTestId("reference-row").map((r) => r.textContent)).toEqual([expect.stringContaining("Mine")]);
+});
+
+it("a reference placed from 'No paragraph' keeps its row there until the group closes (#626)", async () => {
+  const props = { ...calls(), onlink: vi.fn() };
+  const { getAllByTestId, getByTestId, queryAllByTestId, rerender } = render(ReferencesTray, { ...props, items: pool(12) });
+  await fireEvent.click(getByTestId("reference-group"));
+  const row = getAllByTestId("reference-row")[3];
+  await fireEvent.click(getAllByTestId("reference-link")[3]);
+  await fireEvent.click(getByTestId("reference-link-p1"));
+  expect(props.onlink).toHaveBeenCalledWith("u3", "p1");
+  const placed = pool(12).map((r) => (r.id === "u3" ? { ...r, paragraphs: [two[0]] } : r));
+  await rerender({ ...props, items: placed });
+  const names = () => getAllByTestId("reference-group").map((g) => g.textContent?.trim());
+  expect(names()).toEqual(["Opening (1)", "No paragraph (11)"]);
+  expect(getAllByTestId("reference-row")[3]).toBe(row);
+  await fireEvent.click(getAllByTestId("reference-group")[1]);
+  await fireEvent.click(getAllByTestId("reference-group")[1]);
+  expect(queryAllByTestId("reference-row")).toHaveLength(11);
+});
+
+it("a closed group counts an agent's quotations waiting under the writer's own source (#626)", () => {
+  const quote = { id: "q", label: "words", type: "quotation", sourceId: "u0", foundBy: "Research loop", paragraphs: [] };
+  const { getByTestId } = render(ReferencesTray, { ...calls(), items: [...pool(12), quote] });
+  expect(getByTestId("reference-group").textContent?.trim()).toBe("No paragraph (12, 1 to check)");
+});

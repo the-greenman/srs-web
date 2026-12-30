@@ -575,9 +575,12 @@
     void run(() => respond(repo, commentId, kind, text, model?.commentsContainerId));
   }
 
-  /** Focus a paragraph (agent feed, deep link); leave zoom first when it is hidden by it. */
+  let draftOpen = $state(true);
+  /** Focus a paragraph (agent feed, deep link, reference chip); leave zoom first when it is hidden by it.
+   *  One in the draft area is focused there, its panel opened. */
   async function focusParagraph(id: string, key = "body"): Promise<void> {
-    if (zoomId && !items.some((i) => i.id === id)) setZoom(null);
+    if (model?.draftEntries.some((e) => e.instanceId === id)) draftOpen = true;
+    else if (zoomId && !items.some((i) => i.id === id)) setZoom(null);
     await tick();
     const el = document.querySelector<HTMLElement>(`[data-focus-key="${key}:${id}"]`);
     el?.focus();
@@ -1283,7 +1286,7 @@
             onkey={onKey}
           />
         </Panel>
-        <Panel title="Draft" aside={draftItems.length} persistKey="essay.draft" collapseWhen={NARROW}>
+        <Panel title="Draft" aside={draftItems.length} persistKey="essay.draft" collapseWhen={NARROW} bind:open={draftOpen}>
           <DraftTray
             items={draftItems}
             available={!!model.draftContainerId}
@@ -1324,6 +1327,7 @@
         {/if}
         {#if model.referencesContainerId}
           <Panel title="References" data-feature="essay.sources" aside={referenceItems.length} persistKey="essay.references" collapseWhen={NARROW}>
+            {#key essayId}
             <ReferencesTray
               items={referenceItems}
               paragraphs={paragraphChoices}
@@ -1342,6 +1346,7 @@
               onlink={(id, paragraphId) => run(() => linkReference(repo, id, paragraphId))}
               onanswer={hasActor ? (id, kind) => run(() => respond(repo, id, kind, '', model?.commentsContainerId)) : undefined}
             />
+            {/key}
           </Panel>
         {/if}
         <PinnedPane
