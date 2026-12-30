@@ -63,6 +63,7 @@
 
   let {
     items,
+    essayId,
     paragraphs = [],
     usedBytes = 0,
     maxBytes = BROWSER_BUDGET,
@@ -81,6 +82,8 @@
     onadd,
   }: {
     items: ReferenceItem[];
+    /** The essay these belong to: another one starts with its groups closed. */
+    essayId?: string;
     /** Every paragraph a reference can be linked to, in order; `draft` = in the draft area, not in the text.
      *  Absent/empty: no link action and no groups. */
     paragraphs?: { id: string; label: string; draft?: boolean }[];
@@ -140,7 +143,7 @@
   const UNPLACED = '';
   /** Open groups, by paragraph id (UNPLACED for "No paragraph"): view state, not essay data. */
   const opened = new SvelteSet<string>();
-  /** References placed from "No paragraph" while it is open: they keep their row there until it closes. */
+  /** References placed while "No paragraph" is open, by anyone: they keep their row there until it closes. */
   const held = new SvelteSet<string>();
   const unplacedRows = $derived(topItems.filter((r) => held.has(r.id) || groups.unplaced.includes(r)));
   function setGroup(key: string, open: boolean) {
@@ -148,21 +151,24 @@
     else opened.delete(key);
     if (key === UNPLACED && !open) held.clear();
   }
-  function link(r: ReferenceItem, paragraphId: string) {
-    const top = r.sourceId && ids.has(r.sourceId) ? r.sourceId : r.id;
-    if (groups.unplaced.some((x) => x.id === top)) held.add(top);
-    onlink?.(r.id, paragraphId);
-  }
-  let seen: { ids: Set<string>; grouped: boolean } | undefined;
+  /** Records the writer added from the search: theirs, even when an agent made the record. */
+  const picked = new Set<string>();
+  let seen: { ids: Set<string>; grouped: boolean; unplaced: ReferenceItem[]; essayId?: string } | undefined;
   $effect.pre(() => {
-    const now = { ids, grouped };
+    const now = { ids, grouped, unplaced: groups.unplaced, essayId };
     const all = [...groups.text, ...groups.draft, { id: UNPLACED, items: groups.unplaced }];
     untrack(() => {
       const before = seen;
       seen = now;
+      if (before && before.essayId !== now.essayId) {
+        opened.clear();
+        held.clear();
+        return;
+      }
       if (!before || !now.grouped) return;
+      if (opened.has(UNPLACED)) for (const r of before.unplaced) held.add(r.id);
       // An agent's find opens nothing: its group's label counts it as "to check".
-      const added = (r: ReferenceItem) => !before.ids.has(r.id) && !r.foundBy;
+      const added = (r: ReferenceItem) => !before.ids.has(r.id) && (!r.foundBy || picked.has(r.id));
       for (const g of all) {
         if (g.items.length && (!before.grouped || g.items.some((r) => [r, ...quotesOf(r.id)].some(added)))) opened.add(g.id);
       }
@@ -213,7 +219,7 @@
     {#each found as f (f.id)}
       <TrayRow label={`${f.label} (${f.type})`} data-testid="references-found">
         {#snippet actions()}
-          <Button size="sm" aria-label={`Add ${f.label} to references`} onclick={() => { onadd(f.id); query = ''; }}>Add</Button>
+          <Button size="sm" aria-label={`Add ${f.label} to references`} onclick={() => { picked.add(f.id); onadd(f.id); query = ''; }}>Add</Button>
         {/snippet}
       </TrayRow>
     {/each}
@@ -237,7 +243,7 @@
               title="Link to paragraph"
               triggerIcon={LinkIcon}
               label={r.label}
-              actions={free.map((p) => ({ id: p.id, label: p.label, enabled: true, run: () => link(r, p.id) }))}
+              actions={free.map((p) => ({ id: p.id, label: p.label, enabled: true, run: () => onlink(r.id, p.id) }))}
               itemTestid={(a) => `reference-link-${a.id}`}
             />
           {/if}

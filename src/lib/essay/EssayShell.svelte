@@ -1327,8 +1327,8 @@
         {/if}
         {#if model.referencesContainerId}
           <Panel title="References" data-feature="essay.sources" aside={referenceItems.length} persistKey="essay.references" collapseWhen={NARROW}>
-            {#key essayId}
             <ReferencesTray
+              essayId={essayId ?? undefined}
               items={referenceItems}
               paragraphs={paragraphChoices}
               {usedBytes}
@@ -1346,7 +1346,6 @@
               onlink={(id, paragraphId) => run(() => linkReference(repo, id, paragraphId))}
               onanswer={hasActor ? (id, kind) => run(() => respond(repo, id, kind, '', model?.commentsContainerId)) : undefined}
             />
-            {/key}
           </Panel>
         {/if}
         <PinnedPane

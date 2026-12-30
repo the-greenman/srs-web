@@ -294,3 +294,28 @@ it("a closed group counts an agent's quotations waiting under the writer's own s
   const { getByTestId } = render(ReferencesTray, { ...calls(), items: [...pool(12), quote] });
   expect(getByTestId("reference-group").textContent?.trim()).toBe("No paragraph (12, 1 to check)");
 });
+
+it("opens the group of an agent's record the writer picked from the search; another essay starts closed and keeps unsent text (#626)", async () => {
+  const claim = { id: "c", label: "Small groups decide", type: "claim" };
+  const props = { ...calls(), onsearch: (q: string) => (q === "small" ? [claim] : []), onadd: vi.fn(), oncontext: vi.fn() };
+  const { getAllByTestId, getByTestId, getByLabelText, queryAllByTestId, rerender } = render(ReferencesTray, { ...props, essayId: "e1", items: pool(12) });
+  await fireEvent.input(getByTestId("references-find"), { target: { value: "small" } });
+  await fireEvent.click(getByLabelText("Add Small groups decide to references"));
+  await rerender({ ...props, essayId: "e1", items: [...pool(12), { ...claim, foundBy: "Research loop", paragraphs: [] }] });
+  expect(getAllByTestId("reference-row")).toHaveLength(13);
+  await fireEvent.input(getByTestId("context-text"), { target: { value: "Half a call" } });
+  await rerender({ ...props, essayId: "e2", items: pool(14) });
+  expect(queryAllByTestId("reference-row")).toHaveLength(0);
+  expect((getByTestId("context-text") as HTMLTextAreaElement).value).toBe("Half a call");
+});
+
+it("a row being read stays when someone else places it (#626)", async () => {
+  const props = calls();
+  const { getAllByTestId, getByTestId, rerender } = render(ReferencesTray, { ...props, items: pool(12) });
+  await fireEvent.click(getByTestId("reference-group"));
+  const row = getAllByTestId("reference-row")[0];
+  await fireEvent.click(getAllByTestId("entry-title")[0]);
+  await rerender({ ...props, items: pool(12).map((r) => (r.id === "u0" ? { ...r, paragraphs: [two[0]] } : r)) });
+  expect(getAllByTestId("reference-row")[0]).toBe(row);
+  expect(row.querySelector('[data-testid="entry-full"]')).toBeTruthy();
+});
