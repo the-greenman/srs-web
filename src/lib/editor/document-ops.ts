@@ -11,6 +11,7 @@
  * relation traversal happens here.
  */
 
+import { neighbourEnd } from "$lib/relation-ends.js";
 import {
   type CreateRecordInput,
   type FieldValues,
@@ -21,6 +22,7 @@ import {
   deleteRecord,
   insertIntoPrecedesChain,
   moveInPrecedesChain,
+  neighbours,
   removeContainerMember,
   removeFromPrecedesChain,
 } from "$lib/srs-client.js";
@@ -135,18 +137,33 @@ export interface RemoveComponentInput {
    * block — `delete_record`'s inbound-relations gate (srs-rust#1025) refuses
    * to delete it unless `cascade` is set, in which case the incident
    * `contains` edge is removed along with the record (no separate relation
-   * delete needed). Top-level blocks have no inbound relations, so this
-   * stays `false` for them.
+   * delete needed). Stays `false` for a top-level block, so one that another
+   * record links to is refused.
    */
   cascade?: boolean;
 }
 
-/** Unlink a component from its chain, drop it from container membership, then delete the record. */
+/**
+ * Unlink a component from its chain, drop it from container membership, then delete the record.
+ *
+ * Without `cascade` the engine refuses to delete a record that is the target of any relation. The
+ * delete comes last, so ask first (srs-web#885): anything but the document's own chain, which is
+ * unlinked here, refuses the whole removal and names what links to the block. Nothing is written.
+ */
 export function removeComponent(
   repo: SrsRepository,
   input: RemoveComponentInput,
   onMutation: () => void = () => {}
 ): void {
+  const links = input.cascade
+    ? []
+    : neighbours(repo, input.instanceId, { direction: "in" }).neighbours.filter(
+        (n) => n.relationType !== "precedes" || n.neighbour.repositoryId
+      );
+  if (links.length > 0) {
+    const by = links.map((n) => `${neighbourEnd(n.neighbour).label} (${n.relationType})`);
+    throw new Error(`Not removed, because other records link to it: ${by.join(", ")}`);
+  }
   removeFromPrecedesChain(repo, { instanceId: input.instanceId });
   removeContainerMember(repo, input.containerId, input.instanceId);
   deleteRecord(repo, input.instanceId, input.cascade ?? false);
