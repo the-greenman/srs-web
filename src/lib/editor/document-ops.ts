@@ -11,16 +11,20 @@
  * relation traversal happens here.
  */
 
+import { neighbourEnd } from "$lib/relation-ends.js";
 import {
   type CreateRecordInput,
   type FieldValues,
   type SrsRecord,
   type SrsRepository,
+  containersForInstance,
   createRecordInContainer,
   createRelation,
   deleteRecord,
+  getContainer,
   insertIntoPrecedesChain,
   moveInPrecedesChain,
+  neighbours,
   removeContainerMember,
   removeFromPrecedesChain,
 } from "$lib/srs-client.js";
@@ -135,18 +139,44 @@ export interface RemoveComponentInput {
    * block — `delete_record`'s inbound-relations gate (srs-rust#1025) refuses
    * to delete it unless `cascade` is set, in which case the incident
    * `contains` edge is removed along with the record (no separate relation
-   * delete needed). Top-level blocks have no inbound relations, so this
-   * stays `false` for them.
+   * delete needed). Stays `false` for a top-level block, so one that another
+   * record links to is refused.
    */
   cascade?: boolean;
 }
 
-/** Unlink a component from its chain, drop it from container membership, then delete the record. */
+/**
+ * Unlink a component from its chain, drop it from container membership, then delete the record.
+ *
+ * The delete comes last and the engine may refuse it, so ask first (srs-web#885) and refuse the whole
+ * removal before anything is written. It refuses a record that is a container's anchor or identity,
+ * and without `cascade` one that is the target of any relation. Only the one `precedes` link that is
+ * spliced out here does not count.
+ */
 export function removeComponent(
   repo: SrsRepository,
   input: RemoveComponentInput,
   onMutation: () => void = () => {}
 ): void {
+  const heads = containersForInstance(repo, input.instanceId)
+    .map((c) => getContainer(repo, c.containerId))
+    .find((c) => [c.anchorInstanceId, c.identityInstanceId].includes(input.instanceId));
+  if (heads)
+    throw new Error(
+      `Not removed, because it is the main record of “${heads.title || "a document"}”`
+    );
+  const inbound = input.cascade
+    ? []
+    : neighbours(repo, input.instanceId, { direction: "in" }).neighbours;
+  const before = inbound.filter((n) => n.relationType === "precedes" && !n.neighbour.repositoryId);
+  const links = before.length > 1 ? inbound : inbound.filter((n) => !before.includes(n));
+  if (links.length > 0) {
+    const by = links
+      .slice(0, 3)
+      .map((n) => `${neighbourEnd(n.neighbour).label} (${n.relationType})`);
+    const more = links.length > 3 ? ` and ${links.length - 3} more` : "";
+    throw new Error(`Not removed, because other records link to it: ${by.join(", ")}${more}`);
+  }
   removeFromPrecedesChain(repo, { instanceId: input.instanceId });
   removeContainerMember(repo, input.containerId, input.instanceId);
   deleteRecord(repo, input.instanceId, input.cascade ?? false);
