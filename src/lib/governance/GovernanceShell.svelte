@@ -690,7 +690,16 @@
 
   function handleDeleteRecord() {
     if (!selectedRecord) return;
-    deleteRecord(repo, selectedRecord.instanceId);
+    formError = null;
+    try {
+      deleteRecord(repo, selectedRecord.instanceId);
+    } catch (e: unknown) {
+      // The engine refuses a delete while another record links to this one (srs-rust#1025):
+      // the record stays selected and the person is told why (srs-web#889).
+      console.error("deleteRecord failed:", e);
+      formError = `Could not delete: ${e instanceof Error ? e.message : String(e)}`;
+      return;
+    }
     selectedId = null;
     showLinkPicker = false;
     loadContainerNav();
