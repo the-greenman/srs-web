@@ -655,6 +655,31 @@ describe("GovernanceShell — saving-state mutation guard (srs-web#312 bug 2)", 
     );
   });
 
+  it("keeps the record and shows the engine's message when a delete is refused (srs-web#889)", async () => {
+    const refusal = "cannot delete rec-001: referenced by relation rel-9";
+    const delete_record = vi.fn(() => {
+      throw new Error(refusal);
+    });
+    const repo = repoWithSelectedRecordSupport({ delete_record });
+    render(GovernanceShell, {
+      props: {
+        repo,
+        repoName: "test.srsj",
+        documentProvider: "local",
+        onExport: vi.fn(),
+        onOpenAnother: vi.fn(),
+        saving: false,
+      },
+    });
+    await createAndSelectRecord();
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
+    expect(delete_record).toHaveBeenCalledTimes(1);
+    expect((await screen.findByText(new RegExp(refusal))).textContent).toContain("Could not delete");
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  });
+
   it("disables Edit, Delete, and lifecycle-transition buttons while saving is true, and re-enables them once false", async () => {
     const repo = repoWithSelectedRecordSupport();
     const { rerender } = render(GovernanceShell, {
