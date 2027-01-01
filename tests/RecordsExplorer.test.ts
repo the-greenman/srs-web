@@ -29,6 +29,7 @@ const facets = {
     { value: "ns/rfc", typeId: "t-rfc", count: 30 },
   ],
   otherTypes: 0,
+  fields: [],
   notes: 4,
 };
 

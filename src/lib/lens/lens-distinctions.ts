@@ -4,6 +4,7 @@
  * items and edges (no engine calls). They group, never filter, and never derive membership.
  */
 import type { CollectionBy } from "$lib/address.js";
+import type { FieldFacet } from "$lib/srs-client.js";
 import type { Item } from "./lens-data.js";
 
 export interface ByOption {
@@ -24,10 +25,15 @@ export const GRAPH_LINKS = 12;
 
 /**
  * The options the current set supports: Nesting only for outlines, State and Created by only when some
- * member carries them.
- * ponytail: ADR-025 gap 6 (srs#931) — no field options; they come back with engine field ids.
+ * member carries them. Each `facets.fields` entry the engine returned is a Field option, addressed by
+ * `field:<fieldId>` and labelled by the Field's name (RFC-053): two Fields sharing a name are two
+ * options, told apart by a short id suffix.
  */
-export function collectionOptions(items: Item[], outline: boolean): ByOption[] {
+export function collectionOptions(
+  items: Item[],
+  outline: boolean,
+  fieldFacets: FieldFacet[] = []
+): ByOption[] {
   const opts: ByOption[] = [
     { value: "none", label: "Nothing" },
     { value: "type", label: "Type" },
@@ -36,6 +42,12 @@ export function collectionOptions(items: Item[], outline: boolean): ByOption[] {
   opts.push({ value: "container", label: "Container" });
   if (items.some((i) => i.lifecycle)) opts.push({ value: "state", label: "State" });
   if (items.some((i) => i.createdBy)) opts.push({ value: "created-by", label: "Created by" });
+  const sameName = (name: string) => fieldFacets.filter((f) => f.field === name).length > 1;
+  for (const f of fieldFacets)
+    opts.push({
+      value: `field:${f.fieldId}`,
+      label: sameName(f.field) ? `${f.field} (${f.fieldId.slice(0, 8)})` : f.field,
+    });
   return opts;
 }
 
@@ -43,15 +55,20 @@ export function collectionOptions(items: Item[], outline: boolean): ByOption[] {
  * The set told apart by `by`: items get a `group` heading, groups in order of first appearance with
  * "Not set" last. "nesting" keeps the loader's sections and depth; every other choice flattens depth.
  * A member in several groups (containers) appears under each. `created-by` groups by actor id.
- * A `field:<fieldId>` value is treated as the kind default (`opts.kindDefault`, else "type") until
- * ADR-025 gap 6 (srs#931): there is no field grouping.
+ * A `field:<fieldId>` value groups by what `opts.fieldValue(item, fieldId)` reads (the engine's schema
+ * says which key holds that Field for the record's Type); without a reader it is the kind default
+ * (`opts.kindDefault`, else "type").
  */
 export function groupItems(
   items: Item[],
   by: CollectionBy,
-  opts: { containersOf?: (id: string) => string[]; kindDefault?: CollectionBy } = {}
+  opts: {
+    containersOf?: (id: string) => string[];
+    kindDefault?: CollectionBy;
+    fieldValue?: (item: Item, fieldId: string) => string | undefined;
+  } = {}
 ): Item[] {
-  if (by.startsWith("field:")) {
+  if (by.startsWith("field:") && !opts.fieldValue) {
     const fallback =
       opts.kindDefault && !opts.kindDefault.startsWith("field:") ? opts.kindDefault : "type";
     return groupItems(items, fallback, opts);
@@ -66,6 +83,7 @@ export function groupItems(
     else if (by === "state") v = i.lifecycle;
     else if (by === "created-by") v = i.createdBy?.id;
     else if (by === "container") v = containersOf(i.id);
+    else if (by.startsWith("field:")) v = opts.fieldValue?.(i, by.slice("field:".length));
     const list = (Array.isArray(v) ? v : [v]).filter((x) => x != null && x !== "").map(String);
     return list.length > 0 ? list : [NOT_SET];
   };

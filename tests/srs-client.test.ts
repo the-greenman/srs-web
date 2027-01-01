@@ -927,7 +927,7 @@ describe("find", () => {
   it("reads absent facets as empty", () => {
     const repo = mockRepo({ find: () => ({ hits: [], total: 0, facets: {} }) });
 
-    expect(find(repo, {}).facets).toEqual({ byType: [], otherTypes: 0, notes: 0 });
+    expect(find(repo, {}).facets).toEqual({ byType: [], otherTypes: 0, notes: 0, fields: [] });
   });
 
   it("also normalises camelCase hits (serde_wasm_bindgen honours camelCase)", () => {

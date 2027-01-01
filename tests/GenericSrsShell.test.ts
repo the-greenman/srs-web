@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
       },
     ],
     total: 2,
-    facets: { byType: [], otherTypes: 0, notes: 0 },
+    facets: { byType: [], otherTypes: 0, notes: 0, fields: [] },
     diagnostics: [],
   })),
   neighbours: vi.fn(() => ({ instanceId: "record-1", total: 0, neighbours: [] })),

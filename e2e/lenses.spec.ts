@@ -579,14 +579,14 @@ test("journey — srs-spec", async ({ page }) => {
   await expect(page.getByTestId("lens-collection").getByTestId("lens-group").first()).toBeVisible();
   expect(await hashOf(page)).toContain("by=type");
 
-  // 5. The decision type lens offers no field option (gap 6); a by=field: address falls back to Type
+  // 5. The decision type lens offers field options; a by=field: address naming no Field falls back to Type
   await page.evaluate((h) => {
     location.hash = h;
   }, `${lensHash(`type:${DECISION_TYPE}`)}&by=field%3A00000000-0000-4000-8000-000000000001`);
   await expect(page.getByTestId(tab(DISTRIBUTION))).not.toHaveAttribute("aria-current", "true");
   expect(await hashOf(page)).toContain(`lens=type:${DECISION_TYPE}`);
   const options = await page.getByTestId("lens-by").locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-  expect(options.some((v) => v.startsWith("field:"))).toBe(false);
+  expect(options.some((v) => v.startsWith("field:"))).toBe(true);
   await expect(page.getByTestId("lens-by")).toHaveValue("type");
 
   // 6. Back on Package: Reader layout, then Document highlights the selected block

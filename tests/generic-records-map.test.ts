@@ -21,7 +21,7 @@ describe("typeGroups", () => {
   });
 
   it("has no Notes group without notes", () => {
-    expect(typeGroups({ byType: [], otherTypes: 0, notes: 0 })).toEqual([]);
+    expect(typeGroups({ byType: [], otherTypes: 0, notes: 0, fields: [] })).toEqual([]);
   });
 });
 

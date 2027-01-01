@@ -43,7 +43,7 @@
   /** The scope without search or type filter: group counts, type options and the unfiltered first page. */
   let scope = $state<{ total: number; facets: DiscoveryFacets; hits: DiscoveryHit[] }>({
     total: 0,
-    facets: { byType: [], otherTypes: 0, notes: 0 },
+    facets: { byType: [], otherTypes: 0, notes: 0, fields: [] },
     hits: [],
   });
   let flat = $state<{ total: number; hits: DiscoveryHit[] }>({ total: 0, hits: [] });
@@ -74,7 +74,7 @@
       for (const key of Object.keys(opened)) opened[key] = find(repo, withType(key), { limit: Math.max(PAGE, opened[key].length) }).hits;
     } catch (e: unknown) {
       fail(e);
-      scope = { total: 0, facets: { byType: [], otherTypes: 0, notes: 0 }, hits: [] };
+      scope = { total: 0, facets: { byType: [], otherTypes: 0, notes: 0, fields: [] }, hits: [] };
     }
   }
 

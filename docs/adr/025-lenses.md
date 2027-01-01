@@ -108,11 +108,10 @@ No second tree component is built.
 - Where the set has a container view, columns are its `ColumnSpec` (ADR-010
   unchanged). The Collection table is the ADR-010 list pane for Lenses: same column
   source, rendered with `LogTable`.
-- Elsewhere (type, composition, find and drawn sets), and where a container view's
-  `ColumnSpec` is empty, columns are label, type and state only: the interim until the
-  engine exposes field ids (gap 6). The owner's board-columns ruling (the
-  type schema's first four short fields, by field id) is the target once gap 6 lands.
-  No column is ever chosen by field name.
+- A type lens shows label, then the type schema's first four short fields in schema
+  order, each addressed by `x-srs-field-id` (gap 6 closed, RFC-053). Elsewhere
+  (composition, find and drawn sets), and where a container view's `ColumnSpec` is
+  empty, columns are label, type and state only. No column is ever chosen by field name.
 - **Tell apart by "Nothing"** shows labels only. It is a valid first-class choice,
   not a fallback to shared fields.
 - The long-term home is an engine binding that returns default columns for a type.
@@ -122,11 +121,11 @@ No second tree component is built.
 - It groups only what the engine returned. It never filters, and never derives
   membership.
 - On a paged set it says so ("100 of N") and groups the loaded page only.
-- **No field option until the engine gives field ids** (gap 6). A field is named by
-  its id (`by=field:<fieldId>`, ADR-023), and no binding returns one for a schema
-  property or a `find` facet. `find`'s `facets.fields` is keyed by `Field.name`, so
-  it is not used. The option list carries a `ponytail:` citing gap 6. When field ids
-  arrive, field options come from the facets for every collection `find` can scope.
+- **Field options come from the engine's `facets.fields`** (gap 6 closed, RFC-053).
+  A field is named by its id (`by=field:<fieldId>`, ADR-023) and labelled by the
+  facet's `field`; two Fields that share a name are two options. Options are offered
+  for the collections `find` can scope (a type, everything). A record's value is read
+  under the key its Type schema gives for that id (`x-srs-field-id`), never by name.
 - The type and Everything lenses load through `find` (paged); outline items carry the
   record the container view returns.
 - **Edge-to-set classification is presentation.** `splitByBoundary` is the one
@@ -231,10 +230,9 @@ These engine gaps limit Lenses. The numbers are canonical: every `ponytail:` in
    lenses call `getRecord` once per hit.
 5. **A Composition has no display title.** the-greenman/srs#928 (spec RFC needed).
    The client humanises the composition `name`.
-6. **No field id for a type-schema property or a `find` field facet.**
-   the-greenman/srs#931 (spec RFC needed: RFC-039 retired `x-srs-field-id`). "Tell
-   apart by" offers no field option, and boards outside a container view show label,
-   type and state only.
+6. **Closed.** RFC-053 restored field ids: `x-srs-field-id` on the type schema and
+   `facets.fields` on `find` (srs-rust#1591, pin build.729). "Tell apart by" offers Field
+   options and a type lens's board shows schema-order columns, both by field id.
 
 Other trade-offs:
 - "Tell apart by" is not available to agents over MCP until the engine has a group-by.
