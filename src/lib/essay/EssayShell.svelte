@@ -46,7 +46,7 @@
   import { editMode, setEditMode } from "./edit-mode.js";
   import MarkdownHelp from "$lib/components/MarkdownHelp.svelte";
   import HelpDialog from "$lib/components/HelpDialog.svelte";
-  import { helpDismissed, helpFor, setHelpDismissed, type HelpItem } from "$lib/help/help.js";
+  import { helpDismissed, safeHelpFor, setHelpDismissed } from "$lib/help/help.js";
   import { provideAgentBrief } from "$lib/help/agent-brief.js";
   import AppShell from "$lib/components/AppShell.svelte";
   import Inspector from "$lib/components/Inspector.svelte";
@@ -937,14 +937,7 @@
   let helpOpen = $state(false);
   // The essay editor's help (decision 9441693e, #642): once an essay is open for writing, until "Don't show
   // again", and from Go > Editor help…. Before the name gate (R6 on semanticops.com#49): the dialog is modal over it.
-  const help: HelpItem[] = (() => {
-    try {
-      return helpFor("essay");
-    } catch (e) {
-      console.warn("Essay help is unavailable:", e); // a broken help repository: no help, never a broken shell
-      return [];
-    }
-  })();
+  const help = safeHelpFor("essay", "Essay");
   let helpHidden = $state(helpDismissed("essay"));
   let guideOpen = $state(false);
   let guideOffered = false;

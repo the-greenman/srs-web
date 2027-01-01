@@ -23,7 +23,7 @@
   import { editorsFor, usableEditors } from "$lib/editors/open-in.js";
   import type { EditorShellProps, OfferedEditor } from "$lib/editors/registry.js";
   import HelpDialog from "$lib/components/HelpDialog.svelte";
-  import { type HelpItem, helpFor } from "$lib/help/help.js";
+  import { safeHelpFor } from "$lib/help/help.js";
   import { lensActions } from "$lib/lens/toolbar-actions.js";
   import {
     type ReadItem,
@@ -148,14 +148,7 @@
     },
   });
   // The view's help (decision 9441693e, srs-web#672): from Go > Editor help…, never unprompted.
-  const help: HelpItem[] = (() => {
-    try {
-      return helpFor("read");
-    } catch (e) {
-      console.warn("Read help is unavailable:", e); // a broken help repository: no help, never a broken shell
-      return [];
-    }
-  })();
+  const help = safeHelpFor("read", "Read");
   let helpOpen = $state(false);
   const barActions = $derived([
     ...lensActions(
