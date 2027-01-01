@@ -1,0 +1,45 @@
+/* ============================================================================
+   component: stored-value (.stored-value) — any stored value, read-only
+   ----------------------------------------------------------------------------
+   Wrapped by src/lib/components/StoredValue.svelte (srs-web#880). Scrolls
+   sideways itself: a wide table never widens the pane it lies in.
+   ========================================================================== */
+.stored-value {
+  overflow-x: auto;
+  font-size: var(--size-sm);
+  overflow-wrap: anywhere;
+}
+.stored-value__pairs {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: 0;
+}
+.stored-value__pairs dt,
+.stored-value__table th {
+  color: var(--color-muted);
+  font-size: var(--size-xs);
+  font-weight: 400;
+  text-align: left;
+}
+.stored-value__pairs dd {
+  margin: 0;
+  min-width: 0;
+}
+.stored-value__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stored-value__table {
+  border-collapse: collapse;
+}
+.stored-value__table th,
+.stored-value__table td {
+  padding: var(--space-2xs) var(--space-sm) var(--space-2xs) 0;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+.stored-value__table td {
+  border-top: var(--rule-soft);
+}

@@ -22,6 +22,8 @@
   import { BASE_GROUPS } from "$lib/components/shell-actions.js";
   import { editorsFor, usableEditors } from "$lib/editors/open-in.js";
   import type { EditorShellProps, OfferedEditor } from "$lib/editors/registry.js";
+  import HelpDialog from "$lib/components/HelpDialog.svelte";
+  import { safeHelpFor } from "$lib/help/help.js";
   import { lensActions } from "$lib/lens/toolbar-actions.js";
   import {
     type ReadItem,
@@ -145,6 +147,9 @@
       setOpenOnReadPreferred(openOnRead);
     },
   });
+  // The view's help (decision 9441693e, srs-web#672): from Go > Editor help…, never unprompted.
+  const help = safeHelpFor("read", "Read");
+  let helpOpen = $state(false);
   const barActions = $derived([
     ...lensActions(
       {
@@ -157,6 +162,7 @@
         onopenpackages: readOnly ? undefined : onOpenPackages,
         onopenmerge: readOnly ? undefined : onOpenMerge,
         onopenexplorer: openExplorer,
+        oneditorhelp: help.length ? () => { helpOpen = true; } : undefined,
         editors: usableEditors(offeredEditors),
         onopeneditor: onOpenEditor ? (id) => onOpenEditor(id) : undefined,
       },
@@ -178,7 +184,7 @@
     <div class="read-main" data-testid="read-shell">
       {#if !onSave && readOnlyReason}<Notice kind="info" testid="read-only-note">{readOnlyReason}</Notice>{/if}
       {#if trail.length > 0}
-        <nav class="lens-trail" aria-label="Reading trail" data-testid="read-trail">
+        <nav class="lens-trail" aria-label="Reading trail" data-testid="read-trail" data-feature="read.trail">
           <Button size="sm" data-testid="read-back" onclick={() => back(1)}>Back</Button>
           <Breadcrumb items={crumbs} />
         </nav>
@@ -203,3 +209,6 @@
 <div class="read-shell">
   <AppShell {shell} main={mainPane} />
 </div>
+{#if helpOpen}
+  <HelpDialog items={help} title="Read help" onclose={() => (helpOpen = false)} />
+{/if}

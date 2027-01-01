@@ -72,6 +72,19 @@ export function helpFor(editorId: string, repo: SrsRepository = helpRepository()
   });
 }
 
+/**
+ * `helpFor`, never thrown: a broken help repository means no help, never a broken shell. Shared
+ * by every editor shell that offers "Go > Editor help…" (srs-web#672, #642).
+ */
+export function safeHelpFor(editorId: string, label: string): HelpItem[] {
+  try {
+    return helpFor(editorId);
+  } catch (e) {
+    console.warn(`${label} help is unavailable:`, e);
+    return [];
+  }
+}
+
 const dismissedKey = (editorId: string) => `srs-web.help.dismissed.${editorId}`;
 
 /** "Don't show again" for an editor's help, per viewer. Storage may be unavailable: then help shows. */

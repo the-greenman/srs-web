@@ -21,6 +21,8 @@
   import Plus from "@lucide/svelte/icons/plus";
   import X from "@lucide/svelte/icons/x";
   import FieldInput from "$lib/components/FieldInput.svelte";
+  import StoredValue from "$lib/components/StoredValue.svelte";
+  import { isLocked, isOpaque } from "$lib/editor/stored-values.js";
   import SaveBar from "$lib/components/SaveBar.svelte";
 
   let {
@@ -96,6 +98,15 @@
     return typeof v === "string" ? v : "";
   }
 
+  // The value an entry held before text was typed over it: shown beside the input, and put back when the text is cleared.
+  const replaced = new WeakMap<Entry, Entry>();
+  const storedOf = (entry: Entry, name: string): unknown => (isOpaque(entry[name]) ? entry[name] : replaced.get(entry)?.[name]);
+  function setText(entry: Entry, name: string, text: string) {
+    const stored = storedOf(entry, name);
+    if (isOpaque(stored)) replaced.set(entry, { ...replaced.get(entry), [name]: stored });
+    entry[name] = text === "" && isOpaque(stored) ? stored : text;
+  }
+
   function addEntry(c: CompositeFormDef) {
     compositeValues[c.name] = [...(compositeValues[c.name] ?? []), {}];
   }
@@ -153,7 +164,7 @@
     for (const def of fields) {
       const strVal = fieldValues[def.name];
       const orig = record?.fieldValues[def.name];
-      if (strVal === "" && orig != null && typeof orig !== "string") {
+      if (strVal === "" && isOpaque(orig)) {
         fvs[def.name] = orig;
       } else if (def.required || strVal !== "") {
         fvs[def.name] = strVal;
@@ -182,10 +193,19 @@
   <form onsubmit={handleSubmit} class="record-form__fields">
     {#each fields as def (def.name)}
       {@const inputId = `rf-${def.name}`}
-      <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
-        <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
-        <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required} />
-      </Field>
+      {@const stored = record?.fieldValues[def.name]}
+      {#if isLocked(def, stored)}
+        <!-- Not editable here: shown as stored and saved back unchanged (srs-web#880). -->
+        <Field label={def.label} typeHint="read-only" description={def.description}>
+          <StoredValue value={stored} />
+        </Field>
+      {:else}
+        <Field label={def.label} required={def.required} description={def.description} instructions={def.instructions} id={inputId}>
+          {#if isOpaque(stored)}<StoredValue value={stored} />{/if}
+          <!-- Fallback: the re-init $effect runs after render, so a newly arrived field has no entry yet. -->
+          <FieldInput def={def} bind:value={() => fieldValues[def.name] ?? "", (v) => { fieldValues[def.name] = v; }} id={inputId} disabled={saving} required={def.required && !isOpaque(stored)} />
+        </Field>
+      {/if}
     {/each}
 
     {#each composites as c (c.name)}
@@ -257,15 +277,22 @@
           {#each compositeValues[c.name] ?? [] as entry, i (i)}
             <div class="group-entry" data-testid="group-entry">
               {#each c.fields as f (f.name)}
-                <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
-                  <FieldInput
-                    def={f}
-                    bind:value={() => strOf(entry, f.name), (v) => { entry[f.name] = v; }}
-                    id={`g-${c.name}-${i}-${f.name}`}
-                    disabled={saving}
-                    rows={3}
-                  />
-                </Field>
+                {#if isLocked(f, entry[f.name])}
+                  <Field label={f.label} typeHint="read-only" description={f.description}>
+                    <StoredValue value={entry[f.name]} />
+                  </Field>
+                {:else}
+                  <Field label={f.label} description={f.description} instructions={f.instructions} id={`g-${c.name}-${i}-${f.name}`}>
+                    {#if isOpaque(storedOf(entry, f.name))}<StoredValue value={storedOf(entry, f.name)} />{/if}
+                    <FieldInput
+                      def={f}
+                      bind:value={() => strOf(entry, f.name), (v) => setText(entry, f.name, v)}
+                      id={`g-${c.name}-${i}-${f.name}`}
+                      disabled={saving}
+                      rows={3}
+                    />
+                  </Field>
+                {/if}
               {/each}
               <Button type="button" size="sm" variant="danger" data-testid="group-remove-entry" onclick={() => removeEntry(c, i)}>Remove</Button>
             </div>

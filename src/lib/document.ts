@@ -178,7 +178,10 @@ export interface DocumentSnapshot {
   containers: Record<string, Entry[]>;
   records: Record<string, Held>;
   /** Each held record's outgoing relations of the types asked for, recreated with the record. */
-  relations?: Record<string, { relationType: string; targetInstanceId: string }[]>;
+  relations?: Record<
+    string,
+    { relationType: string; targetInstanceId: string; targetRepositoryId?: string }[]
+  >;
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -221,6 +224,7 @@ export function snapshotDocument(
       listRelations(repo, { source: id, relationType }).map((r) => ({
         relationType,
         targetInstanceId: r.targetInstanceId,
+        ...(r.targetRepositoryId ? { targetRepositoryId: r.targetRepositoryId } : {}),
       }))
     );
     if (held.length) relations[id] = held;
@@ -295,7 +299,10 @@ function restore(
         createRelation(repo, {
           relationType: r.relationType,
           sourceInstanceId: res(id),
-          targetInstanceId: res(r.targetInstanceId),
+          // A record in another repository keeps its id: the aliases are for records recreated here.
+          ...(r.targetRepositoryId
+            ? { targetInstanceId: r.targetInstanceId, targetRepositoryId: r.targetRepositoryId }
+            : { targetInstanceId: res(r.targetInstanceId) }),
         });
     } else {
       if (!same(cur.fieldValues, held.fieldValues)) updateRecord(repo, res(id), { fieldValues });

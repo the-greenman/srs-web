@@ -8,11 +8,11 @@
     "feature_id": "essay.sources",
     "placement": "ui",
     "title": "Sources your AI can read",
-    "summary": "Drag text files (notes, transcripts, a report, up to 1 MB each) or a link into your essay. Drop on a paragraph to link the source to it, or anywhere on the page to keep it in References. Put the documents your essay answers, such as a funding call, under Context documents. Every connected AI reads your sources, so it can check your claims against them.",
-    "ai_guidance": "read each source through its attachment before commenting; point the writer to References with ui_highlight."
+    "summary": "Drag text files (notes, transcripts, a report, up to 1 MB each) or a link into your essay. Drop on a paragraph to link the source to it, or anywhere on the page to keep it in References. When References grows long it opens in groups: your paragraphs, points still in your drafts, and what is not placed yet. Put the documents your essay answers, such as a funding call, under Context documents. Every connected AI reads your sources, so it can check your claims against them.",
+    "ai_guidance": "read each source through its attachment before commenting; point the writer to References with ui_highlight; link each source you add to the paragraph it bears on, so it is not left unplaced."
   },
   "createdAt": "2026-10-29T14:42:46.445401249+00:00",
-  "updatedAt": "2026-10-29T14:42:46.445406609+00:00",
+  "updatedAt": "2026-12-29T20:29:05.222522614+00:00",
   "createdBy": {
     "kind": "ai",
     "id": "agent:claude-code",

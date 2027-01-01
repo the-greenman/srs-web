@@ -57,6 +57,8 @@
   }
 
   const rows = $derived(visibleRows(nodes, expanded, filter));
+  // Filtering sees only the rows that exist: the members of a closed container are not loaded.
+  const unopened = $derived(nodes.some((n) => n.lazy && !expanded.has(n.id)));
   const tabId = $derived(
     rows.some((r) => r.node.id === focusId)
       ? focusId
@@ -156,6 +158,7 @@
             data-part="label"
             data-node={id}
             role="button"
+            title={row.node.label}
             tabindex={id === tabId ? 0 : -1}
             onfocus={() => (focusId = id)}
             onclick={() => {
@@ -173,6 +176,6 @@
     {/each}
   </ul>
   {#if rows.length === 0}
-    <p class="nav-tree__empty" data-part="empty">{filter.trim() ? 'No match' : 'Nothing here'}</p>
+    <p class="nav-tree__empty" data-part="empty">{filter.trim() ? (unopened ? 'No match in the opened parts. Closed sections were not searched.' : 'No match') : 'Nothing here'}</p>
   {/if}
 </div>

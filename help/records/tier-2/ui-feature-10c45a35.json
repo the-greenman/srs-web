@@ -1,0 +1,22 @@
+{
+  "instanceId": "10c45a35-c2a5-407f-a655-fcb55765a950",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "read.inside",
+    "placement": "ui",
+    "title": "Inside",
+    "summary": "What this page holds, listed under the page. Open an item to read it; items that hold more show a small arrow.",
+    "ai_guidance": "Highlight it, then open one item to show how the trail grows."
+  },
+  "createdAt": "2026-12-30T00:15:34.089759820+00:00",
+  "updatedAt": "2026-12-30T00:15:34.089779664+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

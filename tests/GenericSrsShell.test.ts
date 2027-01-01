@@ -6,6 +6,8 @@ import GenericSrsShell from "../src/lib/generic/GenericSrsShell.svelte";
 import { resetNotices } from "../src/lib/notices.svelte.js";
 
 const mocks = vi.hoisted(() => ({
+  /** containerId -> the instance that anchors it (the outline's anchorInstanceId). */
+  anchors: {} as Record<string, string>,
   // "1fcad6a2-…" is DECISION_TYPE_ID from governance/type-registry.ts, inlined (not
   // imported) because vi.hoisted() runs before this module's own imports resolve.
   // Governance availability is keyed on this type UUID, not package namespace.
@@ -31,6 +33,7 @@ const mocks = vi.hoisted(() => ({
     diagnostics: [],
   })),
   neighbours: vi.fn(() => ({ instanceId: "record-1", total: 0, neighbours: [] })),
+  getNote: () => null,
   getRecord: vi.fn((id: string) => ({
     instanceId: id,
     displayLabel: id === "record-1" ? "First" : "Second",
@@ -76,6 +79,17 @@ const mocks = vi.hoisted(() => ({
     excludeLifecycleStates: [],
     diagnostics: [],
   })),
+  repositoryId: vi.fn(() => "repo-id"),
+  // The outline of a mocked container: its resolved members, flat, in order.
+  getContainerOutline: vi.fn((_repo: unknown, id: string) => ({
+    containerId: id,
+    anchorInstanceId: mocks.anchors[id],
+    entries: (mocks.resolveContainerView(_repo, id) as { members: { instanceId: string }[] }).members.map((m) => ({
+      instanceId: m.instanceId,
+      depth: 0,
+    })),
+    body: [],
+  })),
   repositoryNavigation: vi.fn(() => ({
     rootContainerId: "root",
     identity: {},
@@ -94,6 +108,7 @@ vi.mock("../src/lib/srs-client.js", () => mocks);
 // exercise the desktop frame, so stub a wide viewport (#424).
 const store = new Map<string, string>();
 afterEach(() => {
+  mocks.anchors = {};
   mocks.listContainers.mockReturnValue([{ containerId: "container-1", title: "Foundation" }]);
   mocks.repositoryNavigation.mockReturnValue({
     rootContainerId: "root",
@@ -267,7 +282,7 @@ describe("GenericSrsShell", () => {
   });
 
   it("uses the engine-resolved display label for expanded container members", async () => {
-    mocks.resolveContainerView.mockReturnValueOnce({
+    mocks.resolveContainerView.mockReturnValue({
       containerId: "container-1",
       members: [{ instanceId: "record-1", displayLabel: "A declared title", record: {} }],
       columns: [],
@@ -283,9 +298,8 @@ describe("GenericSrsShell", () => {
       },
     });
 
-    await fireEvent.click(await screen.findByRole("button", { name: "Toggle Foundation" }));
-
-    expect(screen.getByRole("button", { name: "A declared title" })).toBeTruthy();
+    // The root container is the tree's top and starts open.
+    expect(await screen.findByRole("button", { name: "A declared title" })).toBeTruthy();
   });
 
   it("a member that anchors its own container is expandable, so its members are reachable (srs-web#425)", async () => {
@@ -306,6 +320,7 @@ describe("GenericSrsShell", () => {
       ],
       diagnostics: [],
     } as never);
+    mocks.anchors = { "container-2": "problem-1" };
     mocks.resolveContainerView.mockImplementation(((_repo: unknown, id: string) => ({
       containerId: id,
       members:
@@ -327,7 +342,6 @@ describe("GenericSrsShell", () => {
       props: { repo: {} as never, repoName: "r", onExport: vi.fn(), onOpenAnother: vi.fn() },
     });
 
-    await fireEvent.click(await screen.findByRole("button", { name: "Toggle Foundation" }));
     await fireEvent.click(await screen.findByRole("button", { name: "Toggle A problem" }));
 
     expect(await screen.findByRole("button", { name: "A finding behind it" })).toBeTruthy();
@@ -522,7 +536,7 @@ describe("GenericSrsShell diagnostics notices (#441)", () => {
 
 describe("GenericSrsShell note members (srs-web#483)", () => {
   it("lists a Tier-0 note member in Structure, labelled and marked as a note", async () => {
-    mocks.resolveContainerView.mockReturnValueOnce({
+    mocks.resolveContainerView.mockReturnValue({
       containerId: "container-1",
       members: [
         { instanceId: "note-1", tier: 0, displayLabel: "A note" },
@@ -536,9 +550,7 @@ describe("GenericSrsShell note members (srs-web#483)", () => {
       props: { repo: {} as never, repoName: "r", onExport: vi.fn(), onOpenAnother: vi.fn() },
     });
 
-    await fireEvent.click(await screen.findByRole("button", { name: "Toggle Foundation" }));
-
-    expect(screen.getByRole("button", { name: /^A note/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^A note/ })).toBeTruthy();
     expect(screen.getAllByTestId("member-note-mark")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "A record" })).toBeTruthy();
   });

@@ -1,0 +1,22 @@
+{
+  "instanceId": "1e186ddc-7328-4071-a7b8-421deca4b0a2",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "read.page",
+    "placement": "ui",
+    "title": "The page",
+    "summary": "The page you are on: the record or note, shown as text, with what it holds listed below.",
+    "ai_guidance": "Show it with ui_highlight, then explain that Read is read-only and every page is one record or note."
+  },
+  "createdAt": "2026-12-30T00:15:24.828986196+00:00",
+  "updatedAt": "2026-12-30T00:15:24.828995355+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

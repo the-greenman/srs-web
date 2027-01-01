@@ -90,6 +90,8 @@
     downloadArchive,
     isGitBranchAware,
     openLocalFile,
+    reopenLocal,
+    type OpenArchive,
     stripSrsExtension,
     toArchiveName,
     StorageError,
@@ -278,6 +280,12 @@
       void saveRecent($state.snapshot(recent));
     });
   }
+  /** Remembered once the read succeeded, whether or not the user then accepts a migration. */
+  async function remember(handle: DocumentHandle, title: string): Promise<void> {
+    await recentLoaded;
+    const opened = await describeHandle(handle, title, recent);
+    if (opened) editRecent((list) => recordOpened(list, opened.source, opened.label, new Date().toISOString()));
+  }
   let restoreError = $state<string | null>(null);
 
   /**
@@ -299,7 +307,7 @@
   const MIGRATION_DECLINED = "migration-declined";
   const readOnlyText = $derived(
     readOnlyHost === MIGRATION_DECLINED
-      ? "Not migrated: this document uses an older SRS data model, so it is read-only. Open (or restore) it again and choose Migrate to edit it, or save a copy."
+      ? "Not updated, so it is read-only. To change it, open (or restore) it again and choose Update, or save a copy in the new format."
       : readOnlyHost
         ? `Opened from ${readOnlyHost}, read-only. Use Document > Save a copy… to keep an editable copy.`
         : null
@@ -307,7 +315,8 @@
 
   function gateOnMigration(loaded: SrsRepository, name: string, finish: (dirty: boolean) => void): void {
     migrationOffer = null; // a new document: an earlier one's offer never applies to it
-    // rfc043 (7 -> 8), rfc046 (8 -> 9), rfc052 (9 -> 10), rfc051 (10 -> 11) and rfc006 (11 -> 12).
+    // rfc043 (7 -> 8), rfc046 (8 -> 9), rfc052 (9 -> 10), rfc051 (10 -> 11), rfc006 (11 -> 12)
+    // and rfc062 (12 -> 13).
     let ids: string[];
     let notice: MigrationNotice | null;
     try {
@@ -360,7 +369,7 @@
       }
     } catch (e: unknown) {
       // All-or-nothing in the engine: nothing was written. Keep the prompt up.
-      migrationError = `Migration failed: ${e instanceof Error ? e.message : String(e)}`;
+      migrationError = `The update failed: ${e instanceof Error ? e.message : String(e)}`;
       return;
     }
     pendingMigration = null;
@@ -648,10 +657,8 @@
           repo = loadRepo(text);
         }
       }
-      // Remembered once the read succeeded, whether or not the user then accepts a migration.
-      const remembered = describeHandle(handle);
-      if (remembered) editRecent((list) => recordOpened(list, remembered.source, remembered.label, new Date().toISOString()));
       const loaded = repo;
+      void remember(handle, resolveRepositoryTitle(loaded, stripSrsExtension(handle.name)));
       gateOnMigration(loaded, handle.name, (migrated) => {
         // A handle that cannot save back (e.g. a folder from <input webkitdirectory>) is never dirty.
         const dirty = migrated && !handle.readOnlyReason;
@@ -662,7 +669,7 @@
         documentTitle = resolveRepositoryTitle(loaded, repoName);
         cachedSession = null;
         if (dirty) {
-          saveToast("info", "Migrated to the current data model. Unsaved - Save to keep it.", 8000);
+          saveToast("info", "Updated, but not saved yet. Press Save to keep it.", 8000);
           if (!readOnlyHost) void saveWorkingCopy(repoName, () => exportTree(loaded), workingCopySource(handle));
         }
         const catalog = collectCatalogDiagnostics(loaded);
@@ -998,13 +1005,15 @@
   // Document loading — archive (.srs)
   // ---------------------------------------------------------------------------
 
-  async function loadArchiveDocument(bytes: Uint8Array, name: string, fromHost: string | null = null): Promise<void> {
+  async function loadArchiveDocument(bytes: Uint8Array, name: string, fromHost: string | null = null, handle?: DocumentHandle): Promise<void> {
     errorMsg = null;
+    recentError = null;
     readOnlyHost = fromHost;
     try {
       await preparingLoad();
       const loaded = loadRepoFromArchive(bytes);
       repo = loaded;
+      if (handle) void remember(handle, resolveRepositoryTitle(loaded, stripSrsExtension(name)));
       gateOnMigration(loaded, name, (dirty) => {
         repo = loaded;
         beginDocument({ dirty });
@@ -1013,7 +1022,7 @@
         documentTitle = resolveRepositoryTitle(loaded, repoName);
         cachedSession = null;
         if (dirty) {
-          saveToast("info", "Migrated to the current data model. Unsaved - export to keep it.", 8000);
+          saveToast("info", "Updated, but not saved yet. Export to keep it.", 8000);
           if (!readOnlyHost) void saveWorkingCopy(repoName, () => exportTree(loaded));
         }
         appState = "loaded";
@@ -1081,12 +1090,18 @@
     }
   }
 
+  const openArchive: OpenArchive = (bytes, name, handle) => loadArchiveDocument(bytes, name, null, handle);
+
   /** Reopen a Recent entry (srs-web#661): GitHub as `openRepoLink` does, sign-in first when needed. */
   async function openRecent(entry: RecentRepo): Promise<void> {
     if (recentBusyKey !== null) return;
     recentError = null;
     recentBusyKey = entry.key;
     try {
+      if (entry.source.kind === "device") {
+        await reopenLocal(entry.source.handle, { onOpen: loadDocument, onOpenArchive: openArchive });
+        return;
+      }
       const github = storageProviders.github as GitHubProvider | undefined;
       if (!github?.configured) throw new Error("GitHub is not configured on this site.");
       await github.authenticate();
@@ -1103,6 +1118,7 @@
       recentError = `Could not reopen ${entry.label}: ${e instanceof Error ? e.message : String(e)}`;
     } finally {
       recentBusyKey = null;
+      endLoad(); // a read that failed before reaching loadDocument
     }
   }
 
@@ -1473,8 +1489,8 @@
      ========================================================================= -->
 {:else if appState === "migrate" && pendingMigration}
   <LandingFrame
-    title="Update needed"
-    standfirst="This repository uses an older SRS data model and cannot be opened as-is."
+    title="Update this document?"
+    standfirst="It is in an older format."
     data-testid="migration-prompt"
   >
     {#snippet notices()}
@@ -1482,14 +1498,22 @@
     {/snippet}
     <p class="landing__status">
       {#if pendingMigration.sourceRevision !== undefined}
-        <strong>{pendingMigration.name}</strong> is stored at data-model revision <span data-testid="migration-source-revision">{pendingMigration.sourceRevision}</span>.
-        Migrating it (<code>{pendingMigration.ids.join(", ")}</code>) lets you edit it; nothing is saved until you press Save. Or open it read-only, unchanged.
+        To change <strong>{pendingMigration.name}</strong>, update it first.
       {:else}
-        <strong>{pendingMigration.name}</strong>: migrating updates the working copy (<code>{pendingMigration.ids.join(", ")}</code>). Nothing is saved until you press Save.
+        <strong>{pendingMigration.name}</strong> has to be updated before it can be opened here.
       {/if}
+      Nothing is saved until you press Save. Once you do, older versions of the editor, and other tools that have not been updated, cannot open it.
     </p>
+    {#if pendingMigration.sourceRevision !== undefined}
+      <p class="landing__status">You can also open it read-only. Your file stays as it is, but any copy you save or export is in the new format.</p>
+    {/if}
+    <details class="landing__status">
+      <summary>Technical details</summary>
+      {#if pendingMigration.sourceRevision !== undefined}Data revision <span data-testid="migration-source-revision">{pendingMigration.sourceRevision}</span>.{/if}
+      Updates to apply: <code>{pendingMigration.ids.join(", ")}</code>
+    </details>
     <div class="landing__actions">
-      <Button variant="primary" data-testid="migration-apply" onclick={runPendingMigration}>Migrate and open</Button>
+      <Button variant="primary" data-testid="migration-apply" onclick={runPendingMigration}>Update and open</Button>
       {#if pendingMigration.sourceRevision !== undefined}
         <Button data-testid="migration-read-only" onclick={openPendingReadOnly}>Open read-only</Button>
       {/if}
@@ -1509,7 +1533,7 @@
       {recents}
       providers={storageProviders}
       onOpen={loadDocument}
-      onOpenArchive={loadArchiveDocument}
+      onOpenArchive={openArchive}
       onOpenUrl={openFromUrl}
     />
   {:else}
@@ -1517,7 +1541,7 @@
       data-testid="generic-file-picker"
       providers={storageProviders}
       onOpen={loadDocument}
-      onOpenArchive={loadArchiveDocument}
+      onOpenArchive={openArchive}
       onOpenUrl={openFromUrl}
       onCreate={createRepository}
       {recents}
@@ -1613,6 +1637,7 @@
      ========================================================================= -->
 {:else if !activeEditor}
   <GenericSrsShell
+    {address}
     repo={repo!}
     packageEditors={offeredEditors}
     repoName={repoName}

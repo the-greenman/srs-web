@@ -14,7 +14,11 @@ export class LocalDocumentHandle implements DocumentHandle {
   readonly readOnlyReason =
     "Local files opened from this device are read-only. Use Export to save your changes.";
 
-  constructor(private readonly file: File) {
+  constructor(
+    private readonly file: File,
+    /** The browser's handle on the file, when it was picked with one, so Recent can reopen it. */
+    readonly device?: FileSystemFileHandle
+  ) {
     this.id = `${file.name}:${file.size}:${file.lastModified}`;
     this.name = file.name;
     this.kind = isSrsArchiveName(file.name) ? "bytes" : "text";
@@ -38,20 +42,31 @@ export class LocalDocumentHandle implements DocumentHandle {
 
 /**
  * The one dispatch for a file on this device (or fetched from a link, #471): a `.srs` archive goes to
- * `onOpenArchive` as bytes, anything else is opened as a handle.
+ * `onOpenArchive` as bytes, anything else is opened as a handle. `device` is the browser's handle on
+ * the file, when there is one; it travels with the document so Recent can reopen it (srs-web#663).
  */
 export async function openLocalFile(
   file: File,
-  open: {
-    onOpen: (handle: DocumentHandle) => Promise<void>;
-    onOpenArchive?: (bytes: Uint8Array, name: string) => Promise<void>;
-  }
+  open: LocalOpen,
+  device?: FileSystemFileHandle
 ): Promise<void> {
+  const handle = new LocalDocumentHandle(file, device);
   if (isSrsArchiveName(file.name) && open.onOpenArchive) {
-    await open.onOpenArchive(new Uint8Array(await file.arrayBuffer()), file.name);
+    await open.onOpenArchive(await handle.readBytes(), file.name, handle);
   } else {
-    await open.onOpen(new LocalDocumentHandle(file));
+    await open.onOpen(handle);
   }
+}
+
+export type OpenArchive = (
+  bytes: Uint8Array,
+  name: string,
+  handle?: DocumentHandle
+) => Promise<void>;
+
+export interface LocalOpen {
+  onOpen: (handle: DocumentHandle) => Promise<void>;
+  onOpenArchive?: OpenArchive;
 }
 
 export function downloadDocument(content: string, filename: string): void {
@@ -83,6 +98,9 @@ export function downloadArchive(bytes: Uint8Array, filename: string): void {
 
 declare global {
   /** Not in lib.dom yet, though every engine that ships the API implements it. */
+  interface FileSystemHandle {
+    requestPermission?(options: { mode: "read" | "readwrite" }): Promise<PermissionState>;
+  }
   interface FileSystemDirectoryHandle {
     entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
   }
@@ -90,6 +108,9 @@ declare global {
     showDirectoryPicker?(options?: {
       mode?: "read" | "readwrite";
     }): Promise<FileSystemDirectoryHandle>;
+    showOpenFilePicker?(options?: {
+      types?: { description?: string; accept: Record<string, string[]> }[];
+    }): Promise<FileSystemFileHandle[]>;
   }
 }
 
@@ -173,7 +194,8 @@ export class LocalTreeHandle implements DocumentHandle, RepoTreeAware {
     readonly name: string,
     /** The tree as last read or written — the base `commitTree()` diffs against. */
     private base: Record<string, Uint8Array>,
-    private readonly dir?: FileSystemDirectoryHandle
+    /** The browser's handle on the folder: what a save writes to and what Recent reopens. */
+    readonly dir?: FileSystemDirectoryHandle
   ) {
     this.capabilities = { read: true, write: dir !== undefined };
     this.readOnlyReason =
@@ -262,9 +284,68 @@ export async function pickLocalDirectory(): Promise<LocalTreeHandle | null> {
     if (e instanceof DOMException && e.name === "AbortError") return null;
     throw e;
   }
+  return treeFromDirectory(dir);
+}
+
+async function treeFromDirectory(dir: FileSystemDirectoryHandle): Promise<LocalTreeHandle> {
   const files = await readDirectory(dir);
   assertRepoTree(files);
   return new LocalTreeHandle(`local-dir:${dir.name}`, dir.name, files, dir);
+}
+
+/** Can this browser pick a file with a handle that reopens it later? (Chromium.) */
+export function canPickLocalFile(): boolean {
+  return typeof window !== "undefined" && typeof window.showOpenFilePicker === "function";
+}
+
+/** Prompt for one SRS file, keeping its handle. Resolves `null` when the user dismisses the picker. */
+export async function pickLocalFile(): Promise<FileSystemFileHandle | null> {
+  try {
+    const picked = await window.showOpenFilePicker?.({
+      types: [
+        {
+          description: "SRS files",
+          accept: { "application/json": [".srsj", ".json"], "application/octet-stream": [".srs"] },
+        },
+      ],
+    });
+    return picked?.[0] ?? null;
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === "AbortError") return null;
+    throw e;
+  }
+}
+
+/**
+ * Reopen a folder or file kept from an earlier pick (srs-web#662, #663). Call it straight from the
+ * click: the permission prompt needs the user gesture.
+ */
+export async function reopenLocal(
+  device: FileSystemDirectoryHandle | FileSystemFileHandle,
+  open: LocalOpen
+): Promise<void> {
+  const mode = device.kind === "directory" ? "readwrite" : "read";
+  const permission = (await device.requestPermission?.({ mode })) ?? "granted";
+  if (permission !== "granted") {
+    throw new StorageError(
+      "unsupported",
+      `The browser was not allowed to open "${device.name}". Click it again to be asked once more.`
+    );
+  }
+  let found: LocalTreeHandle | File;
+  try {
+    found = device.kind === "directory" ? await treeFromDirectory(device) : await device.getFile();
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === "NotFoundError") {
+      throw new StorageError(
+        "unsupported",
+        `"${device.name}" was moved or deleted. You can remove it from this list.`
+      );
+    }
+    throw e;
+  }
+  if (found instanceof LocalTreeHandle) await open.onOpen(found);
+  else await openLocalFile(found, open, device as FileSystemFileHandle);
 }
 
 /**

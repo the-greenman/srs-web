@@ -171,6 +171,8 @@
 
   let formSaving = $state(false);
   let formError = $state<string | null>(null);
+  /** Why the last section removal was refused (srs-web#885). */
+  let removeError = $state<string | null>(null);
 
   /** Whether the section-type picker popover is open. */
   let sectionPickerOpen = $state(false);
@@ -242,6 +244,7 @@
   function refreshSections() {
     selectedContainerId = null;
     orderedSections = [];
+    removeError = null;
     if (!selectedGuideId) return;
     const containers = listContainers(repo, { anchorInstanceId: selectedGuideId });
     if (containers.length === 0) return;
@@ -456,9 +459,13 @@
   /** Remove a section: unlink it from the chain + container membership, then delete it (srs-web#322). */
   function removeSection(section: SrsRecord) {
     if (!selectedContainerId) return;
-    removeComponent(repo, { instanceId: section.instanceId, containerId: selectedContainerId }, () => {
-      reload();
-    });
+    try {
+      removeComponent(repo, { instanceId: section.instanceId, containerId: selectedContainerId }, () => {
+        reload();
+      });
+    } catch (e: unknown) {
+      removeError = e instanceof Error ? e.message : String(e);
+    }
   }
 
   async function handleSave(input: CreateRecordInput | UpdateRecordInput) {
@@ -725,6 +732,10 @@
                     {/if}
                   </div>
                 </div>
+
+                {#if removeError}
+                  <Notice kind="error" testid="guides-remove-error">{removeError}</Notice>
+                {/if}
 
                 <ul class="guides-section-list" data-testid="guides-section-list">
                   {#each orderedSections as section, index (section.instanceId)}

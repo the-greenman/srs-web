@@ -27,6 +27,7 @@ import {
   transfer,
 } from "$lib/document.js";
 import { respond } from "$lib/link-proposals.js";
+import { farIsForeign, foreignLabel, localRelations } from "$lib/relation-ends.js";
 /**
  * Essay document operations: a thin composition of srs-client calls (no SRS semantics here —
  * validation, ordering and depth rules are the engine's). The shell calls these and reloads.
@@ -59,7 +60,6 @@ import {
   listDocumentViews,
   listRecords,
   listRelationTypes,
-  listRelations,
   listTypes,
   removeContainerMember,
   renderDocumentView,
@@ -314,6 +314,14 @@ const toAttachment =
   };
 
 const toRelated = (r: ContextRelation): Related | null => {
+  if (farIsForeign(r))
+    return {
+      id: r.relationId,
+      relationType: r.relationType,
+      direction: r.direction,
+      label: foreignLabel(r.direction === "out" ? r.targetInstanceId : r.sourceInstanceId),
+      actor: r.createdBy,
+    };
   const n = r.neighbour;
   if (n?.kind !== "record" || !isParagraphType(n.typeId)) return null;
   const outgoing = r.direction === "out";
@@ -610,7 +618,7 @@ export function loadEssay(
   }
   const quotedFrom = new Map<string, string>();
   if (referencesContainerId)
-    for (const rel of listRelations(repo, { relationType: "derived-from" }))
+    for (const rel of localRelations(repo, { relationType: "derived-from" }))
       quotedFrom.set(rel.sourceInstanceId, rel.targetInstanceId);
   const references: Reference[] = referencesContainerId
     ? listRecords(repo, { containerId: referencesContainerId }).map((r) => {
@@ -820,7 +828,7 @@ function loadNotes(repo: SrsRepository, containerId: string): EssayNote[] {
   const out: EssayNote[] = [];
   // One relation read for all notes, not one per note (~9 ms each on muSrs, srs-web#805).
   const derivedFrom = new Map<string, string[]>();
-  for (const r of listRelations(repo, { relationType: "derived-from" }))
+  for (const r of localRelations(repo, { relationType: "derived-from" }))
     derivedFrom.set(r.targetInstanceId, [
       ...(derivedFrom.get(r.targetInstanceId) ?? []),
       r.sourceInstanceId,
@@ -1219,7 +1227,7 @@ export function deleteForever(repo: SrsRepository, m: EssayModel, id: string): v
 /** Every comment on `target` by either pair, and every response on those, depth first (srs-web#644). */
 function commentsOn(repo: SrsRepository, target: string, seen = new Set<string>()): string[] {
   return [COMMENTS_ON, SO_COMMENTS_ON]
-    .flatMap((relationType) => listRelations(repo, { relationType, target }))
+    .flatMap((relationType) => localRelations(repo, { relationType, target }))
     .map((r) => r.sourceInstanceId)
     .filter((id) => !seen.has(id) && !!seen.add(id))
     .flatMap((id) => [id, ...commentsOn(repo, id, seen)]);

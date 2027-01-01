@@ -2,14 +2,15 @@
   RecordProse — the one component for reading a record as prose (ADR-024). The title is the heading;
   the main body (the first long markdown field, else the first long field) has no label; other long
   fields sit under small muted labels; short values are one line of chips (a URL as a link); inline
-  composites are tables. Lifecycle and createdBy belong to the host's header (Lenses: Focus). Empty fields, aiGuidance, descriptions
+  composites are tables; any other nested value is shown whole (StoredValue, srs-web#880). Lifecycle and createdBy belong to the host's header (Lenses: Focus). Empty fields, aiGuidance, descriptions
   and required markers are never shown, and the field equal to the display label is not repeated.
   Props only, no shell context, so it renders in any shell. Labels come from src/lib/labels.ts
   (fieldLabel, already applied by definitionToFields). The split itself is proseView ($lib/prose.ts), shared with the Read view's first lines. Wraps .record-prose (lens.css).
-  Parts: title, meta, body, more, label, composite.
+  Parts: title, meta, body, more, label, nested, composite.
 -->
 <script lang="ts">
   import MarkdownView from "$lib/components/MarkdownView.svelte";
+  import StoredValue from "$lib/components/StoredValue.svelte";
   import TagChip from "$lib/components/TagChip.svelte";
   import type { CompositeFormDef } from "$lib/editor/blueprint-fields.js";
   import type { FieldFormDef } from "$lib/governance/types.js";
@@ -54,6 +55,12 @@
     <section class="record-prose__more" data-part="more">
       <h4 class="record-prose__label" data-part="label">{s.label}</h4>
       <MarkdownView value={s.value} />
+    </section>
+  {/each}
+  {#each view.nested as n, i (i)}
+    <section class="record-prose__more" data-part="nested">
+      <h4 class="record-prose__label" data-part="label">{n.label}</h4>
+      <StoredValue value={n.value} />
     </section>
   {/each}
   {#each view.tables as c (c.name)}

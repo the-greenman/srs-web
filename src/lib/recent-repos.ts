@@ -3,15 +3,25 @@
  *
  * A per-viewer convenience kept in IndexedDB, like the recovery copy (`browser-cache.ts`); it carries
  * no semantics (ADR-001). The list functions are pure; `loadRecent`/`saveRecent` never throw, so with
- * storage unavailable the page simply shows no list. `RecentSource` is a union so the local-folder and
- * local-file entries (srs-web#662, #663) add variants without migrating stored entries.
+ * storage unavailable the page simply shows no list.
  */
 import type { WorkingCopySource } from "./browser-cache.js";
 import { GitHubRepoTreeHandle } from "./storage/github.js";
+import { LocalDocumentHandle, LocalTreeHandle } from "./storage/local.js";
 import type { DocumentHandle } from "./storage/types.js";
 
-/** `where` is `owner/repo:branch:dir`, the form `GitHubProvider.openTree` takes as an entry path. */
-export type RecentSource = { kind: "github"; where: string };
+export type RecentSource =
+  /** `where` is `owner/repo:branch:dir`, the form `GitHubProvider.openTree` takes as an entry path. */
+  | { kind: "github"; where: string }
+  /**
+   * A folder or file on this device (srs-web#662, #663). It has no address, only a name that others
+   * may share, so `where` is an id made when it is first remembered.
+   */
+  | {
+      kind: "device";
+      where: string;
+      handle: FileSystemDirectoryHandle | FileSystemFileHandle;
+    };
 
 export interface RecentRepo {
   key: string;
@@ -30,14 +40,36 @@ const KEY = "repos";
 
 const keyOf = (s: RecentSource) => `${s.kind}:${s.where}`;
 
-/** The source and label to remember for an opened handle, or null when it cannot be reopened. */
-export function describeHandle(
-  handle: DocumentHandle
-): { source: RecentSource; label: string } | null {
+/**
+ * The source and label to remember for an opened handle, or null when it cannot be reopened. Something
+ * on this device is labelled with its repository's `title`: folders and files share names.
+ */
+export async function describeHandle(
+  handle: DocumentHandle,
+  title: string,
+  list: RecentRepo[]
+): Promise<{ source: RecentSource; label: string } | null> {
   if (handle instanceof GitHubRepoTreeHandle) {
     return { source: { kind: "github", where: handle.where }, label: handle.repoLabel };
   }
-  return null;
+  const device =
+    handle instanceof LocalTreeHandle
+      ? handle.dir
+      : handle instanceof LocalDocumentHandle
+        ? handle.device
+        : undefined;
+  return device ? { source: await deviceSource(device, list), label: title } : null;
+}
+
+/** The one rule for sameness on this device: ask the browser whether it is the same entry, never compare names. */
+async function deviceSource(
+  handle: FileSystemDirectoryHandle | FileSystemFileHandle,
+  list: RecentRepo[]
+): Promise<RecentSource> {
+  for (const { source } of list) {
+    if (source.kind === "device" && (await handle.isSameEntry(source.handle))) return source;
+  }
+  return { kind: "device", where: crypto.randomUUID(), handle };
 }
 
 /** What a recovery copy keeps to save back to `handle` after a reload, when it can (srs-web#732). */
@@ -112,8 +144,11 @@ const isRecent = (r: unknown): r is RecentRepo =>
   typeof (r as RecentRepo).label === "string" &&
   typeof (r as RecentRepo).starred === "boolean" &&
   typeof (r as RecentRepo).lastOpened === "string" &&
-  (r as RecentRepo).source?.kind === "github" &&
-  typeof (r as RecentRepo).source?.where === "string";
+  typeof (r as RecentRepo).source?.where === "string" &&
+  isSource((r as RecentRepo).source);
+
+const isSource = (s: RecentSource): boolean =>
+  s.kind === "github" || (s.kind === "device" && typeof s.handle?.isSameEntry === "function");
 
 export async function loadRecent(): Promise<RecentRepo[]> {
   try {

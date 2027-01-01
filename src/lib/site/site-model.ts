@@ -5,6 +5,7 @@
  * `published`, `draft` (with published: served, not indexed), `closing-mark`, `layout:<name>`.
  * Generic: no site is named here.
  */
+import { localRelations } from "$lib/relation-ends.js";
 import {
   type Container,
   type SrsRecord,
@@ -14,7 +15,6 @@ import {
   getRecord,
   getRecordOrNull,
   listContainers,
-  listRelations,
   updateContainer,
 } from "$lib/srs-client.js";
 import type { Site } from "./site-views.js";
@@ -68,7 +68,7 @@ export function listPages(repo: SrsRepository, site: Site): PageRef[] {
 
 /** Targets of `id`'s outgoing relations of one type. */
 export const outgoing = (repo: SrsRepository, id: string, relationType: string): string[] =>
-  listRelations(repo, { source: id, relationType }).map((r) => r.targetInstanceId);
+  localRelations(repo, { source: id, relationType }).map((r) => r.targetInstanceId);
 
 /**
  * What a page's outline entry is on the canvas (srs-web#862). A record is edited; anything else (a

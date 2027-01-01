@@ -1,0 +1,22 @@
+{
+  "instanceId": "aff02b20-6340-4450-bc9c-850381e189da",
+  "typeId": "b6981a3a-d0e4-429b-9f1b-ae5090326570",
+  "typeVersion": 1,
+  "typeNamespace": "com.semanticops.help",
+  "typeName": "ui-feature",
+  "fieldValues": {
+    "feature_id": "read.groups",
+    "placement": "ui",
+    "title": "Groups",
+    "summary": "A long list is grouped, by kind or by a field the items share. Open a group to see its items, or close it to skim.",
+    "ai_guidance": "Highlight a group's header; say the number beside it counts its items."
+  },
+  "createdAt": "2026-12-30T00:15:34.172768033+00:00",
+  "updatedAt": "2026-12-30T00:15:34.172780396+00:00",
+  "createdBy": {
+    "kind": "ai",
+    "id": "agent:unattended-worker",
+    "name": "Unattended lane worker"
+  },
+  "$schema": "https://srs.semanticops.com/schema/2.0/record.json"
+}

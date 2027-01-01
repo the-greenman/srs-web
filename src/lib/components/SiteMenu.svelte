@@ -22,6 +22,8 @@
     /** Set when the item goes to a page: its address follows the page. */
     pageKey?: string;
     href?: string;
+    /** Set when the item goes to a record in another repository: shown as text, with no address to edit. */
+    elsewhere?: string;
   }
   export type SiteMenuShift = "up" | "down" | "indent" | "outdent";
 
@@ -54,7 +56,9 @@
     {#each items as item, i (item.id)}
       <li class="site-menu__item" class:site-menu__item--entry={item.depth > 0} data-testid="site-menu-item" data-depth={item.depth}>
         <Input aria-label="Menu label" value={item.label} onchange={(e) => onrename(item.id, e.currentTarget.value)} />
-        {#if item.pageKey}
+        {#if item.elsewhere}
+          <span class="site-menu__href">{item.elsewhere}</span>
+        {:else if item.pageKey}
           <span class="site-menu__href" title="Follows the page's key">{item.href}</span>
         {:else}
           <Input aria-label={`Address of ${item.label}`} placeholder="none: a dropdown heading" value={item.href ?? ""} onchange={(e) => onhref(item.id, e.currentTarget.value)} />

@@ -90,6 +90,7 @@
     fieldValueById,
     graphEdges,
     linkCount,
+    oneHop,
     loadBlocks,
     loadCollection,
     loadContainerBlocks,
@@ -103,6 +104,8 @@
   } from "./lens-data.js";
   import { GRAPH_LINKS, collectionOptions, groupItems, skipHubs, splittingBy } from "./lens-distinctions.js";
   import { type Layout, type Lens, defaultBy, deriveLenses } from "./lens.js";
+  import HelpDialog from "$lib/components/HelpDialog.svelte";
+  import { safeHelpFor } from "$lib/help/help.js";
   import { lensActions } from "./toolbar-actions.js";
   import {
     type SetState,
@@ -530,12 +533,9 @@
   function addAll(): void {
     const from = working.length > 0 ? working : selectedId ? [selectedId] : [];
     const have = new Set([...working, ...from]);
-    const found = new Map<string, { id: string; label: string }>();
     try {
-      for (const id of from)
-        for (const e of id === selectedId ? edges : loadEdges(repo, id))
-          if (!have.has(e.id) && !found.has(e.id)) found.set(e.id, { id: e.id, label: e.label });
-      const { add: adding, skipped: hubs } = skipHubs([...found.values()], (id) => linkCount(repo, id));
+      const found = oneHop(from, have, (id) => (id === selectedId ? edges : loadEdges(repo, id)));
+      const { add: adding, skipped: hubs } = skipHubs(found, (id) => linkCount(repo, id));
       addToSet([...from, ...adding.map((m) => m.id)]);
       skipped = hubs;
     } catch (e) {
@@ -650,6 +650,7 @@
             direction: e.direction,
             relationType: e.relationType,
             edgeLabel: e.edgeLabel,
+            foreign: e.foreign,
             tone: e.leaves ? ("leaving" as const) : ("inside" as const),
           }))
         )
@@ -678,6 +679,9 @@
     { value: "board", label: "Board" },
     { value: "graph", label: "Graph" },
   ];
+  // The view's help (decision 9441693e, srs-web#672): from Go > Editor help…, never unprompted.
+  const help = safeHelpFor("lenses", "Lenses");
+  let helpOpen = $state(false);
   const barActions = $derived(
     lensActions(
       {
@@ -690,6 +694,7 @@
         onopenpackages: readOnly ? undefined : onOpenPackages,
         onopenmerge: readOnly ? undefined : onOpenMerge,
         onopenexplorer: openExplorer,
+        oneditorhelp: help.length ? () => { helpOpen = true; } : undefined,
         editors: usableEditors(offeredEditors),
         onopeneditor: onOpenEditor ? (id) => onOpenEditor(id) : undefined,
       },
@@ -883,3 +888,6 @@
     inspectorLabel="Context"
   />
 </div>
+{#if helpOpen}
+  <HelpDialog items={help} title="Lenses help" onclose={() => (helpOpen = false)} />
+{/if}

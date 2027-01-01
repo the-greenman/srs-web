@@ -19,6 +19,9 @@ export interface DuplicateRelation {
   relationType: string;
   sourceId: string;
   targetId: string;
+  /** The repository of an end that is not in this one (RFC-062); that end is copied as it is. */
+  sourceRepositoryId?: string;
+  targetRepositoryId?: string;
   meta?: Record<string, unknown>;
 }
 
@@ -66,9 +69,13 @@ export function duplicateRecord(
   const copiedRelations: SrsRelation[] = [];
   for (const edge of options.relations ?? []) {
     const sourceInstanceId =
-      edge.sourceId === source.instanceId ? result.record.instanceId : edge.sourceId;
+      edge.sourceId === source.instanceId && !edge.sourceRepositoryId
+        ? result.record.instanceId
+        : edge.sourceId;
     const targetInstanceId =
-      edge.targetId === source.instanceId ? result.record.instanceId : edge.targetId;
+      edge.targetId === source.instanceId && !edge.targetRepositoryId
+        ? result.record.instanceId
+        : edge.targetId;
     // Ignore malformed, non-incident edges rather than silently copying unrelated graph state.
     if (sourceInstanceId === edge.sourceId && targetInstanceId === edge.targetId) continue;
     copiedRelations.push(
@@ -76,6 +83,8 @@ export function duplicateRecord(
         relationType: edge.relationType,
         sourceInstanceId,
         targetInstanceId,
+        sourceRepositoryId: edge.sourceRepositoryId,
+        targetRepositoryId: edge.targetRepositoryId,
         ...(edge.meta !== undefined ? { meta: clone(edge.meta) } : {}),
       })
     );

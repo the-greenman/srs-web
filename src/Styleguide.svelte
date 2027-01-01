@@ -13,7 +13,7 @@
     ActionBar, ActionMenu, HelpDialog, UiSpot, ActorChip, ActorMark, ActorStack, AgentFeed, AttachmentGlyph, AttachmentPreview, BinTray, Block, BlockStack, Button, Checkbox, Modal,
     CommentBadge, Count, CommentThread, LinkProposals, DraftTray, EyeToggle, Field, HoverCard, IconButton, InlineText, Input,
     LayersPanel, LinkedRecord, RemedyCard, MarkdownHelp, MarkdownText, MethodBoard, AgentPanel, McpConnection, ChangesPanel, UnsavedStatus, Panel, ProblemCard, AnnotationMargin, PinnedPane, ReferencesTray, NotesTray, TrayEntry, Select, Tag,
-    TagChip, Textarea, Notice, LoadProgress, SectionHeader, SourceRow, AttachDrop, RepoSize, Diagnostics, Toast, ToastHost, SrsMark, Wordmark,
+    TagChip, StoredValue, Textarea, Notice, LoadProgress, SectionHeader, SourceRow, AttachDrop, RepoSize, Diagnostics, Toast, ToastHost, SrsMark, Wordmark,
   } from "$lib/components";
   import UpgradePlan from "$lib/components/UpgradePlan.svelte";
   import MemberFields from "$lib/components/MemberFields.svelte";
@@ -183,6 +183,7 @@
   <Panel title="Draft"><DraftTray items={[...fx.draftItems, ...fx.longDraftItems]} ondrop={noop} onputback={noop} /></Panel>
   <Panel title="Bin"><BinTray items={[...fx.binItems, ...fx.longBinItems]} onrestore={noop} onforget={noop} /></Panel>
   <Panel title="References" aside={fx.referenceItems.length}><ReferencesTray items={fx.referenceItems} paragraphs={fx.referenceParagraphs} usedBytes={2.3 * fx.MB} read={(id) => ({ text: fx.referenceItems.find((r) => r.id === id)?.preview ?? "" })} onpin={noop} onanswer={noop} onfocus={noop} onremove={noop} onfiles={noop} onurls={noop} oncontext={noop} onlink={noop} onsearch={(q) => (q.trim().length < 2 ? [] : [{ id: "c1", label: "Small groups decide better", type: "claim" }])} onadd={noop} /></Panel>
+  <Panel title="References in groups" aside={fx.manyReferences.length}><ReferencesTray items={fx.manyReferences} paragraphs={[...fx.referenceParagraphs, { id: "d1", label: "What the practice cost", draft: true }]} read={() => ({ text: "" })} onpin={noop} onanswer={noop} onfocus={noop} onremove={noop} onlink={noop} /></Panel>
   <Panel title="Reading entry"><TrayEntry kind="source · transcript" title="A long title wraps onto as many lines as it needs and is never cut" preview={fx.referenceItems[0].preview} read={() => ({ text: fx.referenceItems[0].preview ?? "" })} /></Panel>
   <Panel title="Notes" aside={fx.noteItems.length}><NotesTray items={fx.noteItems} onpin={noop} onopenrecord={noop} /></Panel>
   {#snippet pinnedPane()}<PinnedPane items={[...fx.pinned, ...fx.urlPinned, ...fx.longPinned]} onunpin={noop} onremove={noop} />{/snippet}
@@ -886,9 +887,9 @@
     </div>
     <h3>Landing frame (boot, error and migrate screens)</h3>
     <div class="sg__landing" data-testid="sg-landing-frame">
-      <LandingFrame title="Update needed" standfirst="This repository uses an older SRS data model and cannot be opened as-is.">
-        <p class="landing__status">Migrating updates the working copy. Nothing is saved until you press Save.</p>
-        <div class="landing__actions"><Button variant="primary" onclick={noop}>Migrate and open</Button><Button onclick={noop}>Cancel</Button></div>
+      <LandingFrame title="Update this document?" standfirst="It is in an older format.">
+        <p class="landing__status">To change it, update it first. Nothing is saved until you press Save.</p>
+        <div class="landing__actions"><Button variant="primary" onclick={noop}>Update and open</Button><Button onclick={noop}>Cancel</Button></div>
       </LandingFrame>
     </div>
     <h3>Landing</h3>
@@ -982,6 +983,9 @@
 
   <section id="forms">
     <h2>Form controls</h2>
+    <Frame width="100%" caption="StoredValue: a value a form or reader has no better way to show, read-only (#880)" testid="sg-stored-value">
+      <StoredValue value={{ cloth: "cotton", weight: 0.4, washed: true, sizes: ["S", "M"], edge: [{ at: "hem", x: 0.12, y: 0.8 }, { at: "waist", x: 0.1 }] }} />
+    </Frame>
     <div class="sg__grid">
       <Field label="Input" id="sg-input" typeHint="string" help="Helper text"><Input id="sg-input" bind:value={input} /></Field>
       <Field label="Select" id="sg-select" typeHint="select"><Select id="sg-select" bind:value={choice} options={["one", "two"]} /></Field>

@@ -3,7 +3,8 @@
  * computes the diff (`SrsRepository.changes`, srs-rust#1522); this only parses its JSON and
  * groups it as Added / Changed / Removed. No diff is computed here.
  */
-import type { SrsRepository } from "./srs-client.js";
+import { foreignLabel } from "./relation-ends.js";
+import { type SrsRepository, repositoryId } from "./srs-client.js";
 
 export type ChangeKind = "created" | "updated" | "deleted";
 export type ChangeGroupKey = "added" | "changed" | "removed";
@@ -56,6 +57,8 @@ interface RawResult {
     relationType: string;
     sourceInstanceId: string;
     targetInstanceId: string;
+    sourceRepositoryId?: string;
+    targetRepositoryId?: string;
   }[];
   containers?: { containerId: string; change: ChangeKind; title: string }[];
 }
@@ -67,7 +70,8 @@ export function groupChanges(
   raw: RawResult,
   titleOf: (id: string) => string | undefined = () => undefined
 ): DocumentChanges {
-  const label = (id: string): string => titleOf(id) ?? short(id);
+  const label = (id: string, repositoryId?: string): string =>
+    repositoryId ? foreignLabel(id) : (titleOf(id) ?? short(id));
   const items = new Map<ChangeKind, ChangeItem[]>(GROUPS.map((g) => [g.kind, []]));
   for (const i of raw.instances ?? []) {
     items.get(i.change)?.push({
@@ -80,7 +84,7 @@ export function groupChanges(
   for (const r of raw.relations ?? []) {
     items.get(r.change)?.push({
       kind: "relation",
-      title: `${label(r.sourceInstanceId)} ${r.relationType} ${label(r.targetInstanceId)}`,
+      title: `${label(r.sourceInstanceId, r.sourceRepositoryId)} ${r.relationType} ${label(r.targetInstanceId, r.targetRepositoryId)}`,
     });
   }
   for (const c of raw.containers ?? []) {
@@ -104,7 +108,17 @@ export function readChanges(
   titleOf?: (id: string) => string | undefined
 ): DocumentChanges {
   if (typeof repo.changes !== "function") return { total: 0, unsaved: false, groups: [] };
-  return groupChanges(JSON.parse(repo.changes("saved")) as RawResult, titleOf);
+  const raw = JSON.parse(repo.changes("saved")) as RawResult;
+  // `changes` answers a repository id as it is stored, and a link written by hand may name this one.
+  const named = raw.relations?.filter((r) => r.sourceRepositoryId || r.targetRepositoryId) ?? [];
+  if (named.length) {
+    const here = repositoryId(repo).toLowerCase();
+    for (const r of named) {
+      if (r.sourceRepositoryId?.toLowerCase() === here) r.sourceRepositoryId = undefined;
+      if (r.targetRepositoryId?.toLowerCase() === here) r.targetRepositoryId = undefined;
+    }
+  }
+  return groupChanges(raw, titleOf);
 }
 
 /** Make the repository as it is now the save point. Safe on an engine without the call. */

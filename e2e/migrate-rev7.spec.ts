@@ -23,8 +23,11 @@ test.describe("a rev-7 file", () => {
     await expect(prompt).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId("migration-source-revision")).toHaveText("7");
     await expect(prompt).toContainText(
-      "rfc043-container-entries, rfc046-actor-provenance, rfc052-root-container, rfc051-container-entries, rfc006-lifecycle-state-identity"
+      "rfc043-container-entries, rfc046-actor-provenance, rfc052-root-container, rfc051-container-entries, rfc006-lifecycle-state-identity, rfc062-cross-repository-relations"
     );
+    // The ids are for support: folded away, not part of the question.
+    await expect(prompt.getByText("rfc062-cross-repository-relations")).toBeHidden();
+    await expect(prompt.getByText("cannot open it")).toBeVisible();
   });
 
   test("declining opens the rev-7 document read-only: rendered, no editors, no Save", async ({
@@ -34,7 +37,7 @@ test.describe("a rev-7 file", () => {
     // Rendered, not empty: the generic shell's structure navigation lists the sections.
     await expect(page.getByRole("heading", { name: "Structure" })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText("Articles").first()).toBeVisible();
-    await expect(page.getByTestId("read-only-note")).toContainText("Not migrated");
+    await expect(page.getByTestId("read-only-note")).toContainText("Not updated");
     await expect(page.getByTestId("document-dirty-status")).toHaveCount(0);
     await expect(page.getByTestId("save-document")).toHaveCount(0);
     // No editing surface is offered on a declined document.
@@ -68,9 +71,9 @@ test("declining a restored rev-7 session leaves it read-only, clean and unchange
   };
   await restore();
   await page.getByTestId("migration-read-only").click();
-  await expect(page.getByTestId("read-only-note")).toContainText("Not migrated");
+  await expect(page.getByTestId("read-only-note")).toContainText("Not updated");
   await expect(page.getByTestId("document-dirty-status")).toHaveCount(0);
-  // Not written back at revision 12, so restoring again asks again.
+  // Not written back at revision 13, so restoring again asks again.
   expect(await page.evaluate(() => localStorage.getItem("srs-web:working-copy"))).toBe(entry);
   await restore();
 });

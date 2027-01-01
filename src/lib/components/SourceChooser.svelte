@@ -16,7 +16,10 @@
     isSrsDocumentName,
     openLocalFile,
     canPickLocalDirectory,
+    canPickLocalFile,
     pickLocalDirectory,
+    pickLocalFile,
+    type OpenArchive,
     treeFromDirectoryInput,
     type ScanMode,
     type ScanOutcome,
@@ -35,7 +38,7 @@
   interface Props {
     providers: StorageProviders;
     onOpen: (handle: DocumentHandle) => Promise<void>;
-    onOpenArchive?: (bytes: Uint8Array, name: string) => Promise<void>;
+    onOpenArchive?: OpenArchive;
     /** Read-only open of an archive link (the same path as `?open=`); throws the user-facing reason. */
     onOpenUrl?: (url: string) => Promise<void>;
   }
@@ -172,6 +175,16 @@
     input.value = "";
   }
 
+  /** Chromium: the same control opens the picker that keeps a handle, so Recent can reopen the file (srs-web#663). */
+  function handleLocalFileClick(event: MouseEvent): void {
+    if (!canPickLocalFile()) return;
+    event.preventDefault();
+    void run("local", async () => {
+      const device = await pickLocalFile();
+      if (device) await openLocalFile(await device.getFile(), { onOpen, onOpenArchive }, device);
+    });
+  }
+
   /** Chromium: File System Access directory picker — opens read + write (srs-web#248). */
   function handleLocalFolder(): void {
     void run("local", async () => {
@@ -281,13 +294,19 @@
 </script>
 
 <div class="source-chooser" data-testid="source-chooser">
-  <label class="btn btn--primary source-chooser__primary">
+  <label
+    class="btn btn--primary source-chooser__primary"
+    title={canPickLocalFile()
+      ? undefined
+      : "This browser cannot reopen a file later, so it will not be listed under Favourites and recent. Use Chrome or Edge for that."}
+  >
     <span>{busy === "local" ? "Opening…" : "Open a file…"}</span>
     <span data-part="hint">.srs · .srsj</span>
     <input
       id="srsj-file"
       type="file"
       accept=".srsj,.json,.srs"
+      onclick={handleLocalFileClick}
       onchange={handleLocalFile}
       disabled={busy !== null}
     />

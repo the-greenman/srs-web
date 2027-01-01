@@ -9,6 +9,7 @@ import { definitionToComposites, definitionToFields } from "$lib/editor/blueprin
 import type { CompositeFormDef } from "$lib/editor/blueprint-fields.js";
 import type { FieldFormDef } from "$lib/governance/types.js";
 import { humanise } from "$lib/labels.js";
+import { neighbourEnd } from "$lib/relation-ends.js";
 import {
   type Actor,
   type DiscoveryHit,
@@ -75,6 +76,8 @@ export interface ContextItem {
   typeName?: string;
   direction: "in" | "out";
   relationType: string;
+  /** The other end is in another repository: shown as text, never opened, added or counted. */
+  foreign?: true;
 }
 
 export interface ContextGroupData {
@@ -442,15 +445,34 @@ export function loadDocument(
   return { kind: "read", block: loadRead(repo, id) };
 }
 
-/** Every edge of the record: one neighbours(repo, id) call with no limit. */
+/**
+ * Every edge of the record: one neighbours(repo, id) call with no limit. A record in another repository
+ * may have the id of one here, so its edge carries an id no local record has, and `foreign`.
+ */
 export function loadEdges(repo: SrsRepository, id: string): ContextItem[] {
   return neighbours(repo, id).neighbours.map((n) => ({
-    id: n.neighbour.instanceId,
-    label: n.neighbour.label,
+    ...neighbourEnd(n.neighbour),
     typeName: typeLabel(n.neighbour.typeName),
     direction: n.direction,
     relationType: n.relationType,
   }));
+}
+
+/**
+ * The records one hop from `from` that are not already in `have`, once each. A record in another
+ * repository cannot be read, counted or put in a set here, so it is left out.
+ */
+export function oneHop(
+  from: string[],
+  have: ReadonlySet<string>,
+  edgesOf: (id: string) => ContextItem[]
+): { id: string; label: string }[] {
+  const found = new Map<string, { id: string; label: string }>();
+  for (const id of from)
+    for (const e of edgesOf(id))
+      if (!e.foreign && !have.has(e.id) && !found.has(e.id))
+        found.set(e.id, { id: e.id, label: e.label });
+  return [...found.values()];
 }
 
 const sameDef = (e: ContextItem, d: ContextGroupDef) =>

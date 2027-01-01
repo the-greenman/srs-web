@@ -421,6 +421,25 @@ export const referenceItems = [
     paragraphs: [{ id: "p1", label: "Opening" }],
   },
 ];
+/** #626: a pool long enough to open in groups. */
+export const manyReferences = [
+  ...referenceItems.filter((r) => !r.context),
+  ...["Vestry minutes, 1662", "The covenant at Norwich", "Records kept in hiding"].map(
+    (label, i) => ({
+      id: `d-${i}`,
+      label,
+      type: "source",
+      paragraphs: [{ id: "d1", label: "What the practice cost" }],
+      foundBy: "Research loop",
+    })
+  ),
+  ...["A pamphlet", "A reading list", "An interview", "A map"].map((label, i) => ({
+    id: `u-${i}`,
+    label,
+    type: "source",
+    paragraphs: [],
+  })),
+];
 /** Paragraphs the tray can link a reference to (#519). */
 export const referenceParagraphs = [
   { id: "p1", label: "Opening" },
@@ -1617,6 +1636,28 @@ export const recentRepos: RecentRepo[] = [
     label: "the-greenman/srs-programme",
     starred: false,
     lastOpened: "2026-11-04T09:00:00.000Z",
+  },
+  {
+    key: "device:1",
+    source: {
+      kind: "device",
+      where: "1",
+      handle: { kind: "directory", name: "context" } as FileSystemDirectoryHandle,
+    },
+    label: "SRS project context",
+    starred: false,
+    lastOpened: "2026-11-03T09:00:00.000Z",
+  },
+  {
+    key: "device:2",
+    source: {
+      kind: "device",
+      where: "2",
+      handle: { kind: "file", name: "essay.srsj" } as FileSystemFileHandle,
+    },
+    label: "On keeping a record",
+    starred: false,
+    lastOpened: "2026-11-02T09:00:00.000Z",
   },
 ];
 export const essayHomeItems = [
